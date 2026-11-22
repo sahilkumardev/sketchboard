@@ -1,27 +1,24 @@
-import { PrismaPg } from "@prisma/adapter-pg"
+import { PrismaPg } from "@prisma/adapter-pg";
 
-import { PrismaClient } from "@/generated/client"
-
-const connectionString = process.env.DATABASE_URL
-
-if (!connectionString) {
-  throw new Error("DATABASE_URL environment variable is not set")
-}
+import { env } from "@/env.config";
+import { PrismaClient } from "@/generated/client";
 
 const adapter = new PrismaPg({
-  connectionString,
-})
+  connectionString: env.DATABASE_URL,
+});
 
 const globalForPrisma = global as unknown as {
-  prisma: PrismaClient
-}
+  prisma: PrismaClient;
+};
 
 const prisma =
   globalForPrisma.prisma ||
   new PrismaClient({
     adapter,
-  })
+  });
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma
+if (env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = prisma;
+}
 
-export { prisma }
+export { prisma };
