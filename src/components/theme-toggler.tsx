@@ -1,16 +1,16 @@
-"use client";
+"use client"
 
-import { useTheme } from "next-themes";
-import * as React from "react";
+import { useTheme } from "next-themes"
+import * as React from "react"
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
 
 export function ThemeToggler() {
-  const { setTheme, resolvedTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme()
 
   const toggleTheme = React.useCallback(() => {
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  }, [resolvedTheme, setTheme]);
+    setTheme(resolvedTheme === "dark" ? "light" : "dark")
+  }, [resolvedTheme, setTheme])
 
   return (
     <button
@@ -40,5 +40,5 @@ export function ThemeToggler() {
       </svg>
       <span className="sr-only">Toggle theme</span>
     </button>
-  );
+  )
 }

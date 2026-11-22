@@ -1,5 +1,5 @@
-import { Whiteboard } from "@/components/whiteboard";
+import { Whiteboard } from "@/components/whiteboard"
 
 export default function WhiteboardPage() {
-  return <Whiteboard />;
+  return <Whiteboard />
 }

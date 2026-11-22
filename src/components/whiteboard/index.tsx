@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import dynamic from "next/dynamic";
+import dynamic from "next/dynamic"
 
 const WhiteboardCanvas = dynamic(
   () => import("@/components/whiteboard/canvas"),
@@ -11,9 +11,9 @@ const WhiteboardCanvas = dynamic(
         Loading canvas...
       </div>
     ),
-  },
-);
+  }
+)
 
 export function Whiteboard() {
-  return <WhiteboardCanvas />;
+  return <WhiteboardCanvas />
 }

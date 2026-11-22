@@ -1,28 +1,28 @@
-"use client";
+"use client"
 
-import "@excalidraw/excalidraw/index.css";
-import "@/styles/whiteboard.css";
+import "@excalidraw/excalidraw/index.css"
+import "@/styles/whiteboard.css"
 
-import { Excalidraw, MainMenu } from "@excalidraw/excalidraw";
-import { useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
+import { Excalidraw, MainMenu } from "@excalidraw/excalidraw"
+import { useRouter } from "next/navigation"
+import { useTheme } from "next-themes"
 
-import { signOut, useSession } from "@/lib/auth-client";
+import { signOut, useSession } from "@/lib/auth-client"
 
-const GITHUB_URL = "https://github.com/sahilkumardev/sketchspace";
-const CONTACT_URL = "https://github.com/sahilkumardev";
+const GITHUB_URL = "https://github.com/sahilkumardev/sketchspace"
+const CONTACT_URL = "https://github.com/sahilkumardev"
 
 export default function WhiteboardCanvas() {
-  const router = useRouter();
-  const { theme, resolvedTheme, setTheme } = useTheme();
-  const { data: session, isPending } = useSession();
+  const router = useRouter()
+  const { theme, resolvedTheme, setTheme } = useTheme()
+  const { data: session, isPending } = useSession()
 
-  const excalidrawTheme = resolvedTheme === "light" ? "light" : "dark";
-  const menuTheme = theme === "light" || theme === "dark" ? theme : "system";
+  const excalidrawTheme = resolvedTheme === "light" ? "light" : "dark"
+  const menuTheme = theme === "light" || theme === "dark" ? theme : "system"
 
   async function handleSignOut() {
-    await signOut();
-    router.refresh();
+    await signOut()
+    router.refresh()
   }
 
   return (
@@ -57,5 +57,5 @@ export default function WhiteboardCanvas() {
         </MainMenu>
       </Excalidraw>
     </div>
-  );
+  )
 }
