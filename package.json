@@ -13,7 +13,9 @@
     "lint": "biome lint .",
     "script:check:all": "tsx scripts/fix-and-clean.mts",
     "script:clean:modules": "tsx scripts/clean-modules.mts",
-    "g:docs": "repomix"
+    "g:docs": "repomix",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
