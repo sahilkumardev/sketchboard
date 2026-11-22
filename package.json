@@ -2,6 +2,7 @@
   "name": "sketchspace",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "preinstall": "node scripts/only-pnpm.mjs",
     "dev": "next dev",

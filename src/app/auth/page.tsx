@@ -3,7 +3,7 @@ import { AuthSection } from "@/sections/auth-section"
 
 export default function AuthPage() {
   return (
-    <MaxWidthWrapper>
+    <MaxWidthWrapper className="h-screen flex items-center justify-center">
       <AuthSection />
     </MaxWidthWrapper>
   )
