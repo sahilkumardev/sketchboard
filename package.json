@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "preinstall": "node scripts/only-pnpm.mjs",
+    "postinstall": "prisma generate",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
