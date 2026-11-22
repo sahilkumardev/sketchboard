@@ -1,8 +1,8 @@
 import path from "node:path"
 import process from "node:process"
 
-import { createLogger } from "@/lib/logger"
-import { formatDuration, getErrorMessage } from "@/lib/utils"
+import { createLogger } from "axis-logger"
+import { formatDuration, getErrorMessage } from "axis-logger/utils"
 import spawn from "cross-spawn"
 
 interface MaintenanceTask {
@@ -60,7 +60,7 @@ async function main(): Promise<void> {
     tasks.push({
       label: "Repomix context sync",
       command: "pnpm",
-      args: ["script:generate:docs"],
+      args: ["g:docs"],
     })
   }
 

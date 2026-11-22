@@ -2,8 +2,12 @@ import { readdir, rm } from "node:fs/promises"
 import path from "node:path"
 import process from "node:process"
 
-import { createLogger } from "@workspace/logger"
-import { formatDuration, getErrorMessage, hasErrorCode } from "@workspace/utils"
+import { createLogger } from "axis-logger"
+import {
+  formatDuration,
+  getErrorMessage,
+  hasErrorCode,
+} from "axis-logger/utils"
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..")
 const MODULE_DIR = "node_modules"
