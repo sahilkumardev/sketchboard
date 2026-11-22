@@ -1,8 +1,8 @@
-import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
+import { betterAuth } from "better-auth"
+import { prismaAdapter } from "better-auth/adapters/prisma"
 
-import { env } from "@/env.config";
-import { prisma } from "@/lib/prisma";
+import { env } from "@/env.config"
+import { prisma } from "@/lib/prisma"
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
@@ -23,4 +23,4 @@ export const auth = betterAuth({
       clientSecret: env.GOOGLE_CLIENT_SECRET,
     },
   },
-});
+})

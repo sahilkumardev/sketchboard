@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod"
 
 const serverSchema = z.object({
   NODE_ENV: z
@@ -13,64 +13,64 @@ const serverSchema = z.object({
   GITHUB_CLIENT_SECRET: z.string().min(1, "GITHUB_CLIENT_SECRET is required"),
   GOOGLE_CLIENT_ID: z.string().min(1, "GOOGLE_CLIENT_ID is required"),
   GOOGLE_CLIENT_SECRET: z.string().min(1, "GOOGLE_CLIENT_SECRET is required"),
-});
+})
 
 const clientSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.url().optional(),
-});
+})
 
-type ServerEnv = z.infer<typeof serverSchema>;
-type ClientEnv = z.infer<typeof clientSchema>;
+type ServerEnv = z.infer<typeof serverSchema>
+type ClientEnv = z.infer<typeof clientSchema>
 
-export type Env = ServerEnv & ClientEnv;
+export type Env = ServerEnv & ClientEnv
 
-const isServer = typeof window === "undefined";
+const isServer = typeof window === "undefined"
 const skipValidation =
   process.env.SKIP_ENV_VALIDATION === "true" ||
-  process.env.SKIP_ENV_VALIDATION === "1";
+  process.env.SKIP_ENV_VALIDATION === "1"
 
 const clientRuntimeEnv = {
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-};
+}
 
 function validateEnv(): Env {
   if (skipValidation) {
     return {
       ...process.env,
       ...clientRuntimeEnv,
-    } as unknown as Env;
+    } as unknown as Env
   }
 
-  const clientParsed = clientSchema.safeParse(clientRuntimeEnv);
+  const clientParsed = clientSchema.safeParse(clientRuntimeEnv)
   if (!clientParsed.success) {
     throw new Error(
-      `Invalid client environment variables:\n${z.prettifyError(clientParsed.error)}`,
-    );
+      `Invalid client environment variables:\n${z.prettifyError(clientParsed.error)}`
+    )
   }
 
   if (!isServer) {
-    return clientParsed.data as Env;
+    return clientParsed.data as Env
   }
 
-  const serverParsed = serverSchema.safeParse(process.env);
+  const serverParsed = serverSchema.safeParse(process.env)
   if (!serverParsed.success) {
     throw new Error(
-      `Invalid server environment variables:\n${z.prettifyError(serverParsed.error)}`,
-    );
+      `Invalid server environment variables:\n${z.prettifyError(serverParsed.error)}`
+    )
   }
 
   return {
     ...serverParsed.data,
     ...clientParsed.data,
-  };
+  }
 }
 
-const validatedEnv = validateEnv();
+const validatedEnv = validateEnv()
 
 export const env: Env = new Proxy(validatedEnv, {
   get(target, prop, receiver) {
     if (typeof prop === "symbol") {
-      return Reflect.get(target, prop, receiver);
+      return Reflect.get(target, prop, receiver)
     }
 
     if (
@@ -81,10 +81,10 @@ export const env: Env = new Proxy(validatedEnv, {
       prop !== "$$typeof"
     ) {
       throw new Error(
-        `Attempted to access server-only environment variable "${prop}" on the client.`,
-      );
+        `Attempted to access server-only environment variable "${prop}" on the client.`
+      )
     }
 
-    return Reflect.get(target, prop, receiver);
+    return Reflect.get(target, prop, receiver)
   },
-});
+})
