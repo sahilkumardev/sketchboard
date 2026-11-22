@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "biome check",
-    "format": "biome format --write"
+    "format": "biome format --write",
+    "script:check:all": "tsx scripts/fix-and-clean.mts",
+    "script:clean:modules": "tsx scripts/clean-modules.mts",
+    "g:docs": "repomix"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -20,6 +23,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "repomix": "^1.19.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
