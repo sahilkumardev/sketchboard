@@ -26,5 +26,5 @@
   "[yaml]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  "cSpell.words": ["repomix", "sketchspace", "turbopack"]
+  "cSpell.words": ["excalidraw", "repomix", "sketchspace", "turbopack"]
 }

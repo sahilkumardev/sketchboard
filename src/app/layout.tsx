@@ -3,7 +3,7 @@ import "@/styles/globals.css";
 
 import { inter, mono } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
-import { ThemeWrapperProvider } from "@/providers/theme-wrapper-provider";
+import { ThemeProviderWrapper } from "@/components/theme-provider-wrapper";
 
 export const metadata: Metadata = {
   title: "Sketchspace",
@@ -22,14 +22,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body>
-        <ThemeWrapperProvider
+        <ThemeProviderWrapper
           attribute="class"
           defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >
           {children}
-        </ThemeWrapperProvider>
+        </ThemeProviderWrapper>
       </body>
     </html>
   );

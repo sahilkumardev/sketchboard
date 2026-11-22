@@ -3,7 +3,7 @@
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 import * as React from "react";
 
-export function ThemeWrapperProvider({
+export function ThemeProviderWrapper({
   children,
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) {
