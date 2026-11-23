@@ -1,3 +1,3 @@
-import { createLogger } from "axis-logger";
+import { createLogger } from "axis-logger"
 
-export const logger = createLogger({ name: "website" });
+export const logger = createLogger({ name: "website" })

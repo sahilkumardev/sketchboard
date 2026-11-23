@@ -26,5 +26,16 @@
   "[yaml]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  "cSpell.words": ["excalidraw", "repomix", "sketchspace", "turbopack"]
+  "cSpell.words": [
+    "cuid",
+    "excalidraw",
+    "keyval",
+    "repomix",
+    "sketchspace",
+    "SUPABASE",
+    "turbopack"
+  ],
+  "[prisma]": {
+    "editor.defaultFormatter": "Prisma.prisma"
+  }
 }

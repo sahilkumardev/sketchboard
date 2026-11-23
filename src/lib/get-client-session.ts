@@ -1,20 +1,21 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { authClient } from "@/lib/auth-client";
-import { logger } from "@/lib/logger";
-import { Session, User } from "better-auth";
+import type { Session, User } from "better-auth"
+import * as React from "react"
+
+import { authClient } from "@/lib/auth-client"
+import { logger } from "@/lib/logger"
 
 export type ClientSessionContext = {
-  isAuthenticated: boolean;
-  isPending: boolean;
-  user: User | null;
-  session: Session | null;
-};
+  isAuthenticated: boolean
+  isPending: boolean
+  user: User | null
+  session: Session | null
+}
 
 export function useClientSession(): ClientSessionContext {
-  const { data, isPending } = authClient.useSession();
-  const isAuthenticated = Boolean(data?.user);
+  const { data, isPending } = authClient.useSession()
+  const isAuthenticated = Boolean(data?.user)
 
   React.useEffect(() => {
     logger.info(
@@ -22,9 +23,9 @@ export function useClientSession(): ClientSessionContext {
         isPending,
         isAuthenticated,
       },
-      "Fetching client session state changed",
-    );
-  }, [isPending, isAuthenticated]);
+      "Fetching client session state changed"
+    )
+  }, [isPending, isAuthenticated])
 
   return React.useMemo<ClientSessionContext>(
     () => ({
@@ -33,6 +34,6 @@ export function useClientSession(): ClientSessionContext {
       user: data?.user ?? null,
       session: data?.session ?? null,
     }),
-    [isAuthenticated, isPending, data?.user, data?.session],
-  );
+    [isAuthenticated, isPending, data?.user, data?.session]
+  )
 }

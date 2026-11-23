@@ -1,43 +1,12 @@
-import "server-only";
-import * as React from "react";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
-import { logger } from "@/lib/logger";
-import { Session, User } from "better-auth";
+import { headers } from "next/headers"
+import { cache } from "react"
 
-export type ServerSessionContext = {
-  isAuthenticated: boolean;
-  user: User | null;
-  session: Session | null;
-};
+import { auth } from "@/lib/auth"
 
-const EMPTY_SESSION: ServerSessionContext = {
-  isAuthenticated: false,
-  user: null,
-  session: null,
-};
-
-export const getServerSession = React.cache(
-  async (): Promise<ServerSessionContext> => {
-    try {
-      const requestHeaders = await headers();
-      const sessionResult = await auth.api.getSession({
-        headers: requestHeaders,
-      });
-      const isAuthenticated = Boolean(
-        sessionResult?.user && sessionResult?.session,
-      );
-
-      logger.info("Fetching server session");
-
-      return {
-        isAuthenticated,
-        user: sessionResult?.user ?? null,
-        session: sessionResult?.session ?? null,
-      };
-    } catch (error) {
-      logger.error({ error }, "Failed to resolve server session");
-      return EMPTY_SESSION;
-    }
-  },
-);
+/**
+ * The current Better Auth session, or null when signed out. Cached per
+ * request, so pages, helpers and server actions can all call it freely.
+ */
+export const getServerSession = cache(async () =>
+  auth.api.getSession({ headers: await headers() })
+)
