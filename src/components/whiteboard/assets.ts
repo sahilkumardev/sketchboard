@@ -5,8 +5,8 @@
 // This must be the FIRST import of whiteboard-canvas.tsx: Excalidraw reads the
 // path when its module loads, and imports run in the order they are written.
 
-(
+;(
   window as Window & {
-    EXCALIDRAW_ASSET_PATH?: string;
+    EXCALIDRAW_ASSET_PATH?: string
   }
-).EXCALIDRAW_ASSET_PATH = "/";
+).EXCALIDRAW_ASSET_PATH = "/"

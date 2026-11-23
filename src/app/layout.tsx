@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata } from "next"
 
-import "@/styles/globals.css";
+import "@/styles/globals.css"
 
-import { ThemeProviderWrapper } from "@/components/theme-provider-wrapper";
-import { inter, mono } from "@/lib/fonts";
-import { SerwistProvider } from "@/lib/swerist-provider";
-import { cn } from "@/lib/utils";
+import { ThemeProviderWrapper } from "@/components/theme-provider-wrapper"
+import { inter, mono } from "@/lib/fonts"
+import { SerwistProvider } from "@/lib/swerist-provider"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Sketchspace",
   description: "A whiteboard with workspaces that sync across your devices.",
-};
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn(
         "font-inter leading-normal font-normal antialiased",
         mono.variable,
-        inter.variable,
+        inter.variable
       )}
     >
       <body>
@@ -36,5 +36,5 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </SerwistProvider>
       </body>
     </html>
-  );
+  )
 }

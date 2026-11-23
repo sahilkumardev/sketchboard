@@ -9,7 +9,7 @@ import { Excalidraw, MainMenu } from "@excalidraw/excalidraw"
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types"
 import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-import { useState } from "react"
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react"
 
 import { SyncIndicator } from "@/components/sync-indicator"
 import { useScenePersistence } from "@/hooks/use-scene-persistence"
@@ -17,10 +17,42 @@ import { useWorkspaceSync } from "@/hooks/use-workspace-sync"
 import { signOut, useSession } from "@/lib/auth-client"
 import { clearOfflinePages } from "@/lib/pwa"
 
-// Update these two before shipping. Contact can be an email (mailto:), a
-// WhatsApp link, or a profile page.
 const GITHUB_URL = "https://github.com/sahilkumardev/sketchspace"
 const CONTACT_URL = "https://github.com/sahilkumardev"
+
+interface WorkspaceSyncUIProps {
+  slug: string
+  sceneId: string
+  api: ExcalidrawImperativeAPI | null
+  signInHref: string
+  syncNowRef: RefObject<(() => Promise<void>) | null>
+}
+
+function WorkspaceSyncUI({
+  slug,
+  sceneId,
+  api,
+  signInHref,
+  syncNowRef,
+}: WorkspaceSyncUIProps) {
+  const router = useRouter()
+  const { status, syncNow } = useWorkspaceSync({ slug, sceneId, api })
+
+  useEffect(() => {
+    syncNowRef.current = syncNow
+    return () => {
+      syncNowRef.current = null
+    }
+  }, [syncNow, syncNowRef])
+
+  return (
+    <SyncIndicator
+      status={status}
+      onSyncNow={() => void syncNow()}
+      onSignIn={() => router.push(signInHref)}
+    />
+  )
+}
 
 interface WhiteboardCanvasProps {
   sceneId: string
@@ -38,22 +70,30 @@ export default function WhiteboardCanvas({
   const { data: session, isPending } = useSession()
   const { initialData, onChange } = useScenePersistence(sceneId)
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null)
-  const { status, syncNow } = useWorkspaceSync({
-    slug: workspaceSlug,
-    sceneId,
-    api,
-  })
+  const syncNowRef = useRef<(() => Promise<void>) | null>(null)
 
   // One theme source (next-themes) drives the app's `dark` class AND Excalidraw.
   const excalidrawTheme = resolvedTheme === "light" ? "light" : "dark"
   const menuTheme = theme === "light" || theme === "dark" ? theme : "system"
   const signInHref = `/auth?callbackUrl=${encodeURIComponent(pathname)}`
 
+  const renderTopRightUI = useCallback(
+    () =>
+      workspaceSlug ? (
+        <WorkspaceSyncUI
+          slug={workspaceSlug}
+          sceneId={sceneId}
+          api={api}
+          signInHref={signInHref}
+          syncNowRef={syncNowRef}
+        />
+      ) : null,
+    [workspaceSlug, sceneId, api, signInHref]
+  )
+
   async function handleSignOut() {
     await signOut()
-    // Do not leave this user's pages cached for the next person offline.
     await clearOfflinePages()
-    // Re-renders the server page: a workspace becomes the locked screen.
     router.refresh()
   }
 
@@ -64,25 +104,15 @@ export default function WhiteboardCanvas({
         initialData={initialData}
         onChange={onChange}
         excalidrawAPI={setApi}
-        renderTopRightUI={() =>
-          workspaceSlug ? (
-            <SyncIndicator
-              status={status}
-              onSyncNow={() => void syncNow()}
-              onSignIn={() => router.push(signInHref)}
-            />
-          ) : null
-        }
+        renderTopRightUI={renderTopRightUI}
       >
-        {/* Passing our own children replaces Excalidraw's default menu list,
-            so Excalidraw+, Socials, Discord and its sign-in are gone. */}
         <MainMenu>
           <MainMenu.DefaultItems.LoadScene />
           <MainMenu.DefaultItems.Export />
           <MainMenu.DefaultItems.SaveAsImage />
           <MainMenu.DefaultItems.ClearCanvas />
           {workspaceSlug ? (
-            <MainMenu.Item onSelect={() => void syncNow()}>
+            <MainMenu.Item onSelect={() => void syncNowRef.current?.()}>
               Sync now
             </MainMenu.Item>
           ) : null}
