@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
+
 import "@/styles/globals.css"
 
 import { ThemeProviderWrapper } from "@/components/theme-provider-wrapper"
 import { inter, mono } from "@/lib/fonts"
+import { SerwistProvider } from "@/lib/swerist-provider"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
@@ -22,14 +24,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body>
-        <ThemeProviderWrapper
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProviderWrapper>
+        <SerwistProvider swUrl="/serwist/sw.js">
+          <ThemeProviderWrapper
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem
+            disableTransitionOnChange
+          >
+            {children}
+          </ThemeProviderWrapper>
+        </SerwistProvider>
       </body>
     </html>
   )

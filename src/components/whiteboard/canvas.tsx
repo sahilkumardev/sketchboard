@@ -1,61 +1,60 @@
-"use client";
+"use client"
 
 // Must stay the first import: it sets where Excalidraw loads its fonts from.
-// import "./excalidraw-assets";
-import "@excalidraw/excalidraw/index.css";
-import "@/styles/whiteboard.css";
+import "./assets"
+import "@excalidraw/excalidraw/index.css"
+import "@/styles/whiteboard.css"
 
-import { Excalidraw, MainMenu } from "@excalidraw/excalidraw";
-import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
-import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
-import { useState } from "react";
+import { Excalidraw, MainMenu } from "@excalidraw/excalidraw"
+import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types"
+import { usePathname, useRouter } from "next/navigation"
+import { useTheme } from "next-themes"
+import { useState } from "react"
 
-import { SyncIndicator } from "@/components/sync-indicator";
-import { useScenePersistence } from "@/hooks/use-scene-persistence";
-import { useWorkspaceSync } from "@/hooks/use-workspace-sync";
-import { signOut, useSession } from "@/lib/auth-client";
-
-// import { clearOfflinePages } from "@/lib/pwa";
+import { SyncIndicator } from "@/components/sync-indicator"
+import { useScenePersistence } from "@/hooks/use-scene-persistence"
+import { useWorkspaceSync } from "@/hooks/use-workspace-sync"
+import { signOut, useSession } from "@/lib/auth-client"
+import { clearOfflinePages } from "@/lib/pwa"
 
 // Update these two before shipping. Contact can be an email (mailto:), a
 // WhatsApp link, or a profile page.
-const GITHUB_URL = "https://github.com/sahilkumardev/sketchspace";
-const CONTACT_URL = "https://github.com/sahilkumardev";
+const GITHUB_URL = "https://github.com/sahilkumardev/sketchspace"
+const CONTACT_URL = "https://github.com/sahilkumardev"
 
 interface WhiteboardCanvasProps {
-  sceneId: string;
+  sceneId: string
   /** null on the default canvas, which is local-only and never syncs. */
-  workspaceSlug: string | null;
+  workspaceSlug: string | null
 }
 
 export default function WhiteboardCanvas({
   sceneId,
   workspaceSlug,
 }: WhiteboardCanvasProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const { theme, resolvedTheme, setTheme } = useTheme();
-  const { data: session, isPending } = useSession();
-  const { initialData, onChange } = useScenePersistence(sceneId);
-  const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
+  const router = useRouter()
+  const pathname = usePathname()
+  const { theme, resolvedTheme, setTheme } = useTheme()
+  const { data: session, isPending } = useSession()
+  const { initialData, onChange } = useScenePersistence(sceneId)
+  const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null)
   const { status, syncNow } = useWorkspaceSync({
     slug: workspaceSlug,
     sceneId,
     api,
-  });
+  })
 
   // One theme source (next-themes) drives the app's `dark` class AND Excalidraw.
-  const excalidrawTheme = resolvedTheme === "light" ? "light" : "dark";
-  const menuTheme = theme === "light" || theme === "dark" ? theme : "system";
-  const signInHref = `/auth?callbackUrl=${encodeURIComponent(pathname)}`;
+  const excalidrawTheme = resolvedTheme === "light" ? "light" : "dark"
+  const menuTheme = theme === "light" || theme === "dark" ? theme : "system"
+  const signInHref = `/auth?callbackUrl=${encodeURIComponent(pathname)}`
 
   async function handleSignOut() {
-    await signOut();
+    await signOut()
     // Do not leave this user's pages cached for the next person offline.
-    // await clearOfflinePages();
+    await clearOfflinePages()
     // Re-renders the server page: a workspace becomes the locked screen.
-    router.refresh();
+    router.refresh()
   }
 
   return (
@@ -109,5 +108,5 @@ export default function WhiteboardCanvas({
         </MainMenu>
       </Excalidraw>
     </div>
-  );
+  )
 }
