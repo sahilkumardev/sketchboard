@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import "@/styles/globals.css"
 
 import { ThemeProviderWrapper } from "@/components/theme-provider-wrapper"
-import { fonts } from "@/lib/fonts"
+import { fontVariables } from "@/lib/fonts"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
@@ -18,8 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={cn(
         "font-inter leading-normal font-normal antialiased",
-        fonts.mono.variable,
-        fonts.inter.variable
+        fontVariables
       )}
     >
       <body>

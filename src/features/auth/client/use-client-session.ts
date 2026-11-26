@@ -1,13 +1,13 @@
-"use client";
+"use client"
 
-import * as React from "react";
+import * as React from "react"
 
-import { authClient, useSession } from "@/features/auth/client/auth-client";
+import { type authClient, useSession } from "@/features/auth/client/auth-client"
 
-export type ClientSession = typeof authClient.$Infer.Session;
+export type ClientSession = typeof authClient.$Infer.Session
 
 export function useClientSession() {
-  const { data, isPending, error, refetch } = useSession();
+  const { data, isPending, error, refetch } = useSession()
 
   return React.useMemo(
     () => ({
@@ -18,6 +18,6 @@ export function useClientSession() {
       error,
       refetch,
     }),
-    [data, isPending, error, refetch],
-  );
+    [data, isPending, error, refetch]
+  )
 }

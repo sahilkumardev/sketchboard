@@ -1,12 +1,12 @@
-import "server-only";
+import "server-only"
 
-import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
-import { nextCookies } from "better-auth/next-js";
-import { organization } from "better-auth/plugins";
+import { betterAuth } from "better-auth"
+import { prismaAdapter } from "better-auth/adapters/prisma"
+import { nextCookies } from "better-auth/next-js"
+import { organization } from "better-auth/plugins"
 
-import { env } from "@/env.config";
-import { prisma } from "@/lib/prisma";
+import { env } from "@/env.config"
+import { prisma } from "@/lib/prisma"
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
@@ -27,4 +27,4 @@ export const auth = betterAuth({
     organization({ allowUserToCreateOrganization: false }),
     nextCookies(), // keep last
   ],
-});
+})
