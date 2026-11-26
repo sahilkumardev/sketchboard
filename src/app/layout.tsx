@@ -1,15 +1,15 @@
-import type { Metadata } from "next"
+import type { Metadata } from "next";
 
-import "@/styles/globals.css"
+import "@/styles/globals.css";
 
-import { ThemeProviderWrapper } from "@/components/theme-provider-wrapper"
-import { fontVariables } from "@/lib/fonts"
-import { cn } from "@/lib/utils"
+import { ThemeProviderWrapper } from "@/components/theme-provider-wrapper";
+import { fontVariables } from "@/lib/fonts";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Sketchspace",
   description: "A whiteboard with workspaces that sync across your devices.",
-}
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -17,8 +17,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       suppressHydrationWarning
       className={cn(
-        "font-inter leading-normal font-normal antialiased",
-        fontVariables
+        "font-mono leading-normal font-normal antialiased",
+        fontVariables,
       )}
     >
       <body>
@@ -32,5 +32,5 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </ThemeProviderWrapper>
       </body>
     </html>
-  )
+  );
 }
