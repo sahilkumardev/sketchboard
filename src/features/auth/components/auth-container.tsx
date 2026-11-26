@@ -1,6 +1,6 @@
-import Image from "next/image";
+import Image from "next/image"
 
-import { Logo } from "@/components/logo";
+import { Logo } from "@/components/logo"
 
 export function AuthContainer({ children }: { children: React.ReactNode }) {
   return (
@@ -38,5 +38,5 @@ export function AuthContainer({ children }: { children: React.ReactNode }) {
         </section>
       </div>
     </main>
-  );
+  )
 }

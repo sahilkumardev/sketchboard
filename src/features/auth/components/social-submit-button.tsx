@@ -1,10 +1,10 @@
-"use client";
+"use client"
 
-import { ArrowRight01Icon, Loading03Icon } from "@hugeicons/core-free-icons";
-import { cva, type VariantProps } from "class-variance-authority";
-import { useFormStatus } from "react-dom";
+import { ArrowRight01Icon, Loading03Icon } from "@hugeicons/core-free-icons"
+import { cva, type VariantProps } from "class-variance-authority"
+import { useFormStatus } from "react-dom"
 
-import { Icon } from "@/components/ui/icons";
+import { Icon } from "@/components/ui/icons"
 
 const socialButtonVariants = cva(
   "group relative flex h-11 w-full cursor-pointer items-center justify-between rounded-lg border px-4 text-sm font-medium outline-none transition-colors duration-150 disabled:pointer-events-none disabled:opacity-55",
@@ -20,15 +20,14 @@ const socialButtonVariants = cva(
     defaultVariants: {
       variant: "default",
     },
-  },
-);
+  }
+)
 
-interface SocialSubmitButtonProps extends VariantProps<
-  typeof socialButtonVariants
-> {
-  provider: string;
-  label: string;
-  icon: React.ReactNode;
+interface SocialSubmitButtonProps
+  extends VariantProps<typeof socialButtonVariants> {
+  provider: string
+  label: string
+  icon: React.ReactNode
 }
 
 export function SocialSubmitButton({
@@ -36,8 +35,8 @@ export function SocialSubmitButton({
   label,
   icon,
 }: SocialSubmitButtonProps) {
-  const { pending, data } = useFormStatus();
-  const isCurrentPending = pending && data?.get("provider") === provider;
+  const { pending, data } = useFormStatus()
+  const isCurrentPending = pending && data?.get("provider") === provider
 
   return (
     <button
@@ -67,5 +66,5 @@ export function SocialSubmitButton({
         />
       </span>
     </button>
-  );
+  )
 }

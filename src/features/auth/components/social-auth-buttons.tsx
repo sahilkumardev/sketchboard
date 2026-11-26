@@ -2,24 +2,24 @@ import {
   Github01Icon,
   GoogleIcon,
   ReturnRequestFreeIcons,
-} from "@hugeicons/core-free-icons";
+} from "@hugeicons/core-free-icons"
 
-import { Icon, type IconType } from "@/components/ui/icons";
-import { signInWithSocialProvider } from "@/features/auth/actions/sign-in-with-social-provider";
-import { SocialSubmitButton } from "@/features/auth/components/social-submit-button";
+import { Icon, type IconType } from "@/components/ui/icons"
+import { signInWithSocialProvider } from "@/features/auth/actions/sign-in-with-social-provider"
+import { SocialSubmitButton } from "@/features/auth/components/social-submit-button"
 
 const SOCIAL_PROVIDERS = [
   { id: "google", name: "Google", icon: GoogleIcon },
   { id: "github", name: "GitHub", icon: Github01Icon },
 ] as const satisfies ReadonlyArray<{
-  id: string;
-  name: string;
-  icon: IconType;
-}>;
+  id: string
+  name: string
+  icon: IconType
+}>
 
 interface SocialAuthButtonsProps {
-  callbackURL?: string;
-  hasError?: boolean;
+  callbackURL?: string
+  hasError?: boolean
 }
 
 export function SocialAuthButtons({
@@ -74,5 +74,5 @@ export function SocialAuthButtons({
         </div>
       )}
     </section>
-  );
+  )
 }

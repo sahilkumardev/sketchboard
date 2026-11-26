@@ -1,4 +1,4 @@
-import localFont from "next/font/local";
+import localFont from "next/font/local"
 
 const inter = localFont({
   src: [
@@ -10,7 +10,7 @@ const inter = localFont({
   ],
   variable: "--font-inter",
   display: "swap",
-});
+})
 
 const mono = localFont({
   src: [
@@ -27,6 +27,6 @@ const mono = localFont({
   ],
   variable: "--font-mono-local",
   display: "swap",
-});
+})
 
-export const fontVariables = `${inter.variable} ${mono.variable}`;
+export const fontVariables = `${inter.variable} ${mono.variable}`

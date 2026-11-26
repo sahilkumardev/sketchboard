@@ -1,7 +1,7 @@
-import { cva, type VariantProps } from "class-variance-authority";
-import Link from "next/link";
+import { cva, type VariantProps } from "class-variance-authority"
+import Link from "next/link"
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
 
 const logoVariants = cva(
   "flex items-center w-fit gap-2.5 select-none font-machine outline-none",
@@ -16,8 +16,8 @@ const logoVariants = cva(
     defaultVariants: {
       size: "md",
     },
-  },
-);
+  }
+)
 
 const iconWrapperVariants = cva("flex shrink-0 items-center justify-center", {
   variants: {
@@ -30,16 +30,16 @@ const iconWrapperVariants = cva("flex shrink-0 items-center justify-center", {
   defaultVariants: {
     variant: "default",
   },
-});
+})
 
 type LogoProps = React.ComponentProps<"div"> &
   VariantProps<typeof logoVariants> &
   VariantProps<typeof iconWrapperVariants> & {
-    hideIcon?: boolean;
-    hideLabel?: boolean;
-    redirect?: boolean;
-    href?: string;
-  };
+    hideIcon?: boolean
+    hideLabel?: boolean
+    redirect?: boolean
+    href?: string
+  }
 
 export function Logo({
   className,
@@ -56,7 +56,7 @@ export function Logo({
       className={cn(
         logoVariants({ size }),
         redirect && "cursor-pointer",
-        className,
+        className
       )}
       {...props}
     >
@@ -87,15 +87,15 @@ export function Logo({
         </p>
       )}
     </div>
-  );
+  )
 
   if (redirect) {
     return (
       <Link href={href} className="w-fit outline-none">
         {inner}
       </Link>
-    );
+    )
   }
 
-  return inner;
+  return inner
 }

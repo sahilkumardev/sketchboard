@@ -1,11 +1,11 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import type * as React from "react";
+import { HugeiconsIcon } from "@hugeicons/react"
+import type * as React from "react"
 
-export type IconType = React.ComponentProps<typeof HugeiconsIcon>["icon"];
+export type IconType = React.ComponentProps<typeof HugeiconsIcon>["icon"]
 
 type IconProps = Omit<React.ComponentProps<typeof HugeiconsIcon>, "icon"> & {
-  icon: IconType;
-};
+  icon: IconType
+}
 
 export function Icon({ size = 18, strokeWidth = 1.5, ...props }: IconProps) {
   return (
@@ -16,5 +16,5 @@ export function Icon({ size = 18, strokeWidth = 1.5, ...props }: IconProps) {
       aria-hidden="true"
       {...props}
     />
-  );
+  )
 }
