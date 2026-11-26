@@ -27,6 +27,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@supabase/supabase-js": "^2.119.2",
+    "@t3-oss/env-nextjs": "^0.13.11",
     "axis-logger": "^1.0.0",
     "better-auth": "^1.7.27",
     "class-variance-authority": "^0.7.1",
@@ -44,7 +45,6 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
-    "@serwist/turbopack": "^9.5.15",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/cross-spawn": "^6.0.6",
     "@types/node": "^20",
@@ -55,7 +55,6 @@
     "esbuild": "^0.28.2",
     "prisma": "^7.10.1",
     "repomix": "^1.19.0",
-    "serwist": "^9.5.15",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"

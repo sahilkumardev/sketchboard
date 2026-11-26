@@ -1,10 +1,8 @@
-import { withSerwist } from "@serwist/turbopack"
 import type { NextConfig } from "next"
 
-import "./src/env.config"
+import "@/env.config"
 
 const nextConfig: NextConfig = {
-  /* config options here */
   turbopack: {
     rules: {
       "*.css": {
@@ -15,4 +13,4 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withSerwist(nextConfig)
+export default nextConfig
