@@ -129,48 +129,6 @@ export async function createBoardAction(
   });
 }
 
-export async function duplicateBoardAction(
-  boardId: string,
-): Promise<ActionResult<BoardRef>> {
-  return runBoardAction(async () => {
-    const { userId, organizationId } = await requireBoardContext();
-    const id = boardIdSchema.parse(boardId);
-
-    const source = await prisma.workspace.findFirst({
-      where: { id, organizationId, deletedAt: null },
-      include: { scene: true },
-    });
-    if (!source) {
-      throw new BoardActionError("Board not found.");
-    }
-
-    await assertBoardQuota(organizationId);
-
-    const duplicate = await prisma.workspace.create({
-      data: {
-        name: `${source.name} (Copy)`.slice(0, BOARD_NAME_MAX_LENGTH),
-        slug: makeBoardSlug(`${source.name}-copy`),
-        organizationId,
-        createdById: userId,
-        canvasTheme: source.canvasTheme,
-        sketchPreset: source.sketchPreset,
-        elementsCount: source.elementsCount,
-        scene: {
-          create: {
-            elements: source.scene?.elements ?? [],
-            settings: source.scene?.settings ?? {},
-            version: 1,
-          },
-        },
-      },
-      select: BOARD_REF_SELECT,
-    });
-
-    revalidatePath(WORKSPACE_PATH);
-    return duplicate;
-  });
-}
-
 export async function toggleBoardTrashAction(
   boardId: string,
 ): Promise<ActionResult<{ isTrashed: boolean }>> {
