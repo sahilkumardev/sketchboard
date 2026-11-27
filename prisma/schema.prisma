@@ -7,35 +7,49 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+enum CanvasTheme {
+  DOT
+  GRID
+  PLAIN
+  CHALKBOARD
+}
 
-  members     Member[]
-  invitations Invitation[]
+enum SketchPreset {
+  BLANK
+  ARCHITECTURE
+  WIREFRAME
+  FLOWCHART
+  MINDMAP
+}
+
+model User {
+  id                String       @id
+  name              String
+  email             String
+  emailVerified     Boolean      @default(false)
+  image             String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  sessions          Session[]
+  accounts          Account[]
+  members           Member[]
+  invitations       Invitation[]
+  createdWorkspaces Workspace[]  @relation("WorkspaceCreator")
 
   @@unique([email])
   @@map("user")
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+  id                   String   @id
+  expiresAt            DateTime
+  token                String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  ipAddress            String?
+  userAgent            String?
+  userId               String
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   activeOrganizationId String?
 
   @@unique([token])
@@ -80,7 +94,7 @@ model Organization {
   name        String
   slug        String
   logo        String?
-  createdAt   DateTime
+  createdAt   DateTime     @default(now())
   metadata    String?
   members     Member[]
   invitations Invitation[]
@@ -97,8 +111,9 @@ model Member {
   userId         String
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   role           String       @default("member")
-  createdAt      DateTime
+  createdAt      DateTime     @default(now())
 
+  @@unique([organizationId, userId])
   @@index([organizationId])
   @@index([userId])
   @@map("member")
@@ -127,21 +142,27 @@ model Workspace {
   name           String
   organizationId String
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdById    String?
+  createdBy      User?           @relation("WorkspaceCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  canvasTheme    CanvasTheme     @default(DOT)
+  sketchPreset   SketchPreset    @default(BLANK)
+  elementsCount  Int             @default(0)
+  deletedAt      DateTime?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
-  scenes         Scene[]
+  scene          Scene?
   workspaceFiles WorkspaceFile[]
 
-  @@index([organizationId])
+  @@index([organizationId, deletedAt, updatedAt(sort: Desc)])
   @@map("workspace")
 }
 
 model Scene {
   workspaceId String    @id
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  elements    Json
-  settings    Json
-  version     Int
+  elements    Json      @default("[]")
+  settings    Json      @default("{}")
+  version     Int       @default(1)
   updatedAt   DateTime  @updatedAt
 
   @@map("scene")
