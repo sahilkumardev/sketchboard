@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import {
   Add01Icon,
@@ -9,29 +9,29 @@ import {
   StarIcon,
   Tick02Icon,
   UserGroupIcon,
-} from "@hugeicons/core-free-icons";
-import { useRef, useState } from "react";
+} from "@hugeicons/core-free-icons"
+import { useRef, useState } from "react"
 
-import { BetaBadge, FeatureGate } from "@/components/feature-gate";
-import { Icon, type IconType } from "@/components/ui/icons";
+import { BetaBadge, FeatureGate } from "@/components/feature-gate"
+import { Icon, type IconType } from "@/components/ui/icons"
 import {
   ACTIVE_BOARD_LIMIT,
   FOCUS_RING,
-} from "@/features/workspace/lib/constants";
+} from "@/features/workspace/lib/constants"
 import type {
   NavSection,
   WorkspaceDashboardData,
   WorkspaceOrganizationSummary,
-} from "@/features/workspace/lib/types";
-import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction";
-import { type FeatureKey, isFeatureEnabled } from "@/lib/feature-flags";
-import { cn } from "@/lib/utils";
+} from "@/features/workspace/lib/types"
+import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction"
+import { type FeatureKey, isFeatureEnabled } from "@/lib/feature-flags"
+import { cn } from "@/lib/utils"
 
 interface NavItem {
-  id: NavSection;
-  label: string;
-  icon: IconType;
-  feature: FeatureKey;
+  id: NavSection
+  label: string
+  icon: IconType
+  feature: FeatureKey
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
@@ -45,11 +45,11 @@ const NAV_ITEMS: readonly NavItem[] = [
     feature: "sharedBoards",
   },
   { id: "starred", label: "Starred", icon: StarIcon, feature: "starredBoards" },
-];
+]
 
 const VISIBLE_NAV_ITEMS = NAV_ITEMS.filter((item) =>
-  isFeatureEnabled(item.feature),
-);
+  isFeatureEnabled(item.feature)
+)
 
 function OrganizationSwitcher({
   activeOrganization,
@@ -57,18 +57,18 @@ function OrganizationSwitcher({
   disabled,
   onSwitch,
 }: {
-  activeOrganization: WorkspaceOrganizationSummary;
-  organizations: readonly WorkspaceOrganizationSummary[];
-  disabled: boolean;
-  onSwitch: (organizationId: string) => void;
+  activeOrganization: WorkspaceOrganizationSummary
+  organizations: readonly WorkspaceOrganizationSummary[]
+  disabled: boolean
+  onSwitch: (organizationId: string) => void
 }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  useDismissOnOutsideInteraction(containerRef, isOpen, () => setIsOpen(false));
+  const [isOpen, setIsOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  useDismissOnOutsideInteraction(containerRef, isOpen, () => setIsOpen(false))
 
-  const canSwitch = organizations.length > 1 && !disabled;
+  const canSwitch = organizations.length > 1 && !disabled
   const memberLabel =
-    activeOrganization.memberCount === 1 ? "member" : "members";
+    activeOrganization.memberCount === 1 ? "member" : "members"
 
   return (
     <div
@@ -83,7 +83,7 @@ function OrganizationSwitcher({
         onClick={() => setIsOpen((open) => !open)}
         className={cn(
           "flex w-full items-center justify-between px-2 py-1.5 text-left transition-colors hover:bg-sidebar-accent disabled:hover:bg-transparent",
-          FOCUS_RING,
+          FOCUS_RING
         )}
       >
         <div className="flex min-w-0 items-center gap-2.5">
@@ -123,12 +123,12 @@ function OrganizationSwitcher({
               type="button"
               role="menuitem"
               onClick={() => {
-                setIsOpen(false);
-                onSwitch(organization.id);
+                setIsOpen(false)
+                onSwitch(organization.id)
               }}
               className={cn(
                 "flex w-full items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-accent",
-                FOCUS_RING,
+                FOCUS_RING
               )}
             >
               <span className="truncate font-medium">{organization.name}</span>
@@ -145,20 +145,20 @@ function OrganizationSwitcher({
         </div>
       ) : null}
     </div>
-  );
+  )
 }
 
 interface WorkspaceSidebarProps {
-  data: WorkspaceDashboardData;
-  activeSection: NavSection;
-  counts: Partial<Record<NavSection, number>>;
-  isMobileOpen: boolean;
-  isBusy: boolean;
-  canCreateBoard: boolean;
-  onSelectSection: (section: NavSection) => void;
-  onCreateBoard: () => void;
-  onSwitchOrganization: (organizationId: string) => void;
-  onCloseMobile: () => void;
+  data: WorkspaceDashboardData
+  activeSection: NavSection
+  counts: Partial<Record<NavSection, number>>
+  isMobileOpen: boolean
+  isBusy: boolean
+  canCreateBoard: boolean
+  onSelectSection: (section: NavSection) => void
+  onCreateBoard: () => void
+  onSwitchOrganization: (organizationId: string) => void
+  onCloseMobile: () => void
 }
 
 export function WorkspaceSidebar({
@@ -173,7 +173,7 @@ export function WorkspaceSidebar({
   onSwitchOrganization,
   onCloseMobile,
 }: WorkspaceSidebarProps) {
-  const boardsUsed = counts.all ?? 0;
+  const boardsUsed = counts.all ?? 0
 
   return (
     <>
@@ -184,7 +184,7 @@ export function WorkspaceSidebar({
           onClick={onCloseMobile}
           className={cn(
             "fixed inset-0 z-30 bg-foreground/30 lg:hidden",
-            FOCUS_RING,
+            FOCUS_RING
           )}
         />
       ) : null}
@@ -192,7 +192,7 @@ export function WorkspaceSidebar({
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200 lg:static lg:translate-x-0",
-          isMobileOpen ? "translate-x-0" : "-translate-x-full",
+          isMobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         <OrganizationSwitcher
@@ -210,7 +210,7 @@ export function WorkspaceSidebar({
             onClick={onCreateBoard}
             className={cn(
               "flex w-full items-center justify-center gap-2 bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50",
-              FOCUS_RING,
+              FOCUS_RING
             )}
           >
             <Icon icon={Add01Icon} size={16} strokeWidth={2} />
@@ -224,8 +224,8 @@ export function WorkspaceSidebar({
         >
           <div className="space-y-0.5">
             {VISIBLE_NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              const count = counts[item.id];
+              const isActive = activeSection === item.id
+              const count = counts[item.id]
 
               return (
                 <button
@@ -238,7 +238,7 @@ export function WorkspaceSidebar({
                     isActive
                       ? "bg-sidebar-primary text-sidebar-primary-foreground"
                       : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                    FOCUS_RING,
+                    FOCUS_RING
                   )}
                 >
                   <span className="flex items-center gap-2.5">
@@ -253,7 +253,7 @@ export function WorkspaceSidebar({
                     </span>
                   )}
                 </button>
-              );
+              )
             })}
           </div>
 
@@ -312,5 +312,5 @@ export function WorkspaceSidebar({
         </div>
       </aside>
     </>
-  );
+  )
 }

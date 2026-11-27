@@ -1,13 +1,13 @@
-import { type CSSProperties, memo, type ReactNode } from "react";
+import { type CSSProperties, memo, type ReactNode } from "react"
 
-import type { CanvasTheme, SketchPreset } from "@/generated/client";
-import { cn } from "@/lib/utils";
+import type { CanvasTheme, SketchPreset } from "@/generated/client"
+import { cn } from "@/lib/utils"
 
 interface Palette {
-  stroke: string;
-  muted: string;
-  accent: string;
-  card: string;
+  stroke: string
+  muted: string
+  accent: string
+  card: string
 }
 
 const DEFAULT_PALETTE: Palette = {
@@ -15,29 +15,29 @@ const DEFAULT_PALETTE: Palette = {
   muted: "var(--muted-foreground)",
   accent: "var(--primary)",
   card: "var(--card)",
-};
+}
 
 const CHALKBOARD_PALETTE: Palette = {
   stroke: "#E6EFEA",
   muted: "rgba(230,239,234,0.38)",
   accent: "#F2C57C",
   card: "rgba(255,255,255,0.06)",
-};
+}
 
 interface BoxProps {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rx: number;
-  stroke: string;
-  fill?: string;
-  fillOpacity?: number;
-  strokeWidth?: number;
+  x: number
+  y: number
+  width: number
+  height: number
+  rx: number
+  stroke: string
+  fill?: string
+  fillOpacity?: number
+  strokeWidth?: number
 }
 
 function Box({ strokeWidth = 1.5, ...props }: BoxProps) {
-  return <rect strokeWidth={strokeWidth} {...props} />;
+  return <rect strokeWidth={strokeWidth} {...props} />
 }
 
 // One drawing per preset. Hoisted so nothing is re-created per render.
@@ -261,11 +261,11 @@ const PRESET_DRAWINGS: Record<SketchPreset, (p: Palette) => ReactNode> = {
       />
     </g>
   ),
-};
+}
 
 function getCanvasBackgroundStyle(
   theme: CanvasTheme,
-  compact: boolean,
+  compact: boolean
 ): CSSProperties {
   switch (theme) {
     case "DOT":
@@ -273,30 +273,30 @@ function getCanvasBackgroundStyle(
         backgroundColor: "var(--paper)",
         backgroundImage: "radial-gradient(var(--border) 1px, transparent 1px)",
         backgroundSize: compact ? "8px 8px" : "12px 12px",
-      };
+      }
     case "GRID":
       return {
         backgroundColor: "var(--card)",
         backgroundImage:
           "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
         backgroundSize: compact ? "10px 10px" : "16px 16px",
-      };
+      }
     case "CHALKBOARD":
       return {
         backgroundColor: "var(--chalkboard)",
         backgroundImage:
           "radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px)",
         backgroundSize: compact ? "10px 10px" : "14px 14px",
-      };
+      }
     case "PLAIN":
-      return { backgroundColor: "var(--card)" };
+      return { backgroundColor: "var(--card)" }
   }
 }
 
 interface BoardThumbnailProps {
-  theme: CanvasTheme;
-  preset: SketchPreset;
-  compact?: boolean;
+  theme: CanvasTheme
+  preset: SketchPreset
+  compact?: boolean
 }
 
 export const BoardThumbnail = memo(function BoardThumbnail({
@@ -304,7 +304,7 @@ export const BoardThumbnail = memo(function BoardThumbnail({
   preset,
   compact = false,
 }: BoardThumbnailProps) {
-  const palette = theme === "CHALKBOARD" ? CHALKBOARD_PALETTE : DEFAULT_PALETTE;
+  const palette = theme === "CHALKBOARD" ? CHALKBOARD_PALETTE : DEFAULT_PALETTE
 
   return (
     <div
@@ -313,7 +313,7 @@ export const BoardThumbnail = memo(function BoardThumbnail({
         "relative select-none overflow-hidden",
         compact
           ? "h-10 w-14 shrink-0 border border-border"
-          : "aspect-16/10 w-full",
+          : "aspect-16/10 w-full"
       )}
     >
       <svg
@@ -327,5 +327,5 @@ export const BoardThumbnail = memo(function BoardThumbnail({
         {PRESET_DRAWINGS[preset](palette)}
       </svg>
     </div>
-  );
-});
+  )
+})

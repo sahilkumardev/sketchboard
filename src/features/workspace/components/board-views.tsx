@@ -3,27 +3,27 @@ import {
   Delete02Icon,
   Folder01Icon,
   RefreshIcon,
-} from "@hugeicons/core-free-icons";
-import Link from "next/link";
+} from "@hugeicons/core-free-icons"
+import Link from "next/link"
 
-import { RelativeTime } from "@/components/relative-time";
-import { Icon } from "@/components/ui/icons";
+import { RelativeTime } from "@/components/relative-time"
+import { Icon } from "@/components/ui/icons"
 import {
   type BoardActionHandlers,
   BoardActionsMenu,
-} from "@/features/workspace/components/board-actions-menu";
-import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail";
-import { FOCUS_RING, getBoardHref } from "@/features/workspace/lib/constants";
+} from "@/features/workspace/components/board-actions-menu"
+import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail"
+import { FOCUS_RING, getBoardHref } from "@/features/workspace/lib/constants"
 import type {
   NavSection,
   WorkspaceBoardItem,
-} from "@/features/workspace/lib/types";
-import { cn } from "@/lib/utils";
+} from "@/features/workspace/lib/types"
+import { cn } from "@/lib/utils"
 
 interface BoardViewProps {
-  boards: readonly WorkspaceBoardItem[];
-  isBusy: boolean;
-  actions: BoardActionHandlers;
+  boards: readonly WorkspaceBoardItem[]
+  isBusy: boolean
+  actions: BoardActionHandlers
 }
 
 function BoardCard({
@@ -31,9 +31,9 @@ function BoardCard({
   isBusy,
   actions,
 }: {
-  board: WorkspaceBoardItem;
-  isBusy: boolean;
-  actions: BoardActionHandlers;
+  board: WorkspaceBoardItem
+  isBusy: boolean
+  actions: BoardActionHandlers
 }) {
   return (
     <article className="group relative flex flex-col border border-border bg-card transition-colors hover:border-foreground">
@@ -49,7 +49,7 @@ function BoardCard({
                 href={getBoardHref(board.slug)}
                 className={cn(
                   "block max-w-full truncate transition-colors after:absolute after:inset-0 group-hover:text-primary",
-                  FOCUS_RING,
+                  FOCUS_RING
                 )}
               >
                 {board.name}
@@ -73,7 +73,7 @@ function BoardCard({
         </div>
       </div>
     </article>
-  );
+  )
 }
 
 export function BoardGrid({ boards, isBusy, actions }: BoardViewProps) {
@@ -88,7 +88,7 @@ export function BoardGrid({ boards, isBusy, actions }: BoardViewProps) {
         />
       ))}
     </div>
-  );
+  )
 }
 
 export function BoardTable({ boards, isBusy, actions }: BoardViewProps) {
@@ -113,7 +113,7 @@ export function BoardTable({ boards, isBusy, actions }: BoardViewProps) {
         </thead>
         <tbody className="divide-y divide-border">
           {boards.map((board) => {
-            const isTrashed = board.deletedAt !== null;
+            const isTrashed = board.deletedAt !== null
             return (
               <tr key={board.id} className="transition-colors hover:bg-paper">
                 <td className="px-4 py-3">
@@ -128,7 +128,7 @@ export function BoardTable({ boards, isBusy, actions }: BoardViewProps) {
                         href={getBoardHref(board.slug)}
                         className={cn(
                           "block truncate font-semibold transition-colors hover:text-primary",
-                          FOCUS_RING,
+                          FOCUS_RING
                         )}
                       >
                         {board.name}
@@ -155,7 +155,7 @@ export function BoardTable({ boards, isBusy, actions }: BoardViewProps) {
                     }
                     className={cn(
                       "inline-flex size-7 items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50",
-                      FOCUS_RING,
+                      FOCUS_RING
                     )}
                   >
                     <Icon
@@ -166,12 +166,12 @@ export function BoardTable({ boards, isBusy, actions }: BoardViewProps) {
                   </button>
                 </td>
               </tr>
-            );
+            )
           })}
         </tbody>
       </table>
     </div>
-  );
+  )
 }
 
 const EMPTY_STATE_COPY: Record<NavSection, string> = {
@@ -180,18 +180,18 @@ const EMPTY_STATE_COPY: Record<NavSection, string> = {
   trash: "Your trash is empty.",
   shared: "Shared boards are in beta and still under development.",
   starred: "Starred boards are in beta and still under development.",
-};
+}
 
 export function BoardEmptyState({
   section,
   canCreate,
   onCreate,
 }: {
-  section: NavSection;
-  canCreate: boolean;
-  onCreate: () => void;
+  section: NavSection
+  canCreate: boolean
+  onCreate: () => void
 }) {
-  const showCreateButton = section === "all" || section === "recent";
+  const showCreateButton = section === "all" || section === "recent"
 
   return (
     <div className="flex flex-col items-center justify-center border border-dashed border-input bg-card px-6 py-16 text-center">
@@ -209,12 +209,12 @@ export function BoardEmptyState({
           onClick={onCreate}
           className={cn(
             "mt-4 bg-foreground px-4 py-2 text-xs font-medium text-background transition-colors hover:opacity-90 disabled:opacity-50",
-            FOCUS_RING,
+            FOCUS_RING
           )}
         >
           Create first board
         </button>
       ) : null}
     </div>
-  );
+  )
 }

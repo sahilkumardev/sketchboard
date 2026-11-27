@@ -1,34 +1,34 @@
-import "server-only";
+import "server-only"
 
-import { redirect } from "next/navigation";
+import { redirect } from "next/navigation"
 
-import { getServerSession } from "@/features/auth/server/get-server-session";
-import type { WorkspaceDashboardData } from "@/features/workspace/lib/types";
-import { prisma } from "@/lib/prisma";
+import { getServerSession } from "@/features/auth/server/get-server-session"
+import type { WorkspaceDashboardData } from "@/features/workspace/lib/types"
+import { prisma } from "@/lib/prisma"
 
 export function pickActiveMembership<T extends { organizationId: string }>(
   memberships: readonly T[],
-  activeOrganizationId: string | null | undefined,
+  activeOrganizationId: string | null | undefined
 ): T | undefined {
   return (
     memberships.find(
-      (membership) => membership.organizationId === activeOrganizationId,
+      (membership) => membership.organizationId === activeOrganizationId
     ) ?? memberships[0]
-  );
+  )
 }
 
 function getInitials(name: string): string {
-  const [first = "", second = ""] = name.trim().split(/\s+/);
+  const [first = "", second = ""] = name.trim().split(/\s+/)
   return second
     ? `${first[0] ?? ""}${second[0] ?? ""}`.toUpperCase()
-    : first.slice(0, 2).toUpperCase();
+    : first.slice(0, 2).toUpperCase()
 }
 
 export async function getWorkspaceDashboardData(): Promise<WorkspaceDashboardData> {
-  const session = await getServerSession();
+  const session = await getServerSession()
 
   if (!session) {
-    redirect("/auth");
+    redirect("/auth")
   }
 
   const memberships = await prisma.member.findMany({
@@ -45,14 +45,14 @@ export async function getWorkspaceDashboardData(): Promise<WorkspaceDashboardDat
         },
       },
     },
-  });
+  })
 
   const activeMembership = pickActiveMembership(
     memberships,
-    session.session.activeOrganizationId,
-  );
+    session.session.activeOrganizationId
+  )
   if (!activeMembership) {
-    redirect("/auth");
+    redirect("/auth")
   }
 
   const boards = await prisma.workspace.findMany({
@@ -68,7 +68,7 @@ export async function getWorkspaceDashboardData(): Promise<WorkspaceDashboardDat
       deletedAt: true,
       updatedAt: true,
     },
-  });
+  })
 
   return {
     user: {
@@ -92,5 +92,5 @@ export async function getWorkspaceDashboardData(): Promise<WorkspaceDashboardDat
       deletedAt: board.deletedAt?.toISOString() ?? null,
       updatedAt: board.updatedAt.toISOString(),
     })),
-  };
+  }
 }

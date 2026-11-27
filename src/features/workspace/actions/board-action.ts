@@ -1,28 +1,25 @@
-"use server";
+"use server"
 
-import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { revalidatePath } from "next/cache"
+import { z } from "zod"
 
-import { getServerSession } from "@/features/auth/server/get-server-session";
+import { getServerSession } from "@/features/auth/server/get-server-session"
 import {
   ACTIVE_BOARD_LIMIT,
   BOARD_NAME_MAX_LENGTH,
   DEFAULT_BOARD_NAME,
   WORKSPACE_PATH,
-} from "@/features/workspace/lib/constants";
-import { pickActiveMembership } from "@/features/workspace/lib/queries";
+} from "@/features/workspace/lib/constants"
+import { pickActiveMembership } from "@/features/workspace/lib/queries"
 import type {
   ActionResult,
   BoardRef,
   CreateBoardInput,
-} from "@/features/workspace/lib/types";
-import { CanvasTheme, SketchPreset } from "@/generated/client";
-import {
-  assertFeatureEnabled,
-  FeatureDisabledError,
-} from "@/lib/feature-flags";
-import { prisma } from "@/lib/prisma";
-import { makeBoardSlug } from "@/lib/slugify";
+} from "@/features/workspace/lib/types"
+import { CanvasTheme, SketchPreset } from "@/generated/client"
+import { assertFeatureEnabled, FeatureDisabledError } from "@/lib/feature-flags"
+import { prisma } from "@/lib/prisma"
+import { makeBoardSlug } from "@/lib/slugify"
 
 const createBoardSchema = z.object({
   name: z
@@ -33,77 +30,77 @@ const createBoardSchema = z.object({
     .transform((value) => value || DEFAULT_BOARD_NAME),
   canvasTheme: z.enum(CanvasTheme).default(CanvasTheme.DOT),
   sketchPreset: z.enum(SketchPreset).default(SketchPreset.BLANK),
-});
+})
 
-const boardIdSchema = z.string().min(1).max(128);
+const boardIdSchema = z.string().min(1).max(128)
 
-const BOARD_REF_SELECT = { id: true, slug: true, name: true } as const;
+const BOARD_REF_SELECT = { id: true, slug: true, name: true } as const
 
 class BoardActionError extends Error {}
 
 async function runBoardAction<T>(
-  handler: () => Promise<T>,
+  handler: () => Promise<T>
 ): Promise<ActionResult<T>> {
   try {
-    return { ok: true, data: await handler() };
+    return { ok: true, data: await handler() }
   } catch (error) {
     if (error instanceof BoardActionError) {
-      return { ok: false, error: error.message };
+      return { ok: false, error: error.message }
     }
     if (error instanceof FeatureDisabledError) {
-      return { ok: false, error: "This feature isn't available yet." };
+      return { ok: false, error: "This feature isn't available yet." }
     }
     if (error instanceof z.ZodError) {
-      return { ok: false, error: "Those board details look invalid." };
+      return { ok: false, error: "Those board details look invalid." }
     }
 
-    console.error("[workspace] board action failed", error);
-    return { ok: false, error: "Something went wrong. Please try again." };
+    console.error("[workspace] board action failed", error)
+    return { ok: false, error: "Something went wrong. Please try again." }
   }
 }
 
 async function requireBoardContext() {
-  const session = await getServerSession();
+  const session = await getServerSession()
   if (!session) {
-    throw new BoardActionError("Your session expired. Please sign in again.");
+    throw new BoardActionError("Your session expired. Please sign in again.")
   }
 
   const memberships = await prisma.member.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "asc" },
     select: { organizationId: true },
-  });
+  })
 
   const active = pickActiveMembership(
     memberships,
-    session.session.activeOrganizationId,
-  );
+    session.session.activeOrganizationId
+  )
   if (!active) {
-    throw new BoardActionError("No active workspace found.");
+    throw new BoardActionError("No active workspace found.")
   }
 
-  return { userId: session.user.id, organizationId: active.organizationId };
+  return { userId: session.user.id, organizationId: active.organizationId }
 }
 
 async function assertBoardQuota(organizationId: string) {
   const activeBoards = await prisma.workspace.count({
     where: { organizationId, deletedAt: null },
-  });
+  })
 
   if (activeBoards >= ACTIVE_BOARD_LIMIT) {
     throw new BoardActionError(
-      `Board limit reached (${ACTIVE_BOARD_LIMIT}). Move a board to trash to free a slot.`,
-    );
+      `Board limit reached (${ACTIVE_BOARD_LIMIT}). Move a board to trash to free a slot.`
+    )
   }
 }
 
 export async function createBoardAction(
-  input: CreateBoardInput,
+  input: CreateBoardInput
 ): Promise<ActionResult<BoardRef>> {
   return runBoardAction(async () => {
-    const { userId, organizationId } = await requireBoardContext();
-    const parsed = createBoardSchema.parse(input);
-    await assertBoardQuota(organizationId);
+    const { userId, organizationId } = await requireBoardContext()
+    const parsed = createBoardSchema.parse(input)
+    await assertBoardQuota(organizationId)
 
     const board = await prisma.workspace.create({
       data: {
@@ -122,59 +119,59 @@ export async function createBoardAction(
         },
       },
       select: BOARD_REF_SELECT,
-    });
+    })
 
-    revalidatePath(WORKSPACE_PATH);
-    return board;
-  });
+    revalidatePath(WORKSPACE_PATH)
+    return board
+  })
 }
 
 export async function toggleBoardTrashAction(
-  boardId: string,
+  boardId: string
 ): Promise<ActionResult<{ isTrashed: boolean }>> {
   return runBoardAction(async () => {
-    assertFeatureEnabled("trashBoards");
-    const { organizationId } = await requireBoardContext();
-    const id = boardIdSchema.parse(boardId);
+    assertFeatureEnabled("trashBoards")
+    const { organizationId } = await requireBoardContext()
+    const id = boardIdSchema.parse(boardId)
 
     const board = await prisma.workspace.findFirst({
       where: { id, organizationId },
       select: { id: true, deletedAt: true },
-    });
+    })
     if (!board) {
-      throw new BoardActionError("Board not found.");
+      throw new BoardActionError("Board not found.")
     }
 
-    const isRestoring = board.deletedAt !== null;
+    const isRestoring = board.deletedAt !== null
     if (isRestoring) {
-      await assertBoardQuota(organizationId);
+      await assertBoardQuota(organizationId)
     }
 
     await prisma.workspace.update({
       where: { id: board.id },
       data: { deletedAt: isRestoring ? null : new Date() },
-    });
+    })
 
-    revalidatePath(WORKSPACE_PATH);
-    return { isTrashed: !isRestoring };
-  });
+    revalidatePath(WORKSPACE_PATH)
+    return { isTrashed: !isRestoring }
+  })
 }
 
 export async function deleteBoardPermanentlyAction(
-  boardId: string,
+  boardId: string
 ): Promise<ActionResult> {
   return runBoardAction(async () => {
-    assertFeatureEnabled("trashBoards");
-    const { organizationId } = await requireBoardContext();
-    const id = boardIdSchema.parse(boardId);
+    assertFeatureEnabled("trashBoards")
+    const { organizationId } = await requireBoardContext()
+    const id = boardIdSchema.parse(boardId)
 
     const { count } = await prisma.workspace.deleteMany({
       where: { id, organizationId, deletedAt: { not: null } },
-    });
+    })
     if (count === 0) {
-      throw new BoardActionError("Board not found in trash.");
+      throw new BoardActionError("Board not found in trash.")
     }
 
-    revalidatePath(WORKSPACE_PATH);
-  });
+    revalidatePath(WORKSPACE_PATH)
+  })
 }

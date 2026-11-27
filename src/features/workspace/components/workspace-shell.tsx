@@ -1,33 +1,33 @@
-"use client";
+"use client"
 
-import { useRouter } from "next/navigation";
-import { useDeferredValue, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation"
+import { useDeferredValue, useMemo, useState, useTransition } from "react"
 
-import { authClient } from "@/features/auth/client/auth-client";
+import { authClient } from "@/features/auth/client/auth-client"
 import {
   createBoardAction,
   deleteBoardPermanentlyAction,
   toggleBoardTrashAction,
-} from "@/features/workspace/actions/board-action";
-import type { BoardActionHandlers } from "@/features/workspace/components/board-actions-menu";
+} from "@/features/workspace/actions/board-action"
+import type { BoardActionHandlers } from "@/features/workspace/components/board-actions-menu"
 import {
   BoardEmptyState,
   BoardGrid,
   BoardTable,
-} from "@/features/workspace/components/board-views";
-import { CreateBoardDialog } from "@/features/workspace/components/create-board-dialog";
-import { QuickStartTemplates } from "@/features/workspace/components/quick-start-templates";
-import { WorkspaceHeader } from "@/features/workspace/components/workspace-header";
-import { WorkspaceSidebar } from "@/features/workspace/components/workspace-sidebar";
+} from "@/features/workspace/components/board-views"
+import { CreateBoardDialog } from "@/features/workspace/components/create-board-dialog"
+import { QuickStartTemplates } from "@/features/workspace/components/quick-start-templates"
+import { WorkspaceHeader } from "@/features/workspace/components/workspace-header"
+import { WorkspaceSidebar } from "@/features/workspace/components/workspace-sidebar"
 import {
   countBoards,
   selectBoards,
-} from "@/features/workspace/lib/board-selectors";
+} from "@/features/workspace/lib/board-selectors"
 import {
   ACTIVE_BOARD_LIMIT,
   getBoardHref,
   SECTION_LABELS,
-} from "@/features/workspace/lib/constants";
+} from "@/features/workspace/lib/constants"
 import type {
   ActionResult,
   CreateBoardInput,
@@ -35,34 +35,34 @@ import type {
   SortOption,
   ViewMode,
   WorkspaceDashboardData,
-} from "@/features/workspace/lib/types";
-import type { CanvasTheme, SketchPreset } from "@/generated/client";
-import { useToast } from "@/hooks/use-toast";
+} from "@/features/workspace/lib/types"
+import type { CanvasTheme, SketchPreset } from "@/generated/client"
+import { useToast } from "@/hooks/use-toast"
 
-const NETWORK_ERROR_MESSAGE = "Network error. Check your connection and retry.";
+const NETWORK_ERROR_MESSAGE = "Network error. Check your connection and retry."
 
 interface CreateDialogState {
-  theme: CanvasTheme;
-  preset: SketchPreset;
+  theme: CanvasTheme
+  preset: SketchPreset
 }
 
 export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const { toastMessage, showToast } = useToast();
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const { toastMessage, showToast } = useToast()
 
-  const [activeSection, setActiveSection] = useState<NavSection>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
-  const [sortBy, setSortBy] = useState<SortOption>("updated");
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<NavSection>("all")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [viewMode, setViewMode] = useState<ViewMode>("grid")
+  const [sortBy, setSortBy] = useState<SortOption>("updated")
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
   const [createDialog, setCreateDialog] = useState<CreateDialogState | null>(
-    null,
-  );
+    null
+  )
 
-  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const deferredSearchQuery = useDeferredValue(searchQuery)
 
-  const counts = useMemo(() => countBoards(data.boards), [data.boards]);
+  const counts = useMemo(() => countBoards(data.boards), [data.boards])
   const visibleBoards = useMemo(
     () =>
       selectBoards(data.boards, {
@@ -70,61 +70,61 @@ export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
         query: deferredSearchQuery,
         sortBy,
       }),
-    [data.boards, activeSection, deferredSearchQuery, sortBy],
-  );
+    [data.boards, activeSection, deferredSearchQuery, sortBy]
+  )
 
-  const canCreateBoard = (counts.all ?? 0) < ACTIVE_BOARD_LIMIT;
+  const canCreateBoard = (counts.all ?? 0) < ACTIVE_BOARD_LIMIT
   const showTemplates =
-    (activeSection === "all" || activeSection === "recent") && !searchQuery;
+    (activeSection === "all" || activeSection === "recent") && !searchQuery
 
   function runBoardAction<T>(
     action: () => Promise<ActionResult<T>>,
-    onSuccess: (result: T) => void,
+    onSuccess: (result: T) => void
   ) {
     startTransition(async () => {
       try {
-        const result = await action();
+        const result = await action()
         if (result.ok) {
-          onSuccess(result.data);
+          onSuccess(result.data)
         } else {
-          showToast(result.error);
+          showToast(result.error)
         }
       } catch {
-        showToast(NETWORK_ERROR_MESSAGE);
+        showToast(NETWORK_ERROR_MESSAGE)
       }
-    });
+    })
   }
 
   const openCreateDialog = (
     theme: CanvasTheme = "DOT",
-    preset: SketchPreset = "BLANK",
-  ) => setCreateDialog({ theme, preset });
+    preset: SketchPreset = "BLANK"
+  ) => setCreateDialog({ theme, preset })
 
   const handleCreateBoard = (input: CreateBoardInput) =>
     runBoardAction(
       () => createBoardAction(input),
       (board) => {
-        setCreateDialog(null);
-        showToast(`Created "${board.name}"`);
-        router.push(getBoardHref(board.slug));
-      },
-    );
+        setCreateDialog(null)
+        showToast(`Created "${board.name}"`)
+        router.push(getBoardHref(board.slug))
+      }
+    )
 
   const handleSwitchOrganization = (organizationId: string) =>
     startTransition(async () => {
       try {
         const { error } = await authClient.organization.setActive({
           organizationId,
-        });
+        })
         if (error) {
-          showToast("Couldn't switch workspace. Please try again.");
-          return;
+          showToast("Couldn't switch workspace. Please try again.")
+          return
         }
-        router.refresh();
+        router.refresh()
       } catch {
-        showToast(NETWORK_ERROR_MESSAGE);
+        showToast(NETWORK_ERROR_MESSAGE)
       }
-    });
+    })
 
   const boardActions: BoardActionHandlers = {
     onToggleTrash: (board) =>
@@ -134,17 +134,17 @@ export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
           showToast(
             isTrashed
               ? `Moved "${board.name}" to trash`
-              : `Restored "${board.name}"`,
-          ),
+              : `Restored "${board.name}"`
+          )
       ),
     onDeleteForever: (board) =>
       runBoardAction(
         () => deleteBoardPermanentlyAction(board.id),
-        () => showToast(`Permanently deleted "${board.name}"`),
+        () => showToast(`Permanently deleted "${board.name}"`)
       ),
-  };
+  }
 
-  const sectionLabel = SECTION_LABELS[activeSection];
+  const sectionLabel = SECTION_LABELS[activeSection]
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
@@ -156,8 +156,8 @@ export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
         isBusy={isPending}
         canCreateBoard={canCreateBoard}
         onSelectSection={(section) => {
-          setActiveSection(section);
-          setIsMobileNavOpen(false);
+          setActiveSection(section)
+          setIsMobileNavOpen(false)
         }}
         onCreateBoard={() => openCreateDialog()}
         onSwitchOrganization={handleSwitchOrganization}
@@ -236,5 +236,5 @@ export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
         </output>
       ) : null}
     </div>
-  );
+  )
 }

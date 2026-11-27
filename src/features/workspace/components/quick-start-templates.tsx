@@ -1,17 +1,17 @@
-import { Add01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon } from "@hugeicons/core-free-icons"
 
-import { Icon } from "@/components/ui/icons";
-import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail";
+import { Icon } from "@/components/ui/icons"
+import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail"
 import {
   FOCUS_RING,
   QUICK_START_TEMPLATES,
-} from "@/features/workspace/lib/constants";
-import type { CanvasTheme, SketchPreset } from "@/generated/client";
-import { cn } from "@/lib/utils";
+} from "@/features/workspace/lib/constants"
+import type { CanvasTheme, SketchPreset } from "@/generated/client"
+import { cn } from "@/lib/utils"
 
 interface QuickStartTemplatesProps {
-  disabled: boolean;
-  onSelect: (theme: CanvasTheme, preset: SketchPreset) => void;
+  disabled: boolean
+  onSelect: (theme: CanvasTheme, preset: SketchPreset) => void
 }
 
 export function QuickStartTemplates({
@@ -38,7 +38,7 @@ export function QuickStartTemplates({
             onClick={() => onSelect(template.theme, template.preset)}
             className={cn(
               "group flex items-center gap-3 border border-border bg-card p-2.5 text-left transition-colors hover:border-foreground disabled:opacity-50",
-              FOCUS_RING,
+              FOCUS_RING
             )}
           >
             <BoardThumbnail
@@ -62,5 +62,5 @@ export function QuickStartTemplates({
         ))}
       </div>
     </section>
-  );
+  )
 }
