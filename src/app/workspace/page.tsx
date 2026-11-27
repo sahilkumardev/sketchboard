@@ -3,5 +3,5 @@ export default function WorkspacePage() {
     <section>
       <h1>Workspace</h1>
     </section>
-  );
+  )
 }

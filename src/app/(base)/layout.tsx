@@ -1,9 +1,9 @@
-import { ThemeProviderWrapper } from "@/components/theme-provider-wrapper";
+import { ThemeProviderWrapper } from "@/components/theme-provider-wrapper"
 
 export default function BaseLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.ReactNode
 }>) {
   return (
     <ThemeProviderWrapper
@@ -14,5 +14,5 @@ export default function BaseLayout({
     >
       {children}
     </ThemeProviderWrapper>
-  );
+  )
 }
