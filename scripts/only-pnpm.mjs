@@ -6,7 +6,7 @@ if (!userAgent.startsWith("pnpm/")) {
   const detected = userAgent.split(" ")[0] || "another package manager"
 
   process.stderr.write(
-    `\n[use-botify] This repository requires pnpm (detected: ${detected}).\n` +
+    `\n[sketchspace] This repository requires pnpm (detected: ${detected}).\n` +
       "Run `pnpm install` instead.\n\n"
   )
   process.exit(1)

@@ -1,8 +1,9 @@
-import Image from "next/image"
+import Image from "next/image";
+import type { ReactNode } from "react";
 
-import { Logo } from "@/components/logo"
+import { Logo } from "@/components/logo";
 
-export function AuthContainer({ children }: { children: React.ReactNode }) {
+export function AuthContainer({ children }: { children: ReactNode }) {
   return (
     <main className="relative min-h-dvh w-full overflow-hidden">
       <Image
@@ -26,10 +27,7 @@ export function AuthContainer({ children }: { children: React.ReactNode }) {
             <Logo variant="boxed" />
           </div>
 
-          <div className="mx-auto my-auto w-full max-w-sm py-8">
-            {children}
-            <span />
-          </div>
+          <div className="mx-auto my-auto w-full max-w-sm py-8">{children}</div>
 
           <footer className="flex items-center justify-between pt-5 text-sm text-muted-foreground">
             <Logo hideIcon size="md" />
@@ -38,5 +36,5 @@ export function AuthContainer({ children }: { children: React.ReactNode }) {
         </section>
       </div>
     </main>
-  )
+  );
 }

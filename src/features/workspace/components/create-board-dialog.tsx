@@ -13,34 +13,34 @@ import {
 import { Icon } from "@/components/ui/icons";
 import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail";
 import {
+  useIsWorkspaceMutationPending,
+  useWorkspaceActions,
+  useWorkspaceUIStore,
+} from "@/features/workspace/context/workspace-provider";
+import {
   BOARD_NAME_MAX_LENGTH,
   CANVAS_THEME_OPTIONS,
   DEFAULT_BOARD_NAME,
   KEYBOARD_FOCUS_OUTLINE,
   SKETCH_PRESET_OPTIONS,
 } from "@/features/workspace/lib/constants";
-import type { CreateBoardInput } from "@/features/workspace/lib/types";
-import type { CanvasTheme, SketchPreset } from "@/generated/client";
+import type { CreateBoardDraft } from "@/features/workspace/store/workspace-ui-store";
 import { cn } from "@/lib/utils";
 
-interface CreateBoardDialogProps {
-  initialTheme: CanvasTheme;
-  initialPreset: SketchPreset;
-  isPending: boolean;
-  onClose: () => void;
-  onSubmit: (input: CreateBoardInput) => void;
-}
+function CreateBoardDialogForm({
+  initialDraft,
+}: {
+  initialDraft: CreateBoardDraft;
+}) {
+  const { createBoard } = useWorkspaceActions();
+  const isMutationPending = useIsWorkspaceMutationPending();
+  const closeCreateBoardDialog = useWorkspaceUIStore(
+    (state) => state.closeCreateBoardDialog,
+  );
 
-export function CreateBoardDialog({
-  initialTheme,
-  initialPreset,
-  isPending,
-  onClose,
-  onSubmit,
-}: CreateBoardDialogProps) {
   const [boardName, setBoardName] = useState("");
-  const [canvasTheme, setCanvasTheme] = useState(initialTheme);
-  const [sketchPreset, setSketchPreset] = useState(initialPreset);
+  const [canvasTheme, setCanvasTheme] = useState(initialDraft.theme);
+  const [sketchPreset, setSketchPreset] = useState(initialDraft.preset);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -58,7 +58,7 @@ export function CreateBoardDialog({
 
   function handleFormSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSubmit({
+    createBoard({
       name: boardName.trim() || DEFAULT_BOARD_NAME,
       canvasTheme,
       sketchPreset,
@@ -67,7 +67,7 @@ export function CreateBoardDialog({
 
   function handleBackdropPointerDown(event: PointerEvent<HTMLDialogElement>) {
     if (event.target === dialogRef.current) {
-      onClose();
+      closeCreateBoardDialog();
     }
   }
 
@@ -75,7 +75,7 @@ export function CreateBoardDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby={dialogTitleId}
-      onClose={onClose}
+      onClose={closeCreateBoardDialog}
       onPointerDown={handleBackdropPointerDown}
       className="m-auto w-full max-w-[calc(100%-2rem)] border border-border bg-popover p-0 text-popover-foreground shadow-xl backdrop:bg-foreground/35 backdrop:backdrop-blur-[2px] sm:max-w-md"
     >
@@ -93,7 +93,7 @@ export function CreateBoardDialog({
         </div>
         <button
           type="button"
-          onClick={onClose}
+          onClick={closeCreateBoardDialog}
           aria-label="Close dialog"
           className={cn(
             "flex size-7 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
@@ -194,7 +194,7 @@ export function CreateBoardDialog({
         <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeCreateBoardDialog}
             className={cn(
               "border border-input bg-card px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent",
               KEYBOARD_FOCUS_OUTLINE,
@@ -204,16 +204,28 @@ export function CreateBoardDialog({
           </button>
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isMutationPending}
             className={cn(
               "bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50",
               KEYBOARD_FOCUS_OUTLINE,
             )}
           >
-            {isPending ? "Creating..." : "Create board"}
+            {isMutationPending ? "Creating..." : "Create board"}
           </button>
         </div>
       </form>
     </dialog>
   );
+}
+
+export function CreateBoardDialog() {
+  const createBoardDraft = useWorkspaceUIStore(
+    (state) => state.createBoardDraft,
+  );
+
+  if (!createBoardDraft) {
+    return null;
+  }
+
+  return <CreateBoardDialogForm initialDraft={createBoardDraft} />;
 }

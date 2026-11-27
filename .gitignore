@@ -41,7 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 # custom files and folders
-context
 dump
 docs
 todo.md

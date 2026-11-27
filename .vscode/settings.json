@@ -38,7 +38,8 @@
     "Sketchboard",
     "sketchspace",
     "SUPABASE",
-    "turbopack"
+    "turbopack",
+    "vercel"
   ],
   "[prisma]": {
     "editor.defaultFormatter": "Prisma.prisma"

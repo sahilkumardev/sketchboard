@@ -15,14 +15,16 @@ import { useCallback, useRef, useState } from "react";
 import { BetaBadge, FeatureGate } from "@/components/feature-gate";
 import { Icon, type IconType } from "@/components/ui/icons";
 import {
+  useIsWorkspaceMutationPending,
+  useWorkspaceActions,
+  useWorkspaceData,
+  useWorkspaceUIStore,
+} from "@/features/workspace/context/workspace-provider";
+import {
   ACTIVE_BOARD_LIMIT,
   KEYBOARD_FOCUS_OUTLINE,
 } from "@/features/workspace/lib/constants";
-import type {
-  NavSection,
-  WorkspaceOrganizationSummary,
-  WorkspaceUserSummary,
-} from "@/features/workspace/lib/types";
+import type { NavSection } from "@/features/workspace/lib/types";
 import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction";
 import { type FeatureKey, isFeatureEnabled } from "@/lib/feature-flags";
 import { cn } from "@/lib/utils";
@@ -51,24 +53,18 @@ const ENABLED_SIDEBAR_NAV_ITEMS = SIDEBAR_NAV_ITEMS.filter((item) =>
   isFeatureEnabled(item.feature),
 );
 
-function OrganizationSwitcher({
-  activeOrganization,
-  organizations,
-  disabled,
-  onSwitch,
-}: {
-  activeOrganization: WorkspaceOrganizationSummary;
-  organizations: readonly WorkspaceOrganizationSummary[];
-  disabled: boolean;
-  onSwitch: (organizationId: string) => void;
-}) {
+function OrganizationSwitcher() {
+  const { activeOrganization, organizations } = useWorkspaceData();
+  const { switchOrganization } = useWorkspaceActions();
+  const isMutationPending = useIsWorkspaceMutationPending();
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const closeMenu = useCallback(() => setIsMenuOpen(false), []);
 
   useDismissOnOutsideInteraction(containerRef, isMenuOpen, closeMenu);
 
-  const canSwitchOrganizations = organizations.length > 1 && !disabled;
+  const canSwitchOrganizations = organizations.length > 1 && !isMutationPending;
   const memberCountLabel =
     activeOrganization.memberCount === 1 ? "member" : "members";
 
@@ -126,7 +122,7 @@ function OrganizationSwitcher({
               role="menuitem"
               onClick={() => {
                 closeMenu();
-                onSwitch(organization.id);
+                switchOrganization(organization.id);
               }}
               className={cn(
                 "flex w-full items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-accent",
@@ -150,35 +146,17 @@ function OrganizationSwitcher({
   );
 }
 
-interface WorkspaceSidebarProps {
-  user: WorkspaceUserSummary;
-  activeOrganization: WorkspaceOrganizationSummary;
-  organizations: readonly WorkspaceOrganizationSummary[];
-  activeSection: NavSection;
-  boardCounts: Partial<Record<NavSection, number>>;
-  isMobileOpen: boolean;
-  isBusy: boolean;
-  canCreateBoard: boolean;
-  onSelectSection: (section: NavSection) => void;
-  onCreateBoard: () => void;
-  onSwitchOrganization: (organizationId: string) => void;
-  onCloseMobile: () => void;
-}
+export function WorkspaceSidebar() {
+  const { user, boardCounts, canCreateBoard } = useWorkspaceData();
+  const isMutationPending = useIsWorkspaceMutationPending();
+  const activeSection = useWorkspaceUIStore((state) => state.activeSection);
+  const isMobileNavOpen = useWorkspaceUIStore((state) => state.isMobileNavOpen);
+  const selectSection = useWorkspaceUIStore((state) => state.selectSection);
+  const openCreateBoardDialog = useWorkspaceUIStore(
+    (state) => state.openCreateBoardDialog,
+  );
+  const closeMobileNav = useWorkspaceUIStore((state) => state.closeMobileNav);
 
-export function WorkspaceSidebar({
-  user,
-  activeOrganization,
-  organizations,
-  activeSection,
-  boardCounts,
-  isMobileOpen,
-  isBusy,
-  canCreateBoard,
-  onSelectSection,
-  onCreateBoard,
-  onSwitchOrganization,
-  onCloseMobile,
-}: WorkspaceSidebarProps) {
   const activeBoardsUsed = boardCounts.all ?? 0;
   const quotaPercentage = Math.min(
     100,
@@ -187,11 +165,11 @@ export function WorkspaceSidebar({
 
   return (
     <>
-      {isMobileOpen ? (
+      {isMobileNavOpen ? (
         <button
           type="button"
           aria-label="Close navigation menu"
-          onClick={onCloseMobile}
+          onClick={closeMobileNav}
           className={cn(
             "fixed inset-0 z-30 bg-foreground/30 lg:hidden",
             KEYBOARD_FOCUS_OUTLINE,
@@ -202,22 +180,17 @@ export function WorkspaceSidebar({
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200 lg:static lg:translate-x-0",
-          isMobileOpen ? "translate-x-0" : "-translate-x-full",
+          isMobileNavOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <OrganizationSwitcher
-          activeOrganization={activeOrganization}
-          organizations={organizations}
-          disabled={isBusy}
-          onSwitch={onSwitchOrganization}
-        />
+        <OrganizationSwitcher />
 
         <div className="p-3">
           <button
             type="button"
-            disabled={!canCreateBoard || isBusy}
+            disabled={!canCreateBoard || isMutationPending}
             title={canCreateBoard ? undefined : "Board limit reached"}
-            onClick={onCreateBoard}
+            onClick={() => openCreateBoardDialog()}
             className={cn(
               "flex w-full items-center justify-center gap-2 bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50",
               KEYBOARD_FOCUS_OUTLINE,
@@ -242,7 +215,7 @@ export function WorkspaceSidebar({
                   key={item.id}
                   type="button"
                   aria-current={isSelected ? "page" : undefined}
-                  onClick={() => onSelectSection(item.id)}
+                  onClick={() => selectSection(item.id)}
                   className={cn(
                     "flex w-full items-center justify-between px-2.5 py-2 text-xs font-medium transition-colors",
                     isSelected

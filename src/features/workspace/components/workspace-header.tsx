@@ -10,10 +10,15 @@ import {
 
 import { Icon, type IconType } from "@/components/ui/icons";
 import {
+  useWorkspaceData,
+  useWorkspaceUIStore,
+} from "@/features/workspace/context/workspace-provider";
+import {
   KEYBOARD_FOCUS_OUTLINE,
+  SECTION_LABELS,
   SORT_OPTIONS,
 } from "@/features/workspace/lib/constants";
-import type { SortOption, ViewMode } from "@/features/workspace/lib/types";
+import type { ViewMode } from "@/features/workspace/lib/types";
 import { cn } from "@/lib/utils";
 
 const VIEW_MODES: readonly { mode: ViewMode; label: string; icon: IconType }[] =
@@ -22,35 +27,23 @@ const VIEW_MODES: readonly { mode: ViewMode; label: string; icon: IconType }[] =
     { mode: "list", label: "List view", icon: LeftToRightListBulletIcon },
   ];
 
-interface WorkspaceHeaderProps {
-  organizationName: string;
-  sectionLabel: string;
-  searchQuery: string;
-  sortBy: SortOption;
-  viewMode: ViewMode;
-  onSearchQueryChange: (query: string) => void;
-  onSortByChange: (sortBy: SortOption) => void;
-  onViewModeChange: (mode: ViewMode) => void;
-  onOpenMobileNav: () => void;
-}
+export function WorkspaceHeader() {
+  const { activeOrganization } = useWorkspaceData();
+  const activeSection = useWorkspaceUIStore((state) => state.activeSection);
+  const searchQuery = useWorkspaceUIStore((state) => state.searchQuery);
+  const sortBy = useWorkspaceUIStore((state) => state.sortBy);
+  const viewMode = useWorkspaceUIStore((state) => state.viewMode);
+  const setSearchQuery = useWorkspaceUIStore((state) => state.setSearchQuery);
+  const setSortBy = useWorkspaceUIStore((state) => state.setSortBy);
+  const setViewMode = useWorkspaceUIStore((state) => state.setViewMode);
+  const openMobileNav = useWorkspaceUIStore((state) => state.openMobileNav);
 
-export function WorkspaceHeader({
-  organizationName,
-  sectionLabel,
-  searchQuery,
-  sortBy,
-  viewMode,
-  onSearchQueryChange,
-  onSortByChange,
-  onViewModeChange,
-  onOpenMobileNav,
-}: WorkspaceHeaderProps) {
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-4 lg:px-6">
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
-          onClick={onOpenMobileNav}
+          onClick={openMobileNav}
           aria-label="Open navigation menu"
           className={cn(
             "flex size-8 items-center justify-center border border-border text-foreground lg:hidden",
@@ -60,10 +53,10 @@ export function WorkspaceHeader({
           <Icon icon={Menu01Icon} size={16} strokeWidth={1.75} />
         </button>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="hidden sm:inline">{organizationName}</span>
+          <span className="hidden sm:inline">{activeOrganization.name}</span>
           <span className="hidden opacity-40 sm:inline">/</span>
           <h1 className="truncate text-sm font-semibold tracking-tight text-foreground">
-            {sectionLabel}
+            {SECTION_LABELS[activeSection]}
           </h1>
         </div>
       </div>
@@ -80,7 +73,7 @@ export function WorkspaceHeader({
             type="search"
             aria-label="Search boards"
             value={searchQuery}
-            onChange={(event) => onSearchQueryChange(event.target.value)}
+            onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Search boards..."
             className={cn(
               "h-8 w-56 border border-border bg-paper pl-8 pr-7 text-xs text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:bg-card md:w-64",
@@ -91,7 +84,7 @@ export function WorkspaceHeader({
             <button
               type="button"
               aria-label="Clear search"
-              onClick={() => onSearchQueryChange("")}
+              onClick={() => setSearchQuery("")}
               className={cn(
                 "absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground",
                 KEYBOARD_FOCUS_OUTLINE,
@@ -106,10 +99,12 @@ export function WorkspaceHeader({
           value={sortBy}
           aria-label="Sort boards"
           onChange={(event) => {
-            const option = SORT_OPTIONS.find(
-              (candidate) => candidate.value === event.target.value,
+            const matchedOption = SORT_OPTIONS.find(
+              (option) => option.value === event.target.value,
             );
-            if (option) onSortByChange(option.value);
+            if (matchedOption) {
+              setSortBy(matchedOption.value);
+            }
           }}
           className={cn(
             "h-8 border border-border bg-card px-2.5 text-xs text-foreground transition-colors focus:border-ring",
@@ -130,7 +125,7 @@ export function WorkspaceHeader({
               type="button"
               aria-label={label}
               aria-pressed={viewMode === mode}
-              onClick={() => onViewModeChange(mode)}
+              onClick={() => setViewMode(mode)}
               className={cn(
                 "flex w-8 items-center justify-center transition-colors",
                 index > 0 && "border-l border-border",

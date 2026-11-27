@@ -8,35 +8,28 @@ import {
 import { type ReactNode, useCallback, useRef, useState } from "react";
 
 import { Icon, type IconType } from "@/components/ui/icons";
+import {
+  useIsWorkspaceMutationPending,
+  useWorkspaceActions,
+} from "@/features/workspace/context/workspace-provider";
 import { KEYBOARD_FOCUS_OUTLINE } from "@/features/workspace/lib/constants";
 import type { WorkspaceBoardSummary } from "@/features/workspace/lib/types";
 import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction";
 import { cn } from "@/lib/utils";
 
-export interface BoardMutationHandlers {
-  onToggleTrash: (board: WorkspaceBoardSummary) => void;
-  onDeleteForever: (board: WorkspaceBoardSummary) => void;
-}
-
-interface BoardActionsMenuProps extends BoardMutationHandlers {
-  board: WorkspaceBoardSummary;
-  disabled: boolean;
-}
-
 const MENU_ITEM_TONE_CLASSES = {
-  default: "",
   success: "text-emerald-700",
   danger: "text-destructive",
 } as const;
 
 function ActionMenuItem({
   icon,
-  tone = "default",
+  tone,
   onClick,
   children,
 }: {
   icon: IconType;
-  tone?: keyof typeof MENU_ITEM_TONE_CLASSES;
+  tone: keyof typeof MENU_ITEM_TONE_CLASSES;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -57,12 +50,10 @@ function ActionMenuItem({
   );
 }
 
-export function BoardActionsMenu({
-  board,
-  disabled,
-  onToggleTrash,
-  onDeleteForever,
-}: BoardActionsMenuProps) {
+export function BoardActionsMenu({ board }: { board: WorkspaceBoardSummary }) {
+  const { toggleBoardTrash, deleteBoardPermanently } = useWorkspaceActions();
+  const isMutationPending = useIsWorkspaceMutationPending();
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const closeMenu = useCallback(() => setIsMenuOpen(false), []);
@@ -78,7 +69,7 @@ export function BoardActionsMenu({
         aria-label={`Actions for ${board.name}`}
         aria-expanded={isMenuOpen}
         aria-haspopup="menu"
-        disabled={disabled}
+        disabled={isMutationPending}
         onClick={() => setIsMenuOpen((currentlyOpen) => !currentlyOpen)}
         className={cn(
           "flex size-7 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50",
@@ -98,7 +89,7 @@ export function BoardActionsMenu({
             tone={isTrashed ? "success" : "danger"}
             onClick={() => {
               closeMenu();
-              onToggleTrash(board);
+              toggleBoardTrash(board);
             }}
           >
             {isTrashed ? "Restore board" : "Move to trash"}
@@ -109,7 +100,7 @@ export function BoardActionsMenu({
               tone="danger"
               onClick={() => {
                 closeMenu();
-                onDeleteForever(board);
+                deleteBoardPermanently(board);
               }}
             >
               Delete permanently

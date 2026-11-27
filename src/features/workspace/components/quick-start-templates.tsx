@@ -1,23 +1,38 @@
+"use client";
+
 import { Add01Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/components/ui/icons";
 import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail";
 import {
+  useIsWorkspaceMutationPending,
+  useWorkspaceData,
+  useWorkspaceUIStore,
+} from "@/features/workspace/context/workspace-provider";
+import {
   KEYBOARD_FOCUS_OUTLINE,
   QUICK_START_TEMPLATES,
 } from "@/features/workspace/lib/constants";
-import type { CanvasTheme, SketchPreset } from "@/generated/client";
 import { cn } from "@/lib/utils";
 
-interface QuickStartTemplatesProps {
-  disabled: boolean;
-  onSelect: (theme: CanvasTheme, preset: SketchPreset) => void;
-}
+export function QuickStartTemplates() {
+  const { canCreateBoard } = useWorkspaceData();
+  const isMutationPending = useIsWorkspaceMutationPending();
+  const isVisible = useWorkspaceUIStore(
+    (state) =>
+      (state.activeSection === "all" || state.activeSection === "recent") &&
+      state.searchQuery.length === 0,
+  );
+  const openCreateBoardDialog = useWorkspaceUIStore(
+    (state) => state.openCreateBoardDialog,
+  );
 
-export function QuickStartTemplates({
-  disabled,
-  onSelect,
-}: QuickStartTemplatesProps) {
+  if (!isVisible) {
+    return null;
+  }
+
+  const isDisabled = !canCreateBoard || isMutationPending;
+
   return (
     <section className="mb-8">
       <div className="mb-3 flex items-center justify-between">
@@ -34,8 +49,10 @@ export function QuickStartTemplates({
           <button
             key={template.id}
             type="button"
-            disabled={disabled}
-            onClick={() => onSelect(template.theme, template.preset)}
+            disabled={isDisabled}
+            onClick={() =>
+              openCreateBoardDialog(template.theme, template.preset)
+            }
             className={cn(
               "group flex items-center gap-3 border border-border bg-card p-2.5 text-left transition-colors hover:border-foreground disabled:opacity-50",
               KEYBOARD_FOCUS_OUTLINE,

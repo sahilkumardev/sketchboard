@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ArrowUpRight01Icon,
   Delete02Icon,
@@ -5,17 +7,23 @@ import {
   RefreshIcon,
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
+import { memo } from "react";
 
 import { RelativeTime } from "@/components/relative-time";
 import { Icon } from "@/components/ui/icons";
-import {
-  BoardActionsMenu,
-  type BoardMutationHandlers,
-} from "@/features/workspace/components/board-actions-menu";
+import { BoardActionsMenu } from "@/features/workspace/components/board-actions-menu";
 import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail";
+import {
+  useFilteredWorkspaceBoards,
+  useIsWorkspaceMutationPending,
+  useWorkspaceActions,
+  useWorkspaceData,
+  useWorkspaceUIStore,
+} from "@/features/workspace/context/workspace-provider";
 import {
   buildWorkspaceBoardHref,
   KEYBOARD_FOCUS_OUTLINE,
+  SECTION_LABELS,
 } from "@/features/workspace/lib/constants";
 import type {
   NavSection,
@@ -23,20 +31,10 @@ import type {
 } from "@/features/workspace/lib/types";
 import { cn } from "@/lib/utils";
 
-interface BoardCollectionViewProps {
-  boards: readonly WorkspaceBoardSummary[];
-  isBusy: boolean;
-  actions: BoardMutationHandlers;
-}
-
-function BoardCard({
+const BoardCard = memo(function BoardCard({
   board,
-  isBusy,
-  actions,
 }: {
   board: WorkspaceBoardSummary;
-  isBusy: boolean;
-  actions: BoardMutationHandlers;
 }) {
   const isTrashed = board.deletedAt !== null;
 
@@ -72,7 +70,7 @@ function BoardCard({
             </p>
           </div>
 
-          <BoardActionsMenu board={board} disabled={isBusy} {...actions} />
+          <BoardActionsMenu board={board} />
         </div>
 
         <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
@@ -87,32 +85,22 @@ function BoardCard({
       </div>
     </article>
   );
-}
+});
 
-export function BoardGrid({
-  boards,
-  isBusy,
-  actions,
-}: BoardCollectionViewProps) {
+function BoardGrid({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {boards.map((board) => (
-        <BoardCard
-          key={board.id}
-          board={board}
-          isBusy={isBusy}
-          actions={actions}
-        />
+        <BoardCard key={board.id} board={board} />
       ))}
     </div>
   );
 }
 
-export function BoardTable({
-  boards,
-  isBusy,
-  actions,
-}: BoardCollectionViewProps) {
+function BoardTable({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
+  const { toggleBoardTrash, deleteBoardPermanently } = useWorkspaceActions();
+  const isMutationPending = useIsWorkspaceMutationPending();
+
   return (
     <div className="overflow-x-auto border border-border bg-card">
       <table className="w-full border-collapse text-left text-xs">
@@ -177,8 +165,8 @@ export function BoardTable({
                   <div className="inline-flex items-center justify-end gap-1">
                     <button
                       type="button"
-                      disabled={isBusy}
-                      onClick={() => actions.onToggleTrash(board)}
+                      disabled={isMutationPending}
+                      onClick={() => toggleBoardTrash(board)}
                       aria-label={
                         isTrashed
                           ? `Restore ${board.name}`
@@ -198,8 +186,8 @@ export function BoardTable({
                     {isTrashed ? (
                       <button
                         type="button"
-                        disabled={isBusy}
-                        onClick={() => actions.onDeleteForever(board)}
+                        disabled={isMutationPending}
+                        onClick={() => deleteBoardPermanently(board)}
                         aria-label={`Delete ${board.name} permanently`}
                         className={cn(
                           "inline-flex size-7 items-center justify-center text-destructive hover:bg-destructive/10 disabled:opacity-50",
@@ -232,16 +220,14 @@ const EMPTY_STATE_MESSAGE_BY_SECTION: Record<NavSection, string> = {
   starred: "Starred boards are in beta and still under development.",
 };
 
-export function BoardEmptyState({
-  section,
-  canCreate,
-  onCreate,
-}: {
-  section: NavSection;
-  canCreate: boolean;
-  onCreate: () => void;
-}) {
-  const shouldShowCreateButton = section === "all" || section === "recent";
+function BoardEmptyState() {
+  const { canCreateBoard } = useWorkspaceData();
+  const activeSection = useWorkspaceUIStore((state) => state.activeSection);
+  const openCreateBoardDialog = useWorkspaceUIStore(
+    (state) => state.openCreateBoardDialog,
+  );
+  const shouldShowCreateButton =
+    activeSection === "all" || activeSection === "recent";
 
   return (
     <div className="flex flex-col items-center justify-center border border-dashed border-input bg-card px-6 py-16 text-center">
@@ -250,13 +236,13 @@ export function BoardEmptyState({
       </div>
       <p className="text-sm font-semibold">No boards found</p>
       <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-        {EMPTY_STATE_MESSAGE_BY_SECTION[section]}
+        {EMPTY_STATE_MESSAGE_BY_SECTION[activeSection]}
       </p>
       {shouldShowCreateButton ? (
         <button
           type="button"
-          disabled={!canCreate}
-          onClick={onCreate}
+          disabled={!canCreateBoard}
+          onClick={() => openCreateBoardDialog()}
           className={cn(
             "mt-4 bg-foreground px-4 py-2 text-xs font-medium text-background transition-colors hover:opacity-90 disabled:opacity-50",
             KEYBOARD_FOCUS_OUTLINE,
@@ -266,5 +252,32 @@ export function BoardEmptyState({
         </button>
       ) : null}
     </div>
+  );
+}
+
+export function WorkspaceBoardCollection() {
+  const activeSection = useWorkspaceUIStore((state) => state.activeSection);
+  const viewMode = useWorkspaceUIStore((state) => state.viewMode);
+  const visibleBoards = useFilteredWorkspaceBoards();
+
+  return (
+    <>
+      <div className="mb-4 flex items-center gap-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {SECTION_LABELS[activeSection]}
+        </h2>
+        <span className="border border-border bg-card px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+          {visibleBoards.length}
+        </span>
+      </div>
+
+      {visibleBoards.length === 0 ? (
+        <BoardEmptyState />
+      ) : viewMode === "grid" ? (
+        <BoardGrid boards={visibleBoards} />
+      ) : (
+        <BoardTable boards={visibleBoards} />
+      )}
+    </>
   );
 }
