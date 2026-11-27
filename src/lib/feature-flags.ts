@@ -1,4 +1,4 @@
-import { IS_PRODUCTION } from "@/lib/utils";
+import { IS_PRODUCTION } from "@/lib/utils"
 
 /**
  * Feature stages: the single place that decides what ships.
@@ -10,7 +10,7 @@ import { IS_PRODUCTION } from "@/lib/utils";
  *
  * Shipping a beta feature means changing its stage to "stable". Nothing else.
  */
-export type FeatureStage = "stable" | "beta" | "off";
+export type FeatureStage = "stable" | "beta" | "off"
 
 export const FEATURE_STAGES = {
   // Stable
@@ -24,41 +24,41 @@ export const FEATURE_STAGES = {
   boardCollections: "beta",
   realtimePresence: "beta",
   organizationCreation: "beta",
-} as const satisfies Record<string, FeatureStage>;
+} as const satisfies Record<string, FeatureStage>
 
-export type FeatureKey = keyof typeof FEATURE_STAGES;
+export type FeatureKey = keyof typeof FEATURE_STAGES
 
 function getStage(feature: FeatureKey): FeatureStage {
-  return FEATURE_STAGES[feature];
+  return FEATURE_STAGES[feature]
 }
 
 export function isBetaFeature(feature: FeatureKey): boolean {
-  return getStage(feature) === "beta";
+  return getStage(feature) === "beta"
 }
 
 export function isFeatureEnabled(feature: FeatureKey): boolean {
   switch (getStage(feature)) {
     case "stable":
-      return true;
+      return true
     case "beta":
-      return !IS_PRODUCTION;
+      return !IS_PRODUCTION
     case "off":
-      return false;
+      return false
   }
 }
 
 export class FeatureDisabledError extends Error {
-  readonly feature: FeatureKey;
+  readonly feature: FeatureKey
 
   constructor(feature: FeatureKey) {
-    super(`Feature "${feature}" is not available in this environment.`);
-    this.name = "FeatureDisabledError";
-    this.feature = feature;
+    super(`Feature "${feature}" is not available in this environment.`)
+    this.name = "FeatureDisabledError"
+    this.feature = feature
   }
 }
 
 export function assertFeatureEnabled(feature: FeatureKey): void {
   if (!isFeatureEnabled(feature)) {
-    throw new FeatureDisabledError(feature);
+    throw new FeatureDisabledError(feature)
   }
 }

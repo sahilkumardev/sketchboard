@@ -26,7 +26,7 @@ export function BetaBadge({ feature }: { feature: FeatureKey }) {
   }
 
   return (
-    <span className="border border-primary/40 bg-primary/10 px-1 py-0.5 text-xs font-semibold text-primary">
+    <span className="border border-dashed border-primary/40 bg-primary/10 px-1 py-0.5 text-[9px] font-semibold text-primary">
       BETA
     </span>
   );
