@@ -1,18 +1,14 @@
-.excalidraw,
-.excalidraw-wysiwyg {
+.sketchspace-canvas .excalidraw,
+.sketchspace-canvas .excalidraw-wysiwyg {
   letter-spacing: normal;
+  background-color: transparent;
 }
 
-.excalidraw .layer-ui__wrapper__footer-left {
-  position: fixed;
-  top: 1rem;
-  left: 4.5rem;
+.sketchspace-canvas .excalidraw {
+  --color-surface-canvas: transparent;
 }
 
-.excalidraw .help-icon {
-  display: none;
-}
-
-.excalidraw .default-sidebar-trigger {
+.sketchspace-canvas .excalidraw .help-icon,
+.sketchspace-canvas .excalidraw .default-sidebar-trigger {
   display: none;
 }

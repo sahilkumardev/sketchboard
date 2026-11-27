@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { BoardEditorShell } from "@/features/canvas/components/board-editor-shell"
 import {
   KEYBOARD_FOCUS_OUTLINE,
   WORKSPACE_ROOT_PATH,
@@ -42,38 +43,5 @@ export default async function WorkspaceBoardPage({
     )
   }
 
-  return (
-    <main className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground">
-      <header className="flex h-12 shrink-0 items-center justify-between border-b border-border bg-card px-4">
-        <div className="flex min-w-0 items-center gap-2 text-xs">
-          <Link
-            href={WORKSPACE_ROOT_PATH}
-            className={cn(
-              "text-muted-foreground transition-colors hover:text-foreground",
-              KEYBOARD_FOCUS_OUTLINE
-            )}
-          >
-            {board.organizationName}
-          </Link>
-          <span className="opacity-40">/</span>
-          <h1 className="truncate font-semibold text-foreground">
-            {board.name}
-          </h1>
-        </div>
-        <span className="border border-border bg-paper px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-          {board.canvasTheme}
-        </span>
-      </header>
-
-      <section
-        aria-label="Sketchboard canvas stage"
-        className="flex flex-1 items-center justify-center bg-paper"
-      >
-        <p className="text-xs text-muted-foreground">
-          Authorized board &ldquo;{board.name}&rdquo; (v{board.scene.version})
-          ready for Excalidraw canvas mount.
-        </p>
-      </section>
-    </main>
-  )
+  return <BoardEditorShell board={board} />
 }
