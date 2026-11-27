@@ -1,0 +1,18 @@
+.excalidraw,
+.excalidraw-wysiwyg {
+  letter-spacing: normal;
+}
+
+.excalidraw .layer-ui__wrapper__footer-left {
+  position: fixed;
+  top: 1rem;
+  left: 4.5rem;
+}
+
+.excalidraw .help-icon {
+  display: none;
+}
+
+.excalidraw .default-sidebar-trigger {
+  display: none;
+}
