@@ -5,7 +5,7 @@ const BOARD_SKELETON_CARD_IDS = [
   "board-skeleton-4",
   "board-skeleton-5",
   "board-skeleton-6",
-] as const;
+] as const
 
 export default function WorkspaceDashboardLoading() {
   return (
@@ -23,5 +23,5 @@ export default function WorkspaceDashboardLoading() {
         </div>
       </div>
     </div>
-  );
+  )
 }

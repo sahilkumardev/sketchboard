@@ -1,15 +1,15 @@
-"use client";
+"use client"
 
-import { ArrowRight01Icon, Loading03Icon } from "@hugeicons/core-free-icons";
-import type { ReactNode } from "react";
-import { useFormStatus } from "react-dom";
+import { ArrowRight01Icon, Loading03Icon } from "@hugeicons/core-free-icons"
+import type { ReactNode } from "react"
+import { useFormStatus } from "react-dom"
 
-import { Icon } from "@/components/ui/icons";
+import { Icon } from "@/components/ui/icons"
 
 interface SocialSubmitButtonProps {
-  provider: "google" | "github";
-  label: string;
-  icon: ReactNode;
+  provider: "google" | "github"
+  label: string
+  icon: ReactNode
 }
 
 export function SocialSubmitButton({
@@ -17,9 +17,8 @@ export function SocialSubmitButton({
   label,
   icon,
 }: SocialSubmitButtonProps) {
-  const { pending, data } = useFormStatus();
-  const isSubmittingThisProvider =
-    pending && data?.get("provider") === provider;
+  const { pending, data } = useFormStatus()
+  const isSubmittingThisProvider = pending && data?.get("provider") === provider
 
   return (
     <button
@@ -46,5 +45,5 @@ export function SocialSubmitButton({
         />
       </span>
     </button>
-  );
+  )
 }

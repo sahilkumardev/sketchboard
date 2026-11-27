@@ -1,42 +1,42 @@
-"use client";
+"use client"
 
 import {
   ArrowUpRight01Icon,
   Delete02Icon,
   Folder01Icon,
   RefreshIcon,
-} from "@hugeicons/core-free-icons";
-import Link from "next/link";
-import { memo } from "react";
+} from "@hugeicons/core-free-icons"
+import Link from "next/link"
+import { memo } from "react"
 
-import { RelativeTime } from "@/components/relative-time";
-import { Icon } from "@/components/ui/icons";
-import { BoardActionsMenu } from "@/features/workspace/components/board-actions-menu";
-import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail";
+import { RelativeTime } from "@/components/relative-time"
+import { Icon } from "@/components/ui/icons"
+import { BoardActionsMenu } from "@/features/workspace/components/board-actions-menu"
+import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail"
 import {
   useFilteredWorkspaceBoards,
   useIsWorkspaceMutationPending,
   useWorkspaceActions,
   useWorkspaceData,
   useWorkspaceUIStore,
-} from "@/features/workspace/context/workspace-provider";
+} from "@/features/workspace/context/workspace-provider"
 import {
   buildWorkspaceBoardHref,
   KEYBOARD_FOCUS_OUTLINE,
   SECTION_LABELS,
-} from "@/features/workspace/lib/constants";
+} from "@/features/workspace/lib/constants"
 import type {
   NavSection,
   WorkspaceBoardSummary,
-} from "@/features/workspace/lib/types";
-import { cn } from "@/lib/utils";
+} from "@/features/workspace/lib/types"
+import { cn } from "@/lib/utils"
 
 const BoardCard = memo(function BoardCard({
   board,
 }: {
-  board: WorkspaceBoardSummary;
+  board: WorkspaceBoardSummary
 }) {
-  const isTrashed = board.deletedAt !== null;
+  const isTrashed = board.deletedAt !== null
 
   return (
     <article className="group relative flex flex-col border border-border bg-card transition-colors hover:border-foreground">
@@ -57,7 +57,7 @@ const BoardCard = memo(function BoardCard({
                   href={buildWorkspaceBoardHref(board.slug)}
                   className={cn(
                     "block max-w-full truncate transition-colors after:absolute after:inset-0 group-hover:text-primary",
-                    KEYBOARD_FOCUS_OUTLINE,
+                    KEYBOARD_FOCUS_OUTLINE
                   )}
                 >
                   {board.name}
@@ -84,8 +84,8 @@ const BoardCard = memo(function BoardCard({
         </div>
       </div>
     </article>
-  );
-});
+  )
+})
 
 function BoardGrid({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
   return (
@@ -94,12 +94,12 @@ function BoardGrid({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
         <BoardCard key={board.id} board={board} />
       ))}
     </div>
-  );
+  )
 }
 
 function BoardTable({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
-  const { toggleBoardTrash, deleteBoardPermanently } = useWorkspaceActions();
-  const isMutationPending = useIsWorkspaceMutationPending();
+  const { toggleBoardTrash, deleteBoardPermanently } = useWorkspaceActions()
+  const isMutationPending = useIsWorkspaceMutationPending()
 
   return (
     <div className="overflow-x-auto border border-border bg-card">
@@ -122,7 +122,7 @@ function BoardTable({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
         </thead>
         <tbody className="divide-y divide-border">
           {boards.map((board) => {
-            const isTrashed = board.deletedAt !== null;
+            const isTrashed = board.deletedAt !== null
 
             return (
               <tr key={board.id} className="transition-colors hover:bg-paper">
@@ -143,7 +143,7 @@ function BoardTable({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
                           href={buildWorkspaceBoardHref(board.slug)}
                           className={cn(
                             "block truncate font-semibold transition-colors hover:text-primary",
-                            KEYBOARD_FOCUS_OUTLINE,
+                            KEYBOARD_FOCUS_OUTLINE
                           )}
                         >
                           {board.name}
@@ -174,7 +174,7 @@ function BoardTable({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
                       }
                       className={cn(
                         "inline-flex size-7 items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50",
-                        KEYBOARD_FOCUS_OUTLINE,
+                        KEYBOARD_FOCUS_OUTLINE
                       )}
                     >
                       <Icon
@@ -191,7 +191,7 @@ function BoardTable({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
                         aria-label={`Delete ${board.name} permanently`}
                         className={cn(
                           "inline-flex size-7 items-center justify-center text-destructive hover:bg-destructive/10 disabled:opacity-50",
-                          KEYBOARD_FOCUS_OUTLINE,
+                          KEYBOARD_FOCUS_OUTLINE
                         )}
                       >
                         <Icon
@@ -204,12 +204,12 @@ function BoardTable({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
                   </div>
                 </td>
               </tr>
-            );
+            )
           })}
         </tbody>
       </table>
     </div>
-  );
+  )
 }
 
 const EMPTY_STATE_MESSAGE_BY_SECTION: Record<NavSection, string> = {
@@ -218,16 +218,16 @@ const EMPTY_STATE_MESSAGE_BY_SECTION: Record<NavSection, string> = {
   trash: "Your trash is empty.",
   shared: "Shared boards are in beta and still under development.",
   starred: "Starred boards are in beta and still under development.",
-};
+}
 
 function BoardEmptyState() {
-  const { canCreateBoard } = useWorkspaceData();
-  const activeSection = useWorkspaceUIStore((state) => state.activeSection);
+  const { canCreateBoard } = useWorkspaceData()
+  const activeSection = useWorkspaceUIStore((state) => state.activeSection)
   const openCreateBoardDialog = useWorkspaceUIStore(
-    (state) => state.openCreateBoardDialog,
-  );
+    (state) => state.openCreateBoardDialog
+  )
   const shouldShowCreateButton =
-    activeSection === "all" || activeSection === "recent";
+    activeSection === "all" || activeSection === "recent"
 
   return (
     <div className="flex flex-col items-center justify-center border border-dashed border-input bg-card px-6 py-16 text-center">
@@ -245,20 +245,20 @@ function BoardEmptyState() {
           onClick={() => openCreateBoardDialog()}
           className={cn(
             "mt-4 bg-foreground px-4 py-2 text-xs font-medium text-background transition-colors hover:opacity-90 disabled:opacity-50",
-            KEYBOARD_FOCUS_OUTLINE,
+            KEYBOARD_FOCUS_OUTLINE
           )}
         >
           Create first board
         </button>
       ) : null}
     </div>
-  );
+  )
 }
 
 export function WorkspaceBoardCollection() {
-  const activeSection = useWorkspaceUIStore((state) => state.activeSection);
-  const viewMode = useWorkspaceUIStore((state) => state.viewMode);
-  const visibleBoards = useFilteredWorkspaceBoards();
+  const activeSection = useWorkspaceUIStore((state) => state.activeSection)
+  const viewMode = useWorkspaceUIStore((state) => state.viewMode)
+  const visibleBoards = useFilteredWorkspaceBoards()
 
   return (
     <>
@@ -279,5 +279,5 @@ export function WorkspaceBoardCollection() {
         <BoardTable boards={visibleBoards} />
       )}
     </>
-  );
+  )
 }

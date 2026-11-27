@@ -1,6 +1,6 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from "next"
 
-import "@/env.config";
+import "@/env.config"
 
 const nextConfig: NextConfig = {
   experimental: {
@@ -14,6 +14,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-};
+}
 
-export default nextConfig;
+export default nextConfig

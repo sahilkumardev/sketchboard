@@ -8,5 +8,5 @@ export default function WorkspaceBoardLoading() {
         </span>
       </div>
     </div>
-  );
+  )
 }

@@ -1,23 +1,23 @@
-"use client";
+"use client"
 
-import { useEffect } from "react";
+import { useEffect } from "react"
 
-import { WorkspaceBoardCollection } from "@/features/workspace/components/board-views";
-import { CreateBoardDialog } from "@/features/workspace/components/create-board-dialog";
-import { QuickStartTemplates } from "@/features/workspace/components/quick-start-templates";
-import { WorkspaceHeader } from "@/features/workspace/components/workspace-header";
-import { WorkspaceSidebar } from "@/features/workspace/components/workspace-sidebar";
+import { WorkspaceBoardCollection } from "@/features/workspace/components/board-views"
+import { CreateBoardDialog } from "@/features/workspace/components/create-board-dialog"
+import { QuickStartTemplates } from "@/features/workspace/components/quick-start-templates"
+import { WorkspaceHeader } from "@/features/workspace/components/workspace-header"
+import { WorkspaceSidebar } from "@/features/workspace/components/workspace-sidebar"
 import {
   useIsWorkspaceMutationPending,
   useWorkspaceUIStore,
   WorkspaceProvider,
-} from "@/features/workspace/context/workspace-provider";
-import type { WorkspaceDashboardData } from "@/features/workspace/lib/types";
+} from "@/features/workspace/context/workspace-provider"
+import type { WorkspaceDashboardData } from "@/features/workspace/lib/types"
 
-const TOAST_DISMISS_DELAY_MS = 2400;
+const TOAST_DISMISS_DELAY_MS = 2400
 
 function WorkspaceMainContent() {
-  const isMutationPending = useIsWorkspaceMutationPending();
+  const isMutationPending = useIsWorkspaceMutationPending()
 
   return (
     <main
@@ -27,26 +27,26 @@ function WorkspaceMainContent() {
       <QuickStartTemplates />
       <WorkspaceBoardCollection />
     </main>
-  );
+  )
 }
 
 function WorkspaceToastBanner() {
   const toastNotification = useWorkspaceUIStore(
-    (state) => state.toastNotification,
-  );
-  const clearToast = useWorkspaceUIStore((state) => state.clearToast);
+    (state) => state.toastNotification
+  )
+  const clearToast = useWorkspaceUIStore((state) => state.clearToast)
 
   useEffect(() => {
     if (!toastNotification) {
-      return;
+      return
     }
 
-    const timer = setTimeout(clearToast, TOAST_DISMISS_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [toastNotification, clearToast]);
+    const timer = setTimeout(clearToast, TOAST_DISMISS_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [toastNotification, clearToast])
 
   if (!toastNotification) {
-    return null;
+    return null
   }
 
   return (
@@ -54,7 +54,7 @@ function WorkspaceToastBanner() {
       <span className="size-1.5 bg-primary" />
       {toastNotification.message}
     </output>
-  );
+  )
 }
 
 export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
@@ -70,5 +70,5 @@ export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
         <WorkspaceToastBanner />
       </div>
     </WorkspaceProvider>
-  );
+  )
 }

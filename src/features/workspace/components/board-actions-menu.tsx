@@ -1,26 +1,26 @@
-"use client";
+"use client"
 
 import {
   Delete02Icon,
   MoreHorizontalIcon,
   RefreshIcon,
-} from "@hugeicons/core-free-icons";
-import { type ReactNode, useCallback, useRef, useState } from "react";
+} from "@hugeicons/core-free-icons"
+import { type ReactNode, useCallback, useRef, useState } from "react"
 
-import { Icon, type IconType } from "@/components/ui/icons";
+import { Icon, type IconType } from "@/components/ui/icons"
 import {
   useIsWorkspaceMutationPending,
   useWorkspaceActions,
-} from "@/features/workspace/context/workspace-provider";
-import { KEYBOARD_FOCUS_OUTLINE } from "@/features/workspace/lib/constants";
-import type { WorkspaceBoardSummary } from "@/features/workspace/lib/types";
-import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction";
-import { cn } from "@/lib/utils";
+} from "@/features/workspace/context/workspace-provider"
+import { KEYBOARD_FOCUS_OUTLINE } from "@/features/workspace/lib/constants"
+import type { WorkspaceBoardSummary } from "@/features/workspace/lib/types"
+import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction"
+import { cn } from "@/lib/utils"
 
 const MENU_ITEM_TONE_CLASSES = {
   success: "text-emerald-700",
   danger: "text-destructive",
-} as const;
+} as const
 
 function ActionMenuItem({
   icon,
@@ -28,10 +28,10 @@ function ActionMenuItem({
   onClick,
   children,
 }: {
-  icon: IconType;
-  tone: keyof typeof MENU_ITEM_TONE_CLASSES;
-  onClick: () => void;
-  children: ReactNode;
+  icon: IconType
+  tone: keyof typeof MENU_ITEM_TONE_CLASSES
+  onClick: () => void
+  children: ReactNode
 }) {
   return (
     <button
@@ -41,26 +41,26 @@ function ActionMenuItem({
       className={cn(
         "flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-accent",
         MENU_ITEM_TONE_CLASSES[tone],
-        KEYBOARD_FOCUS_OUTLINE,
+        KEYBOARD_FOCUS_OUTLINE
       )}
     >
       <Icon icon={icon} size={14} strokeWidth={1.75} />
       {children}
     </button>
-  );
+  )
 }
 
 export function BoardActionsMenu({ board }: { board: WorkspaceBoardSummary }) {
-  const { toggleBoardTrash, deleteBoardPermanently } = useWorkspaceActions();
-  const isMutationPending = useIsWorkspaceMutationPending();
+  const { toggleBoardTrash, deleteBoardPermanently } = useWorkspaceActions()
+  const isMutationPending = useIsWorkspaceMutationPending()
 
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const closeMenu = useCallback(() => setIsMenuOpen(false), [])
 
-  useDismissOnOutsideInteraction(containerRef, isMenuOpen, closeMenu);
+  useDismissOnOutsideInteraction(containerRef, isMenuOpen, closeMenu)
 
-  const isTrashed = board.deletedAt !== null;
+  const isTrashed = board.deletedAt !== null
 
   return (
     <div ref={containerRef} className="relative z-10">
@@ -73,7 +73,7 @@ export function BoardActionsMenu({ board }: { board: WorkspaceBoardSummary }) {
         onClick={() => setIsMenuOpen((currentlyOpen) => !currentlyOpen)}
         className={cn(
           "flex size-7 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50",
-          KEYBOARD_FOCUS_OUTLINE,
+          KEYBOARD_FOCUS_OUTLINE
         )}
       >
         <Icon icon={MoreHorizontalIcon} size={16} strokeWidth={1.75} />
@@ -88,8 +88,8 @@ export function BoardActionsMenu({ board }: { board: WorkspaceBoardSummary }) {
             icon={isTrashed ? RefreshIcon : Delete02Icon}
             tone={isTrashed ? "success" : "danger"}
             onClick={() => {
-              closeMenu();
-              toggleBoardTrash(board);
+              closeMenu()
+              toggleBoardTrash(board)
             }}
           >
             {isTrashed ? "Restore board" : "Move to trash"}
@@ -99,8 +99,8 @@ export function BoardActionsMenu({ board }: { board: WorkspaceBoardSummary }) {
               icon={Delete02Icon}
               tone="danger"
               onClick={() => {
-                closeMenu();
-                deleteBoardPermanently(board);
+                closeMenu()
+                deleteBoardPermanently(board)
               }}
             >
               Delete permanently
@@ -109,5 +109,5 @@ export function BoardActionsMenu({ board }: { board: WorkspaceBoardSummary }) {
         </div>
       ) : null}
     </div>
-  );
+  )
 }

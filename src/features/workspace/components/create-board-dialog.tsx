@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
 import {
   type PointerEvent,
   type SubmitEvent,
@@ -8,66 +8,66 @@ import {
   useId,
   useRef,
   useState,
-} from "react";
+} from "react"
 
-import { Icon } from "@/components/ui/icons";
-import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail";
+import { Icon } from "@/components/ui/icons"
+import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail"
 import {
   useIsWorkspaceMutationPending,
   useWorkspaceActions,
   useWorkspaceUIStore,
-} from "@/features/workspace/context/workspace-provider";
+} from "@/features/workspace/context/workspace-provider"
 import {
   BOARD_NAME_MAX_LENGTH,
   CANVAS_THEME_OPTIONS,
   DEFAULT_BOARD_NAME,
   KEYBOARD_FOCUS_OUTLINE,
   SKETCH_PRESET_OPTIONS,
-} from "@/features/workspace/lib/constants";
-import type { CreateBoardDraft } from "@/features/workspace/store/workspace-ui-store";
-import { cn } from "@/lib/utils";
+} from "@/features/workspace/lib/constants"
+import type { CreateBoardDraft } from "@/features/workspace/store/workspace-ui-store"
+import { cn } from "@/lib/utils"
 
 function CreateBoardDialogForm({
   initialDraft,
 }: {
-  initialDraft: CreateBoardDraft;
+  initialDraft: CreateBoardDraft
 }) {
-  const { createBoard } = useWorkspaceActions();
-  const isMutationPending = useIsWorkspaceMutationPending();
+  const { createBoard } = useWorkspaceActions()
+  const isMutationPending = useIsWorkspaceMutationPending()
   const closeCreateBoardDialog = useWorkspaceUIStore(
-    (state) => state.closeCreateBoardDialog,
-  );
+    (state) => state.closeCreateBoardDialog
+  )
 
-  const [boardName, setBoardName] = useState("");
-  const [canvasTheme, setCanvasTheme] = useState(initialDraft.theme);
-  const [sketchPreset, setSketchPreset] = useState(initialDraft.preset);
+  const [boardName, setBoardName] = useState("")
+  const [canvasTheme, setCanvasTheme] = useState(initialDraft.theme)
+  const [sketchPreset, setSketchPreset] = useState(initialDraft.preset)
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const nameInputRef = useRef<HTMLInputElement>(null);
-  const dialogTitleId = useId();
-  const nameInputId = useId();
-  const presetSelectId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const nameInputRef = useRef<HTMLInputElement>(null)
+  const dialogTitleId = useId()
+  const nameInputId = useId()
+  const presetSelectId = useId()
 
   useEffect(() => {
-    const dialogElement = dialogRef.current;
+    const dialogElement = dialogRef.current
     if (dialogElement && !dialogElement.open) {
-      dialogElement.showModal();
+      dialogElement.showModal()
     }
-    nameInputRef.current?.focus();
-  }, []);
+    nameInputRef.current?.focus()
+  }, [])
 
   function handleFormSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+    event.preventDefault()
     createBoard({
       name: boardName.trim() || DEFAULT_BOARD_NAME,
       canvasTheme,
       sketchPreset,
-    });
+    })
   }
 
   function handleBackdropPointerDown(event: PointerEvent<HTMLDialogElement>) {
     if (event.target === dialogRef.current) {
-      closeCreateBoardDialog();
+      closeCreateBoardDialog()
     }
   }
 
@@ -97,7 +97,7 @@ function CreateBoardDialogForm({
           aria-label="Close dialog"
           className={cn(
             "flex size-7 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-            KEYBOARD_FOCUS_OUTLINE,
+            KEYBOARD_FOCUS_OUTLINE
           )}
         >
           <Icon icon={Cancel01Icon} size={16} strokeWidth={1.75} />
@@ -122,7 +122,7 @@ function CreateBoardDialogForm({
             placeholder="e.g. API Gateway Sequence Diagram"
             className={cn(
               "w-full border border-input bg-card px-3 py-2 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring",
-              KEYBOARD_FOCUS_OUTLINE,
+              KEYBOARD_FOCUS_OUTLINE
             )}
           />
         </div>
@@ -139,15 +139,15 @@ function CreateBoardDialogForm({
             value={sketchPreset}
             onChange={(event) => {
               const matchedPreset = SKETCH_PRESET_OPTIONS.find(
-                (option) => option.value === event.target.value,
-              );
+                (option) => option.value === event.target.value
+              )
               if (matchedPreset) {
-                setSketchPreset(matchedPreset.value);
+                setSketchPreset(matchedPreset.value)
               }
             }}
             className={cn(
               "w-full border border-input bg-card px-2.5 py-2 text-sm text-foreground transition-colors focus:border-ring",
-              KEYBOARD_FOCUS_OUTLINE,
+              KEYBOARD_FOCUS_OUTLINE
             )}
           >
             {SKETCH_PRESET_OPTIONS.map((option) => (
@@ -164,7 +164,7 @@ function CreateBoardDialogForm({
           </legend>
           <div className="grid grid-cols-4 gap-2">
             {CANVAS_THEME_OPTIONS.map((option) => {
-              const isSelected = canvasTheme === option.value;
+              const isSelected = canvasTheme === option.value
               return (
                 <button
                   key={option.value}
@@ -176,7 +176,7 @@ function CreateBoardDialogForm({
                     isSelected
                       ? "border-primary bg-primary/5"
                       : "border-border hover:border-foreground",
-                    KEYBOARD_FOCUS_OUTLINE,
+                    KEYBOARD_FOCUS_OUTLINE
                   )}
                 >
                   <div className="mb-1.5 overflow-hidden border border-border">
@@ -186,7 +186,7 @@ function CreateBoardDialogForm({
                     {option.label}
                   </span>
                 </button>
-              );
+              )
             })}
           </div>
         </fieldset>
@@ -197,7 +197,7 @@ function CreateBoardDialogForm({
             onClick={closeCreateBoardDialog}
             className={cn(
               "border border-input bg-card px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent",
-              KEYBOARD_FOCUS_OUTLINE,
+              KEYBOARD_FOCUS_OUTLINE
             )}
           >
             Cancel
@@ -207,7 +207,7 @@ function CreateBoardDialogForm({
             disabled={isMutationPending}
             className={cn(
               "bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50",
-              KEYBOARD_FOCUS_OUTLINE,
+              KEYBOARD_FOCUS_OUTLINE
             )}
           >
             {isMutationPending ? "Creating..." : "Create board"}
@@ -215,17 +215,17 @@ function CreateBoardDialogForm({
         </div>
       </form>
     </dialog>
-  );
+  )
 }
 
 export function CreateBoardDialog() {
   const createBoardDraft = useWorkspaceUIStore(
-    (state) => state.createBoardDraft,
-  );
+    (state) => state.createBoardDraft
+  )
 
   if (!createBoardDraft) {
-    return null;
+    return null
   }
 
-  return <CreateBoardDialogForm initialDraft={createBoardDraft} />;
+  return <CreateBoardDialogForm initialDraft={createBoardDraft} />
 }

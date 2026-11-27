@@ -1,37 +1,37 @@
-"use client";
+"use client"
 
-import { Add01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon } from "@hugeicons/core-free-icons"
 
-import { Icon } from "@/components/ui/icons";
-import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail";
+import { Icon } from "@/components/ui/icons"
+import { BoardThumbnail } from "@/features/workspace/components/board-thumbnail"
 import {
   useIsWorkspaceMutationPending,
   useWorkspaceData,
   useWorkspaceUIStore,
-} from "@/features/workspace/context/workspace-provider";
+} from "@/features/workspace/context/workspace-provider"
 import {
   KEYBOARD_FOCUS_OUTLINE,
   QUICK_START_TEMPLATES,
-} from "@/features/workspace/lib/constants";
-import { cn } from "@/lib/utils";
+} from "@/features/workspace/lib/constants"
+import { cn } from "@/lib/utils"
 
 export function QuickStartTemplates() {
-  const { canCreateBoard } = useWorkspaceData();
-  const isMutationPending = useIsWorkspaceMutationPending();
+  const { canCreateBoard } = useWorkspaceData()
+  const isMutationPending = useIsWorkspaceMutationPending()
   const isVisible = useWorkspaceUIStore(
     (state) =>
       (state.activeSection === "all" || state.activeSection === "recent") &&
-      state.searchQuery.length === 0,
-  );
+      state.searchQuery.length === 0
+  )
   const openCreateBoardDialog = useWorkspaceUIStore(
-    (state) => state.openCreateBoardDialog,
-  );
+    (state) => state.openCreateBoardDialog
+  )
 
   if (!isVisible) {
-    return null;
+    return null
   }
 
-  const isDisabled = !canCreateBoard || isMutationPending;
+  const isDisabled = !canCreateBoard || isMutationPending
 
   return (
     <section className="mb-8">
@@ -55,7 +55,7 @@ export function QuickStartTemplates() {
             }
             className={cn(
               "group flex items-center gap-3 border border-border bg-card p-2.5 text-left transition-colors hover:border-foreground disabled:opacity-50",
-              KEYBOARD_FOCUS_OUTLINE,
+              KEYBOARD_FOCUS_OUTLINE
             )}
           >
             <BoardThumbnail
@@ -79,5 +79,5 @@ export function QuickStartTemplates() {
         ))}
       </div>
     </section>
-  );
+  )
 }

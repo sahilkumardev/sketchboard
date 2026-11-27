@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import {
   Add01Icon,
@@ -9,31 +9,31 @@ import {
   StarIcon,
   Tick02Icon,
   UserGroupIcon,
-} from "@hugeicons/core-free-icons";
-import { useCallback, useRef, useState } from "react";
+} from "@hugeicons/core-free-icons"
+import { useCallback, useRef, useState } from "react"
 
-import { BetaBadge, FeatureGate } from "@/components/feature-gate";
-import { Icon, type IconType } from "@/components/ui/icons";
+import { BetaBadge, FeatureGate } from "@/components/feature-gate"
+import { Icon, type IconType } from "@/components/ui/icons"
 import {
   useIsWorkspaceMutationPending,
   useWorkspaceActions,
   useWorkspaceData,
   useWorkspaceUIStore,
-} from "@/features/workspace/context/workspace-provider";
+} from "@/features/workspace/context/workspace-provider"
 import {
   ACTIVE_BOARD_LIMIT,
   KEYBOARD_FOCUS_OUTLINE,
-} from "@/features/workspace/lib/constants";
-import type { NavSection } from "@/features/workspace/lib/types";
-import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction";
-import { type FeatureKey, isFeatureEnabled } from "@/lib/feature-flags";
-import { cn } from "@/lib/utils";
+} from "@/features/workspace/lib/constants"
+import type { NavSection } from "@/features/workspace/lib/types"
+import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction"
+import { type FeatureKey, isFeatureEnabled } from "@/lib/feature-flags"
+import { cn } from "@/lib/utils"
 
 interface SidebarNavItem {
-  id: NavSection;
-  label: string;
-  icon: IconType;
-  feature: FeatureKey;
+  id: NavSection
+  label: string
+  icon: IconType
+  feature: FeatureKey
 }
 
 const SIDEBAR_NAV_ITEMS: readonly SidebarNavItem[] = [
@@ -47,26 +47,26 @@ const SIDEBAR_NAV_ITEMS: readonly SidebarNavItem[] = [
     feature: "sharedBoards",
   },
   { id: "starred", label: "Starred", icon: StarIcon, feature: "starredBoards" },
-];
+]
 
 const ENABLED_SIDEBAR_NAV_ITEMS = SIDEBAR_NAV_ITEMS.filter((item) =>
-  isFeatureEnabled(item.feature),
-);
+  isFeatureEnabled(item.feature)
+)
 
 function OrganizationSwitcher() {
-  const { activeOrganization, organizations } = useWorkspaceData();
-  const { switchOrganization } = useWorkspaceActions();
-  const isMutationPending = useIsWorkspaceMutationPending();
+  const { activeOrganization, organizations } = useWorkspaceData()
+  const { switchOrganization } = useWorkspaceActions()
+  const isMutationPending = useIsWorkspaceMutationPending()
 
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const closeMenu = useCallback(() => setIsMenuOpen(false), [])
 
-  useDismissOnOutsideInteraction(containerRef, isMenuOpen, closeMenu);
+  useDismissOnOutsideInteraction(containerRef, isMenuOpen, closeMenu)
 
-  const canSwitchOrganizations = organizations.length > 1 && !isMutationPending;
+  const canSwitchOrganizations = organizations.length > 1 && !isMutationPending
   const memberCountLabel =
-    activeOrganization.memberCount === 1 ? "member" : "members";
+    activeOrganization.memberCount === 1 ? "member" : "members"
 
   return (
     <div
@@ -81,7 +81,7 @@ function OrganizationSwitcher() {
         onClick={() => setIsMenuOpen((currentlyOpen) => !currentlyOpen)}
         className={cn(
           "flex w-full items-center justify-between px-2 py-1.5 text-left transition-colors hover:bg-sidebar-accent disabled:hover:bg-transparent",
-          KEYBOARD_FOCUS_OUTLINE,
+          KEYBOARD_FOCUS_OUTLINE
         )}
       >
         <div className="flex min-w-0 items-center gap-2.5">
@@ -121,12 +121,12 @@ function OrganizationSwitcher() {
               type="button"
               role="menuitem"
               onClick={() => {
-                closeMenu();
-                switchOrganization(organization.id);
+                closeMenu()
+                switchOrganization(organization.id)
               }}
               className={cn(
                 "flex w-full items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-accent",
-                KEYBOARD_FOCUS_OUTLINE,
+                KEYBOARD_FOCUS_OUTLINE
               )}
             >
               <span className="truncate font-medium">{organization.name}</span>
@@ -143,25 +143,25 @@ function OrganizationSwitcher() {
         </div>
       ) : null}
     </div>
-  );
+  )
 }
 
 export function WorkspaceSidebar() {
-  const { user, boardCounts, canCreateBoard } = useWorkspaceData();
-  const isMutationPending = useIsWorkspaceMutationPending();
-  const activeSection = useWorkspaceUIStore((state) => state.activeSection);
-  const isMobileNavOpen = useWorkspaceUIStore((state) => state.isMobileNavOpen);
-  const selectSection = useWorkspaceUIStore((state) => state.selectSection);
+  const { user, boardCounts, canCreateBoard } = useWorkspaceData()
+  const isMutationPending = useIsWorkspaceMutationPending()
+  const activeSection = useWorkspaceUIStore((state) => state.activeSection)
+  const isMobileNavOpen = useWorkspaceUIStore((state) => state.isMobileNavOpen)
+  const selectSection = useWorkspaceUIStore((state) => state.selectSection)
   const openCreateBoardDialog = useWorkspaceUIStore(
-    (state) => state.openCreateBoardDialog,
-  );
-  const closeMobileNav = useWorkspaceUIStore((state) => state.closeMobileNav);
+    (state) => state.openCreateBoardDialog
+  )
+  const closeMobileNav = useWorkspaceUIStore((state) => state.closeMobileNav)
 
-  const activeBoardsUsed = boardCounts.all ?? 0;
+  const activeBoardsUsed = boardCounts.all ?? 0
   const quotaPercentage = Math.min(
     100,
-    (activeBoardsUsed / ACTIVE_BOARD_LIMIT) * 100,
-  );
+    (activeBoardsUsed / ACTIVE_BOARD_LIMIT) * 100
+  )
 
   return (
     <>
@@ -172,7 +172,7 @@ export function WorkspaceSidebar() {
           onClick={closeMobileNav}
           className={cn(
             "fixed inset-0 z-30 bg-foreground/30 lg:hidden",
-            KEYBOARD_FOCUS_OUTLINE,
+            KEYBOARD_FOCUS_OUTLINE
           )}
         />
       ) : null}
@@ -180,7 +180,7 @@ export function WorkspaceSidebar() {
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200 lg:static lg:translate-x-0",
-          isMobileNavOpen ? "translate-x-0" : "-translate-x-full",
+          isMobileNavOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         <OrganizationSwitcher />
@@ -193,7 +193,7 @@ export function WorkspaceSidebar() {
             onClick={() => openCreateBoardDialog()}
             className={cn(
               "flex w-full items-center justify-center gap-2 bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50",
-              KEYBOARD_FOCUS_OUTLINE,
+              KEYBOARD_FOCUS_OUTLINE
             )}
           >
             <Icon icon={Add01Icon} size={16} strokeWidth={2} />
@@ -207,8 +207,8 @@ export function WorkspaceSidebar() {
         >
           <div className="space-y-0.5">
             {ENABLED_SIDEBAR_NAV_ITEMS.map((item) => {
-              const isSelected = activeSection === item.id;
-              const sectionCount = boardCounts[item.id];
+              const isSelected = activeSection === item.id
+              const sectionCount = boardCounts[item.id]
 
               return (
                 <button
@@ -221,7 +221,7 @@ export function WorkspaceSidebar() {
                     isSelected
                       ? "bg-sidebar-primary text-sidebar-primary-foreground"
                       : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                    KEYBOARD_FOCUS_OUTLINE,
+                    KEYBOARD_FOCUS_OUTLINE
                   )}
                 >
                   <span className="flex items-center gap-2.5">
@@ -236,7 +236,7 @@ export function WorkspaceSidebar() {
                     </span>
                   )}
                 </button>
-              );
+              )
             })}
           </div>
 
@@ -293,5 +293,5 @@ export function WorkspaceSidebar() {
         </div>
       </aside>
     </>
-  );
+  )
 }

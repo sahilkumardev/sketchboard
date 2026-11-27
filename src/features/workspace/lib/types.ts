@@ -1,71 +1,71 @@
-import type { CanvasTheme, Prisma, SketchPreset } from "@/generated/client";
+import type { CanvasTheme, Prisma, SketchPreset } from "@/generated/client"
 
-export type NavSection = "all" | "recent" | "trash" | "shared" | "starred";
-export type ViewMode = "grid" | "list";
-export type SortOption = "updated" | "name";
+export type NavSection = "all" | "recent" | "trash" | "shared" | "starred"
+export type ViewMode = "grid" | "list"
+export type SortOption = "updated" | "name"
 
 export interface WorkspaceBoardSummary {
-  id: string;
-  slug: string;
-  name: string;
-  canvasTheme: CanvasTheme;
-  sketchPreset: SketchPreset;
-  elementsCount: number;
-  deletedAt: string | null;
-  updatedAt: string;
+  id: string
+  slug: string
+  name: string
+  canvasTheme: CanvasTheme
+  sketchPreset: SketchPreset
+  elementsCount: number
+  deletedAt: string | null
+  updatedAt: string
 }
 
 export interface WorkspaceOrganizationSummary {
-  id: string;
-  name: string;
-  initials: string;
-  memberCount: number;
+  id: string
+  name: string
+  initials: string
+  memberCount: number
 }
 
 export interface WorkspaceUserSummary {
-  name: string;
-  initials: string;
-  roleLabel: string;
+  name: string
+  initials: string
+  roleLabel: string
 }
 
 export interface WorkspaceDashboardData {
-  user: WorkspaceUserSummary;
-  activeOrganizationId: string;
-  organizations: WorkspaceOrganizationSummary[];
-  boards: WorkspaceBoardSummary[];
+  user: WorkspaceUserSummary
+  activeOrganizationId: string
+  organizations: WorkspaceOrganizationSummary[]
+  boards: WorkspaceBoardSummary[]
 }
 
 export interface AuthorizedWorkspaceBoard {
-  id: string;
-  slug: string;
-  name: string;
-  organizationId: string;
-  organizationName: string;
-  canvasTheme: CanvasTheme;
-  sketchPreset: SketchPreset;
-  elementsCount: number;
-  deletedAt: string | null;
-  updatedAt: string;
+  id: string
+  slug: string
+  name: string
+  organizationId: string
+  organizationName: string
+  canvasTheme: CanvasTheme
+  sketchPreset: SketchPreset
+  elementsCount: number
+  deletedAt: string | null
+  updatedAt: string
   scene: {
-    elements: Prisma.JsonValue;
-    settings: Prisma.JsonValue;
-    version: number;
-    updatedAt: string;
-  };
+    elements: Prisma.JsonValue
+    settings: Prisma.JsonValue
+    version: number
+    updatedAt: string
+  }
 }
 
 export interface CreateBoardInput {
-  name: string;
-  canvasTheme: CanvasTheme;
-  sketchPreset: SketchPreset;
+  name: string
+  canvasTheme: CanvasTheme
+  sketchPreset: SketchPreset
 }
 
 export interface BoardReference {
-  id: string;
-  slug: string;
-  name: string;
+  id: string
+  slug: string
+  name: string
 }
 
 export type ServerActionResult<T = undefined> =
   | { ok: true; data: T }
-  | { ok: false; error: string };
+  | { ok: false; error: string }

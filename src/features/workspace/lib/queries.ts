@@ -1,23 +1,23 @@
-import "server-only";
+import "server-only"
 
-import { randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto"
 
-import { notFound, redirect } from "next/navigation";
-import { cache } from "react";
-import { z } from "zod";
+import { notFound, redirect } from "next/navigation"
+import { cache } from "react"
+import { z } from "zod"
 
-import { getServerSession } from "@/features/auth/server/get-server-session";
+import { getServerSession } from "@/features/auth/server/get-server-session"
 import {
   BOARD_SLUG_MAX_LENGTH,
   buildWorkspaceBoardHref,
-} from "@/features/workspace/lib/constants";
+} from "@/features/workspace/lib/constants"
 import type {
   AuthorizedWorkspaceBoard,
   WorkspaceBoardSummary,
   WorkspaceDashboardData,
-} from "@/features/workspace/lib/types";
-import { prisma } from "@/lib/prisma";
-import { extractNameInitials, generateOrganizationSlug } from "@/lib/slugify";
+} from "@/features/workspace/lib/types"
+import { prisma } from "@/lib/prisma"
+import { extractNameInitials, generateOrganizationSlug } from "@/lib/slugify"
 
 const WORKSPACE_BOARD_SUMMARY_SELECT = {
   id: true,
@@ -28,25 +28,25 @@ const WORKSPACE_BOARD_SUMMARY_SELECT = {
   elementsCount: true,
   deletedAt: true,
   updatedAt: true,
-} as const;
+} as const
 
 const BOARD_SLUG_SCHEMA = z
   .string()
   .min(1)
   .max(BOARD_SLUG_MAX_LENGTH)
-  .regex(/^[a-z0-9-]+$/);
+  .regex(/^[a-z0-9-]+$/)
 
 export function resolveActiveOrganizationMembership<
   T extends { organizationId: string },
 >(
   memberships: readonly T[],
-  preferredOrganizationId: string | null | undefined,
+  preferredOrganizationId: string | null | undefined
 ): T | undefined {
   return (
     memberships.find(
-      (membership) => membership.organizationId === preferredOrganizationId,
+      (membership) => membership.organizationId === preferredOrganizationId
     ) ?? memberships[0]
-  );
+  )
 }
 
 const getUserOrganizationMemberships = cache(async (userId: string) =>
@@ -64,15 +64,15 @@ const getUserOrganizationMemberships = cache(async (userId: string) =>
         },
       },
     },
-  }),
-);
+  })
+)
 
 async function ensureUserHasDefaultOrganization(user: {
-  id: string;
-  name: string;
+  id: string
+  name: string
 }) {
-  const firstName = user.name.trim().split(/\s+/)[0] || "Personal";
-  const organizationId = randomUUID();
+  const firstName = user.name.trim().split(/\s+/)[0] || "Personal"
+  const organizationId = randomUUID()
 
   await prisma.organization.create({
     data: {
@@ -89,7 +89,7 @@ async function ensureUserHasDefaultOrganization(user: {
         },
       },
     },
-  });
+  })
 
   return prisma.member.findMany({
     where: { userId: user.id },
@@ -105,60 +105,60 @@ async function ensureUserHasDefaultOrganization(user: {
         },
       },
     },
-  });
+  })
 }
 
 async function fetchOrganizationBoards(
-  organizationId: string,
+  organizationId: string
 ): Promise<WorkspaceBoardSummary[]> {
   const boards = await prisma.workspace.findMany({
     where: { organizationId },
     orderBy: { updatedAt: "desc" },
     select: WORKSPACE_BOARD_SUMMARY_SELECT,
-  });
+  })
 
   return boards.map((board) => ({
     ...board,
     deletedAt: board.deletedAt?.toISOString() ?? null,
     updatedAt: board.updatedAt.toISOString(),
-  }));
+  }))
 }
 
 export async function getWorkspaceDashboardData(): Promise<WorkspaceDashboardData> {
-  const session = await getServerSession();
+  const session = await getServerSession()
   if (!session) {
-    redirect("/auth?callbackURL=%2Fworkspace");
+    redirect("/auth?callbackURL=%2Fworkspace")
   }
 
-  const preferredOrganizationId = session.session.activeOrganizationId;
+  const preferredOrganizationId = session.session.activeOrganizationId
 
   const [initialMemberships, speculativeBoards] = await Promise.all([
     getUserOrganizationMemberships(session.user.id),
     preferredOrganizationId
       ? fetchOrganizationBoards(preferredOrganizationId)
       : Promise.resolve<WorkspaceBoardSummary[] | null>(null),
-  ]);
+  ])
 
   const memberships =
     initialMemberships.length > 0
       ? initialMemberships
-      : await ensureUserHasDefaultOrganization(session.user);
+      : await ensureUserHasDefaultOrganization(session.user)
 
   const activeMembership = resolveActiveOrganizationMembership(
     memberships,
-    preferredOrganizationId,
-  );
+    preferredOrganizationId
+  )
   if (!activeMembership) {
-    notFound();
+    notFound()
   }
 
   const canReuseSpeculativeBoards =
     speculativeBoards !== null &&
-    activeMembership.organizationId === preferredOrganizationId;
+    activeMembership.organizationId === preferredOrganizationId
 
   const boards = canReuseSpeculativeBoards
     ? speculativeBoards
-    : await fetchOrganizationBoards(activeMembership.organizationId);
+    : await fetchOrganizationBoards(activeMembership.organizationId)
 
   return {
     user: {
@@ -175,22 +175,22 @@ export async function getWorkspaceDashboardData(): Promise<WorkspaceDashboardDat
       memberCount: organization._count.members,
     })),
     boards,
-  };
+  }
 }
 
 export const getAuthorizedWorkspaceBoardBySlug = cache(
   async (rawBoardSlug: string): Promise<AuthorizedWorkspaceBoard> => {
-    const parsedSlug = BOARD_SLUG_SCHEMA.safeParse(rawBoardSlug);
+    const parsedSlug = BOARD_SLUG_SCHEMA.safeParse(rawBoardSlug)
     if (!parsedSlug.success) {
-      notFound();
+      notFound()
     }
 
-    const session = await getServerSession();
+    const session = await getServerSession()
     if (!session) {
       const returnPath = encodeURIComponent(
-        buildWorkspaceBoardHref(parsedSlug.data),
-      );
-      redirect(`/auth?callbackURL=${returnPath}`);
+        buildWorkspaceBoardHref(parsedSlug.data)
+      )
+      redirect(`/auth?callbackURL=${returnPath}`)
     }
 
     const authorizedBoard = await prisma.workspace.findFirst({
@@ -226,13 +226,13 @@ export const getAuthorizedWorkspaceBoardBySlug = cache(
           },
         },
       },
-    });
+    })
 
     if (!authorizedBoard) {
-      notFound();
+      notFound()
     }
 
-    const boardUpdatedAtIso = authorizedBoard.updatedAt.toISOString();
+    const boardUpdatedAtIso = authorizedBoard.updatedAt.toISOString()
 
     return {
       id: authorizedBoard.id,
@@ -258,6 +258,6 @@ export const getAuthorizedWorkspaceBoardBySlug = cache(
             version: 1,
             updatedAt: boardUpdatedAtIso,
           },
-    };
-  },
-);
+    }
+  }
+)
