@@ -1,16 +1,21 @@
-import "server-only"
+import "server-only";
 
-import { randomUUID } from "node:crypto"
+import { randomUUID } from "node:crypto";
 
-import { betterAuth } from "better-auth"
-import { prismaAdapter } from "better-auth/adapters/prisma"
-import { nextCookies } from "better-auth/next-js"
-import { organization } from "better-auth/plugins"
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
+import { organization } from "better-auth/plugins";
 
-import { env } from "@/env.config"
-import { isBetaFeature } from "@/lib/feature-flags"
-import { prisma } from "@/lib/prisma"
-import { buildOrgSlug } from "@/lib/slugify"
+import { env } from "@/env.config";
+import { isFeatureEnabled } from "@/lib/feature-flags";
+import { prisma } from "@/lib/prisma";
+import { generateOrganizationSlug } from "@/lib/slugify";
+
+function buildPersonalWorkspaceName(userDisplayName: string): string {
+  const firstName = userDisplayName.trim().split(/\s+/)[0] || "Personal";
+  return `${firstName}'s Workspace`;
+}
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
@@ -31,12 +36,12 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user) => {
-          const orgId = randomUUID()
+          const organizationId = randomUUID();
           await prisma.organization.create({
             data: {
-              id: orgId,
-              name: `${user.name.split(" ")[0] ?? "Personal"}'s Workspace`,
-              slug: buildOrgSlug(user.name, user.id),
+              id: organizationId,
+              name: buildPersonalWorkspaceName(user.name),
+              slug: generateOrganizationSlug(user.name, user.id),
               createdAt: new Date(),
               members: {
                 create: {
@@ -47,7 +52,7 @@ export const auth = betterAuth({
                 },
               },
             },
-          })
+          });
         },
       },
     },
@@ -55,29 +60,29 @@ export const auth = betterAuth({
       create: {
         before: async (session) => {
           if (session.activeOrganizationId) {
-            return { data: session }
+            return { data: session };
           }
 
-          const membership = await prisma.member.findFirst({
+          const firstMembership = await prisma.member.findFirst({
             where: { userId: session.userId },
             orderBy: { createdAt: "asc" },
             select: { organizationId: true },
-          })
+          });
 
           return {
             data: {
               ...session,
-              activeOrganizationId: membership?.organizationId ?? null,
+              activeOrganizationId: firstMembership?.organizationId ?? null,
             },
-          }
+          };
         },
       },
     },
   },
   plugins: [
     organization({
-      allowUserToCreateOrganization: isBetaFeature("organizationCreation"),
+      allowUserToCreateOrganization: isFeatureEnabled("organizationCreation"),
     }),
     nextCookies(),
   ],
-})
+});

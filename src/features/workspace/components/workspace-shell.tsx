@@ -1,196 +1,245 @@
-"use client"
+"use client";
 
-import { useRouter } from "next/navigation"
-import { useDeferredValue, useMemo, useState, useTransition } from "react"
-
-import { authClient } from "@/features/auth/client/auth-client"
+import { useRouter } from "next/navigation";
 import {
-  createBoardAction,
-  deleteBoardPermanentlyAction,
-  toggleBoardTrashAction,
-} from "@/features/workspace/actions/board-action"
-import type { BoardActionHandlers } from "@/features/workspace/components/board-actions-menu"
+  useCallback,
+  useDeferredValue,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
+
+import { authClient } from "@/features/auth/client/auth-client";
+import {
+  createWorkspaceBoardAction,
+  moveBoardToTrashOrRestoreAction,
+  permanentlyDeleteTrashedBoardAction,
+} from "@/features/workspace/actions/board-action";
+import type { BoardMutationHandlers } from "@/features/workspace/components/board-actions-menu";
 import {
   BoardEmptyState,
   BoardGrid,
   BoardTable,
-} from "@/features/workspace/components/board-views"
-import { CreateBoardDialog } from "@/features/workspace/components/create-board-dialog"
-import { QuickStartTemplates } from "@/features/workspace/components/quick-start-templates"
-import { WorkspaceHeader } from "@/features/workspace/components/workspace-header"
-import { WorkspaceSidebar } from "@/features/workspace/components/workspace-sidebar"
+} from "@/features/workspace/components/board-views";
+import { CreateBoardDialog } from "@/features/workspace/components/create-board-dialog";
+import { QuickStartTemplates } from "@/features/workspace/components/quick-start-templates";
+import { WorkspaceHeader } from "@/features/workspace/components/workspace-header";
+import { WorkspaceSidebar } from "@/features/workspace/components/workspace-sidebar";
 import {
-  countBoards,
-  selectBoards,
-} from "@/features/workspace/lib/board-selectors"
+  countBoardsBySection,
+  filterAndSortWorkspaceBoards,
+} from "@/features/workspace/lib/board-selectors";
 import {
   ACTIVE_BOARD_LIMIT,
-  getBoardHref,
+  buildWorkspaceBoardHref,
   SECTION_LABELS,
-} from "@/features/workspace/lib/constants"
+} from "@/features/workspace/lib/constants";
 import type {
-  ActionResult,
   CreateBoardInput,
   NavSection,
+  ServerActionResult,
   SortOption,
   ViewMode,
+  WorkspaceBoardSummary,
   WorkspaceDashboardData,
-} from "@/features/workspace/lib/types"
-import type { CanvasTheme, SketchPreset } from "@/generated/client"
-import { useToast } from "@/hooks/use-toast"
+} from "@/features/workspace/lib/types";
+import type { CanvasTheme, SketchPreset } from "@/generated/client";
+import { useToast } from "@/hooks/use-toast";
 
-const NETWORK_ERROR_MESSAGE = "Network error. Check your connection and retry."
+const NETWORK_ERROR_MESSAGE = "Network error. Check your connection and retry.";
 
-interface CreateDialogState {
-  theme: CanvasTheme
-  preset: SketchPreset
+interface CreateBoardDraft {
+  theme: CanvasTheme;
+  preset: SketchPreset;
 }
 
 export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
-  const router = useRouter()
-  const [isPending, startTransition] = useTransition()
-  const { toastMessage, showToast } = useToast()
+  const router = useRouter();
+  const [isMutationPending, startMutationTransition] = useTransition();
+  const { toastMessage, showToast } = useToast();
 
-  const [activeSection, setActiveSection] = useState<NavSection>("all")
-  const [searchQuery, setSearchQuery] = useState("")
-  const [viewMode, setViewMode] = useState<ViewMode>("grid")
-  const [sortBy, setSortBy] = useState<SortOption>("updated")
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
-  const [createDialog, setCreateDialog] = useState<CreateDialogState | null>(
-    null
-  )
+  const [activeSection, setActiveSection] = useState<NavSection>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [sortBy, setSortBy] = useState<SortOption>("updated");
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [createBoardDraft, setCreateBoardDraft] =
+    useState<CreateBoardDraft | null>(null);
 
-  const deferredSearchQuery = useDeferredValue(searchQuery)
+  const deferredSearchQuery = useDeferredValue(searchQuery);
 
-  const counts = useMemo(() => countBoards(data.boards), [data.boards])
+  const activeOrganization = useMemo(
+    () =>
+      data.organizations.find(
+        (organization) => organization.id === data.activeOrganizationId,
+      ) ?? data.organizations[0],
+    [data.organizations, data.activeOrganizationId],
+  );
+
+  const boardCounts = useMemo(
+    () => countBoardsBySection(data.boards),
+    [data.boards],
+  );
+
   const visibleBoards = useMemo(
     () =>
-      selectBoards(data.boards, {
+      filterAndSortWorkspaceBoards(data.boards, {
         section: activeSection,
-        query: deferredSearchQuery,
+        searchQuery: deferredSearchQuery,
         sortBy,
       }),
-    [data.boards, activeSection, deferredSearchQuery, sortBy]
-  )
+    [data.boards, activeSection, deferredSearchQuery, sortBy],
+  );
 
-  const canCreateBoard = (counts.all ?? 0) < ACTIVE_BOARD_LIMIT
-  const showTemplates =
-    (activeSection === "all" || activeSection === "recent") && !searchQuery
+  const canCreateBoard = (boardCounts.all ?? 0) < ACTIVE_BOARD_LIMIT;
+  const shouldShowQuickStartTemplates =
+    (activeSection === "all" || activeSection === "recent") && !searchQuery;
 
-  function runBoardAction<T>(
-    action: () => Promise<ActionResult<T>>,
-    onSuccess: (result: T) => void
-  ) {
-    startTransition(async () => {
-      try {
-        const result = await action()
-        if (result.ok) {
-          onSuccess(result.data)
-        } else {
-          showToast(result.error)
+  const executeServerBoardMutation = useCallback(
+    <T,>(
+      serverAction: () => Promise<ServerActionResult<T>>,
+      onSuccess: (payload: T) => void,
+    ) => {
+      startMutationTransition(async () => {
+        try {
+          const result = await serverAction();
+          if (result.ok) {
+            onSuccess(result.data);
+          } else {
+            showToast(result.error);
+          }
+        } catch {
+          showToast(NETWORK_ERROR_MESSAGE);
         }
-      } catch {
-        showToast(NETWORK_ERROR_MESSAGE)
-      }
-    })
+      });
+    },
+    [showToast],
+  );
+
+  const openCreateBoardDialog = useCallback(
+    (theme: CanvasTheme = "DOT", preset: SketchPreset = "BLANK") => {
+      setCreateBoardDraft({ theme, preset });
+    },
+    [],
+  );
+
+  const closeCreateBoardDialog = useCallback(() => {
+    setCreateBoardDraft(null);
+  }, []);
+
+  const handleCreateBoard = useCallback(
+    (input: CreateBoardInput) => {
+      executeServerBoardMutation(
+        () => createWorkspaceBoardAction(input),
+        (createdBoard) => {
+          setCreateBoardDraft(null);
+          showToast(`Created "${createdBoard.name}"`);
+          router.push(buildWorkspaceBoardHref(createdBoard.slug));
+        },
+      );
+    },
+    [executeServerBoardMutation, router, showToast],
+  );
+
+  const handleSwitchOrganization = useCallback(
+    (organizationId: string) => {
+      startMutationTransition(async () => {
+        try {
+          const { error } = await authClient.organization.setActive({
+            organizationId,
+          });
+          if (error) {
+            showToast("Could not switch workspace. Please try again.");
+            return;
+          }
+          router.refresh();
+        } catch {
+          showToast(NETWORK_ERROR_MESSAGE);
+        }
+      });
+    },
+    [router, showToast],
+  );
+
+  const handleSelectSection = useCallback((section: NavSection) => {
+    setActiveSection(section);
+    setIsMobileNavOpen(false);
+  }, []);
+
+  const handleOpenMobileNav = useCallback(() => setIsMobileNavOpen(true), []);
+  const handleCloseMobileNav = useCallback(() => setIsMobileNavOpen(false), []);
+
+  const boardMutationHandlers = useMemo<BoardMutationHandlers>(
+    () => ({
+      onToggleTrash: (board: WorkspaceBoardSummary) =>
+        executeServerBoardMutation(
+          () => moveBoardToTrashOrRestoreAction(board.id),
+          ({ isTrashed }) =>
+            showToast(
+              isTrashed
+                ? `Moved "${board.name}" to trash`
+                : `Restored "${board.name}"`,
+            ),
+        ),
+      onDeleteForever: (board: WorkspaceBoardSummary) =>
+        executeServerBoardMutation(
+          () => permanentlyDeleteTrashedBoardAction(board.id),
+          () => showToast(`Permanently deleted "${board.name}"`),
+        ),
+    }),
+    [executeServerBoardMutation, showToast],
+  );
+
+  if (!activeOrganization) {
+    return null;
   }
 
-  const openCreateDialog = (
-    theme: CanvasTheme = "DOT",
-    preset: SketchPreset = "BLANK"
-  ) => setCreateDialog({ theme, preset })
-
-  const handleCreateBoard = (input: CreateBoardInput) =>
-    runBoardAction(
-      () => createBoardAction(input),
-      (board) => {
-        setCreateDialog(null)
-        showToast(`Created "${board.name}"`)
-        router.push(getBoardHref(board.slug))
-      }
-    )
-
-  const handleSwitchOrganization = (organizationId: string) =>
-    startTransition(async () => {
-      try {
-        const { error } = await authClient.organization.setActive({
-          organizationId,
-        })
-        if (error) {
-          showToast("Couldn't switch workspace. Please try again.")
-          return
-        }
-        router.refresh()
-      } catch {
-        showToast(NETWORK_ERROR_MESSAGE)
-      }
-    })
-
-  const boardActions: BoardActionHandlers = {
-    onToggleTrash: (board) =>
-      runBoardAction(
-        () => toggleBoardTrashAction(board.id),
-        ({ isTrashed }) =>
-          showToast(
-            isTrashed
-              ? `Moved "${board.name}" to trash`
-              : `Restored "${board.name}"`
-          )
-      ),
-    onDeleteForever: (board) =>
-      runBoardAction(
-        () => deleteBoardPermanentlyAction(board.id),
-        () => showToast(`Permanently deleted "${board.name}"`)
-      ),
-  }
-
-  const sectionLabel = SECTION_LABELS[activeSection]
+  const activeSectionLabel = SECTION_LABELS[activeSection];
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
       <WorkspaceSidebar
-        data={data}
+        user={data.user}
+        activeOrganization={activeOrganization}
+        organizations={data.organizations}
         activeSection={activeSection}
-        counts={counts}
+        boardCounts={boardCounts}
         isMobileOpen={isMobileNavOpen}
-        isBusy={isPending}
+        isBusy={isMutationPending}
         canCreateBoard={canCreateBoard}
-        onSelectSection={(section) => {
-          setActiveSection(section)
-          setIsMobileNavOpen(false)
-        }}
-        onCreateBoard={() => openCreateDialog()}
+        onSelectSection={handleSelectSection}
+        onCreateBoard={() => openCreateBoardDialog()}
         onSwitchOrganization={handleSwitchOrganization}
-        onCloseMobile={() => setIsMobileNavOpen(false)}
+        onCloseMobile={handleCloseMobileNav}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <WorkspaceHeader
-          organizationName={data.activeOrganization.name}
-          sectionLabel={sectionLabel}
+          organizationName={activeOrganization.name}
+          sectionLabel={activeSectionLabel}
           searchQuery={searchQuery}
           sortBy={sortBy}
           viewMode={viewMode}
           onSearchQueryChange={setSearchQuery}
           onSortByChange={setSortBy}
           onViewModeChange={setViewMode}
-          onOpenMobileNav={() => setIsMobileNavOpen(true)}
+          onOpenMobileNav={handleOpenMobileNav}
         />
 
         <main
-          aria-busy={isPending}
+          aria-busy={isMutationPending}
           className="flex-1 overflow-y-auto px-4 py-6 lg:px-8"
         >
-          {showTemplates ? (
+          {shouldShowQuickStartTemplates ? (
             <QuickStartTemplates
-              disabled={!canCreateBoard || isPending}
-              onSelect={openCreateDialog}
+              disabled={!canCreateBoard || isMutationPending}
+              onSelect={openCreateBoardDialog}
             />
           ) : null}
 
           <div className="mb-4 flex items-center gap-2">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {sectionLabel}
+              {activeSectionLabel}
             </h2>
             <span className="border border-border bg-card px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
               {visibleBoards.length}
@@ -201,30 +250,30 @@ export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
             <BoardEmptyState
               section={activeSection}
               canCreate={canCreateBoard}
-              onCreate={() => openCreateDialog()}
+              onCreate={() => openCreateBoardDialog()}
             />
           ) : viewMode === "grid" ? (
             <BoardGrid
               boards={visibleBoards}
-              isBusy={isPending}
-              actions={boardActions}
+              isBusy={isMutationPending}
+              actions={boardMutationHandlers}
             />
           ) : (
             <BoardTable
               boards={visibleBoards}
-              isBusy={isPending}
-              actions={boardActions}
+              isBusy={isMutationPending}
+              actions={boardMutationHandlers}
             />
           )}
         </main>
       </div>
 
-      {createDialog ? (
+      {createBoardDraft ? (
         <CreateBoardDialog
-          initialTheme={createDialog.theme}
-          initialPreset={createDialog.preset}
-          isPending={isPending}
-          onClose={() => setCreateDialog(null)}
+          initialTheme={createBoardDraft.theme}
+          initialPreset={createBoardDraft.preset}
+          isPending={isMutationPending}
+          onClose={closeCreateBoardDialog}
           onSubmit={handleCreateBoard}
         />
       ) : null}
@@ -236,5 +285,5 @@ export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
         </output>
       ) : null}
     </div>
-  )
+  );
 }

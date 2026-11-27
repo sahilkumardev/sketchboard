@@ -1,8 +1,11 @@
-import type { NextConfig } from "next"
+import type { NextConfig } from "next";
 
-import "@/env.config"
+import "@/env.config";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    optimizePackageImports: ["@hugeicons/core-free-icons", "@hugeicons/react"],
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -11,6 +14,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-}
+};
 
-export default nextConfig
+export default nextConfig;

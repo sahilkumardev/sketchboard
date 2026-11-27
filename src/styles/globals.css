@@ -178,11 +178,8 @@
     @apply border-border;
   }
 
-  /* Disable browser outlines and shadcn ring glows in favor of crisp border-ring focus */
-  *:focus,
-  *:focus-visible {
+  *:focus:not(:focus-visible) {
     outline: none;
-    --tw-ring-shadow: 0 0 #0000;
   }
 
   html {

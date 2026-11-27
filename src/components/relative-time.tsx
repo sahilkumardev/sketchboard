@@ -1,24 +1,35 @@
-export function formatRelativeTime(isoDate: string): string {
-  const differentSeconds = Math.max(
+export function formatElapsedRelativeTime(isoTimestamp: string): string {
+  const parsedTimestampMs = Date.parse(isoTimestamp);
+  if (Number.isNaN(parsedTimestampMs)) {
+    return "Recently";
+  }
+
+  const elapsedSeconds = Math.max(
     0,
-    Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000)
-  )
-  if (differentSeconds < 60) return "Just now"
+    Math.floor((Date.now() - parsedTimestampMs) / 1000),
+  );
+  if (elapsedSeconds < 60) {
+    return "Just now";
+  }
 
-  const differentMinutes = Math.floor(differentSeconds / 60)
-  if (differentMinutes < 60) return `${differentMinutes}m ago`
+  const elapsedMinutes = Math.floor(elapsedSeconds / 60);
+  if (elapsedMinutes < 60) {
+    return `${elapsedMinutes}m ago`;
+  }
 
-  const differentHours = Math.floor(differentMinutes / 60)
-  if (differentHours < 24) return `${differentHours}h ago`
+  const elapsedHours = Math.floor(elapsedMinutes / 60);
+  if (elapsedHours < 24) {
+    return `${elapsedHours}h ago`;
+  }
 
-  const differentDays = Math.floor(differentHours / 24)
-  return differentDays === 1 ? "Yesterday" : `${differentDays}d ago`
+  const elapsedDays = Math.floor(elapsedHours / 24);
+  return elapsedDays === 1 ? "Yesterday" : `${elapsedDays}d ago`;
 }
 
 export function RelativeTime({ isoDate }: { isoDate: string }) {
   return (
     <time dateTime={isoDate} suppressHydrationWarning>
-      {formatRelativeTime(isoDate)}
+      {formatElapsedRelativeTime(isoDate)}
     </time>
-  )
+  );
 }

@@ -1,55 +1,69 @@
-import { RECENT_BOARDS_LIMIT } from "@/features/workspace/lib/constants"
+import { RECENT_BOARDS_LIMIT } from "@/features/workspace/lib/constants";
 import type {
   NavSection,
   SortOption,
-  WorkspaceBoardItem,
-} from "@/features/workspace/lib/types"
+  WorkspaceBoardSummary,
+} from "@/features/workspace/lib/types";
 
-const NAME_COLLATOR = new Intl.Collator()
+const BOARD_NAME_COLLATOR = new Intl.Collator(undefined, {
+  sensitivity: "base",
+});
 
-export function countBoards(
-  boards: readonly WorkspaceBoardItem[]
+export function countBoardsBySection(
+  boards: readonly WorkspaceBoardSummary[],
 ): Partial<Record<NavSection, number>> {
-  let active = 0
+  let activeBoardCount = 0;
+
   for (const board of boards) {
-    if (board.deletedAt === null) active++
+    if (board.deletedAt === null) {
+      activeBoardCount += 1;
+    }
   }
 
   return {
-    all: active,
-    recent: Math.min(RECENT_BOARDS_LIMIT, active),
-    trash: boards.length - active,
+    all: activeBoardCount,
+    recent: Math.min(RECENT_BOARDS_LIMIT, activeBoardCount),
+    trash: boards.length - activeBoardCount,
+  };
+}
+
+interface BoardFilterCriteria {
+  section: NavSection;
+  searchQuery: string;
+  sortBy: SortOption;
+}
+
+export function filterAndSortWorkspaceBoards(
+  boardsOrderedByUpdatedAt: readonly WorkspaceBoardSummary[],
+  { section, searchQuery, sortBy }: BoardFilterCriteria,
+): WorkspaceBoardSummary[] {
+  if (section === "shared" || section === "starred") {
+    return [];
   }
-}
 
-interface SelectBoardsOptions {
-  section: NavSection
-  query: string
-  sortBy: SortOption
-}
+  const shouldShowTrashedBoards = section === "trash";
+  const normalizedNeedle = searchQuery.trim().toLowerCase();
 
-export function selectBoards(
-  boards: readonly WorkspaceBoardItem[],
-  { section, query, sortBy }: SelectBoardsOptions
-): WorkspaceBoardItem[] {
-  if (section === "shared" || section === "starred") return []
+  let matchingBoards = boardsOrderedByUpdatedAt.filter((board) => {
+    const isTrashed = board.deletedAt !== null;
+    if (isTrashed !== shouldShowTrashedBoards) {
+      return false;
+    }
+    return (
+      normalizedNeedle === "" ||
+      board.name.toLowerCase().includes(normalizedNeedle)
+    );
+  });
 
-  const wantsTrashed = section === "trash"
-  const needle = query.trim().toLowerCase()
-
-  let visible = boards.filter(
-    (board) =>
-      (board.deletedAt !== null) === wantsTrashed &&
-      (needle === "" || board.name.toLowerCase().includes(needle))
-  )
-
-  if (section === "recent" && needle === "") {
-    visible = visible.slice(0, RECENT_BOARDS_LIMIT)
+  if (section === "recent" && normalizedNeedle === "") {
+    matchingBoards = matchingBoards.slice(0, RECENT_BOARDS_LIMIT);
   }
 
   if (sortBy === "name") {
-    visible = visible.toSorted((a, b) => NAME_COLLATOR.compare(a.name, b.name))
+    return matchingBoards.toSorted((leftBoard, rightBoard) =>
+      BOARD_NAME_COLLATOR.compare(leftBoard.name, rightBoard.name),
+    );
   }
 
-  return visible
+  return matchingBoards;
 }

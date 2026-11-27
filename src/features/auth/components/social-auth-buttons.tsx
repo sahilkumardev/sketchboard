@@ -2,27 +2,30 @@ import {
   Github01Icon,
   GoogleIcon,
   ReturnRequestFreeIcons,
-} from "@hugeicons/core-free-icons"
+} from "@hugeicons/core-free-icons";
+import Link from "next/link";
 
-import { Icon, type IconType } from "@/components/ui/icons"
-import { signInWithSocialProvider } from "@/features/auth/actions/sign-in-with-social-provider"
-import { SocialSubmitButton } from "@/features/auth/components/social-submit-button"
+import { Icon, type IconType } from "@/components/ui/icons";
+import { signInWithSocialProvider } from "@/features/auth/actions/sign-in-with-social-provider";
+import { SocialSubmitButton } from "@/features/auth/components/social-submit-button";
+import { WORKSPACE_ROOT_PATH } from "@/features/workspace/lib/constants";
 
 const SOCIAL_PROVIDERS = [
   { id: "google", name: "Google", icon: GoogleIcon },
   { id: "github", name: "GitHub", icon: Github01Icon },
 ] as const satisfies ReadonlyArray<{
-  id: string
-  name: string
-  icon: IconType
-}>
+  id: "google" | "github";
+  name: string;
+  icon: IconType;
+}>;
 
 interface SocialAuthButtonsProps {
-  callbackURL?: string
-  hasError?: boolean
+  callbackURL?: string;
+  hasError?: boolean;
 }
 
 export function SocialAuthButtons({
+  callbackURL = WORKSPACE_ROOT_PATH,
   hasError = false,
 }: SocialAuthButtonsProps) {
   return (
@@ -37,6 +40,7 @@ export function SocialAuthButtons({
       </header>
 
       <form action={signInWithSocialProvider} className="flex flex-col gap-2.5">
+        <input type="hidden" name="callbackURL" value={callbackURL} />
         {SOCIAL_PROVIDERS.map(({ id, name, icon }) => (
           <SocialSubmitButton
             key={id}
@@ -48,31 +52,32 @@ export function SocialAuthButtons({
       </form>
 
       <p className="text-sm leading-relaxed text-muted-foreground">
-        By continuing, you agree to sketchboard{" "}
-        <a
+        By continuing, you agree to SketchBoard{" "}
+        <Link
           href="/terms"
           className="underline underline-offset-4 transition-colors hover:text-foreground"
         >
           Terms
-        </a>{" "}
+        </Link>{" "}
         and{" "}
-        <a
+        <Link
           href="/privacy"
           className="underline underline-offset-4 transition-colors hover:text-foreground"
         >
           Privacy Policy
-        </a>
+        </Link>
         .
       </p>
 
-      {hasError && (
-        <div className="rounded-lg border border-destructive/25 bg-destructive/5 px-3.5 py-2.5 flex items-center gap-1.5 text-sm text-destructive">
-          <Icon icon={ReturnRequestFreeIcons} />
-          <span className="-mb-1">
-            Authentication failed. Please try again.
-          </span>
+      {hasError ? (
+        <div
+          role="alert"
+          className="flex items-center gap-2 border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive"
+        >
+          <Icon icon={ReturnRequestFreeIcons} size={16} />
+          <span>Authentication failed. Please try again.</span>
         </div>
-      )}
+      ) : null}
     </section>
-  )
+  );
 }

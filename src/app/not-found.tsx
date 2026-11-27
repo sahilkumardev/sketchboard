@@ -1,6 +1,6 @@
-import Link from "next/link"
+import Link from "next/link";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -13,17 +13,22 @@ export default function NotFound() {
           Page not found
         </p>
         <p className="mt-4 text-base text-muted-foreground">
-          Sorry, we couldn’t find the page you’re looking for.
+          The page or workspace you requested does not exist or you do not have
+          access to it.
         </p>
-        <div className="mt-10 flex items-center justify-center gap-x-6">
-          <Button>
-            <Link href="/">Go back home</Link>
+        <div className="mt-10 flex items-center justify-center gap-x-4">
+          <Button nativeButton={false} render={<Link href="/workspace" />}>
+            Go to workspace
           </Button>
-          <Button variant="ghost">
-            <Link href="/contact">Contact support</Link>
+          <Button
+            variant="ghost"
+            nativeButton={false}
+            render={<Link href="/" />}
+          >
+            Back to home
           </Button>
         </div>
       </div>
     </section>
-  )
+  );
 }

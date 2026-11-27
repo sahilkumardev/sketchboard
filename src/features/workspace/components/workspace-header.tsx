@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   Cancel01Icon,
@@ -6,29 +6,32 @@ import {
   LeftToRightListBulletIcon,
   Menu01Icon,
   Search01Icon,
-} from "@hugeicons/core-free-icons"
+} from "@hugeicons/core-free-icons";
 
-import { Icon, type IconType } from "@/components/ui/icons"
-import { FOCUS_RING, SORT_OPTIONS } from "@/features/workspace/lib/constants"
-import type { SortOption, ViewMode } from "@/features/workspace/lib/types"
-import { cn } from "@/lib/utils"
+import { Icon, type IconType } from "@/components/ui/icons";
+import {
+  KEYBOARD_FOCUS_OUTLINE,
+  SORT_OPTIONS,
+} from "@/features/workspace/lib/constants";
+import type { SortOption, ViewMode } from "@/features/workspace/lib/types";
+import { cn } from "@/lib/utils";
 
 const VIEW_MODES: readonly { mode: ViewMode; label: string; icon: IconType }[] =
   [
     { mode: "grid", label: "Grid view", icon: GridViewIcon },
     { mode: "list", label: "List view", icon: LeftToRightListBulletIcon },
-  ]
+  ];
 
 interface WorkspaceHeaderProps {
-  organizationName: string
-  sectionLabel: string
-  searchQuery: string
-  sortBy: SortOption
-  viewMode: ViewMode
-  onSearchQueryChange: (query: string) => void
-  onSortByChange: (sortBy: SortOption) => void
-  onViewModeChange: (mode: ViewMode) => void
-  onOpenMobileNav: () => void
+  organizationName: string;
+  sectionLabel: string;
+  searchQuery: string;
+  sortBy: SortOption;
+  viewMode: ViewMode;
+  onSearchQueryChange: (query: string) => void;
+  onSortByChange: (sortBy: SortOption) => void;
+  onViewModeChange: (mode: ViewMode) => void;
+  onOpenMobileNav: () => void;
 }
 
 export function WorkspaceHeader({
@@ -51,7 +54,7 @@ export function WorkspaceHeader({
           aria-label="Open navigation menu"
           className={cn(
             "flex size-8 items-center justify-center border border-border text-foreground lg:hidden",
-            FOCUS_RING
+            KEYBOARD_FOCUS_OUTLINE,
           )}
         >
           <Icon icon={Menu01Icon} size={16} strokeWidth={1.75} />
@@ -81,7 +84,7 @@ export function WorkspaceHeader({
             placeholder="Search boards..."
             className={cn(
               "h-8 w-56 border border-border bg-paper pl-8 pr-7 text-xs text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:bg-card md:w-64",
-              FOCUS_RING
+              KEYBOARD_FOCUS_OUTLINE,
             )}
           />
           {searchQuery ? (
@@ -91,7 +94,7 @@ export function WorkspaceHeader({
               onClick={() => onSearchQueryChange("")}
               className={cn(
                 "absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground",
-                FOCUS_RING
+                KEYBOARD_FOCUS_OUTLINE,
               )}
             >
               <Icon icon={Cancel01Icon} size={14} strokeWidth={1.75} />
@@ -104,13 +107,13 @@ export function WorkspaceHeader({
           aria-label="Sort boards"
           onChange={(event) => {
             const option = SORT_OPTIONS.find(
-              (candidate) => candidate.value === event.target.value
-            )
-            if (option) onSortByChange(option.value)
+              (candidate) => candidate.value === event.target.value,
+            );
+            if (option) onSortByChange(option.value);
           }}
           className={cn(
             "h-8 border border-border bg-card px-2.5 text-xs text-foreground transition-colors focus:border-ring",
-            FOCUS_RING
+            KEYBOARD_FOCUS_OUTLINE,
           )}
         >
           {SORT_OPTIONS.map((option) => (
@@ -134,7 +137,7 @@ export function WorkspaceHeader({
                 viewMode === mode
                   ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground",
-                FOCUS_RING
+                KEYBOARD_FOCUS_OUTLINE,
               )}
             >
               <Icon icon={icon} size={14} strokeWidth={1.75} />
@@ -143,5 +146,5 @@ export function WorkspaceHeader({
         </div>
       </div>
     </header>
-  )
+  );
 }
