@@ -100,6 +100,7 @@ export async function deleteWorkspaceAssetsFromCloudinary(params: {
   organizationId: string;
   workspaceId: string;
   fileIds: readonly string[];
+  removeEmptyFolder?: boolean;
 }): Promise<void> {
   if (params.fileIds.length === 0) {
     return;
@@ -129,10 +130,12 @@ export async function deleteWorkspaceAssetsFromCloudinary(params: {
     });
   }
 
-  const boardFolderPath = buildWorkspaceCloudinaryFolderPath(params);
-  try {
-    await cloudinary.api.delete_folder(boardFolderPath);
-  } catch {
-    // Ignore when folder is already absent or still contains other assets.
+  if (params.removeEmptyFolder) {
+    const boardFolderPath = buildWorkspaceCloudinaryFolderPath(params);
+    try {
+      await cloudinary.api.delete_folder(boardFolderPath);
+    } catch {
+      // Ignore when folder is already absent or still contains assets.
+    }
   }
 }
