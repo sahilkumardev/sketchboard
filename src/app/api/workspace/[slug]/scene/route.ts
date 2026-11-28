@@ -1,8 +1,8 @@
-import { revalidatePath } from "next/cache";
-import { after, NextResponse } from "next/server";
-import { z } from "zod";
+import { revalidatePath } from "next/cache"
+import { after, NextResponse } from "next/server"
+import { z } from "zod"
 
-import { getServerSession } from "@/features/auth/server/get-server-session";
+import { getServerSession } from "@/features/auth/server/get-server-session"
 import {
   countActiveCanvasElements,
   extractReferencedImageFileIds,
@@ -12,52 +12,52 @@ import {
   parseCanvasSceneSettings,
   parsePersistedCanvasElements,
   sanitizePersistedElement,
-} from "@/features/canvas/lib/canvas-scene-types";
-import { deleteWorkspaceAssetsFromCloudinary } from "@/features/cloudinary/server/workspace-asset-storage";
+} from "@/features/canvas/lib/canvas-scene-types"
+import { deleteWorkspaceAssetsFromCloudinary } from "@/features/cloudinary/server/workspace-asset-storage"
 import {
   BOARD_SLUG_MAX_LENGTH,
   WORKSPACE_ROOT_PATH,
-} from "@/features/workspace/lib/constants";
-import { prisma } from "@/lib/prisma";
+} from "@/features/workspace/lib/constants"
+import { prisma } from "@/lib/prisma"
 
 const ROUTE_SLUG_SCHEMA = z
   .string()
   .min(1)
   .max(BOARD_SLUG_MAX_LENGTH)
-  .regex(/^[a-z0-9-]+$/);
+  .regex(/^[a-z0-9-]+$/)
 
 function jsonResponse(
   body: PersistBoardSceneResponse,
-  status: number,
+  status: number
 ): NextResponse<PersistBoardSceneResponse> {
-  return NextResponse.json(body, { status });
+  return NextResponse.json(body, { status })
 }
 
 export async function POST(
   request: Request,
-  context: { params: Promise<{ slug: string }> },
+  context: { params: Promise<{ slug: string }> }
 ) {
   const [session, { slug }] = await Promise.all([
     getServerSession(),
     context.params,
-  ]);
+  ])
 
   if (!session) {
     return jsonResponse(
       { ok: false, code: "UNAUTHORIZED", error: "Session expired." },
-      401,
-    );
+      401
+    )
   }
 
-  const parsedSlug = ROUTE_SLUG_SCHEMA.safeParse(slug);
+  const parsedSlug = ROUTE_SLUG_SCHEMA.safeParse(slug)
   if (!parsedSlug.success) {
     return jsonResponse(
       { ok: false, code: "NOT_FOUND", error: "Workspace board not found." },
-      404,
-    );
+      404
+    )
   }
 
-  const contentLengthHeader = request.headers.get("content-length");
+  const contentLengthHeader = request.headers.get("content-length")
   if (
     contentLengthHeader !== null &&
     Number(contentLengthHeader) > MAX_SCENE_REQUEST_BYTES
@@ -68,18 +68,18 @@ export async function POST(
         code: "INVALID_PAYLOAD",
         error: "Scene payload exceeds maximum size.",
       },
-      413,
-    );
+      413
+    )
   }
 
-  let rawBodyText: string;
+  let rawBodyText: string
   try {
-    rawBodyText = await request.text();
+    rawBodyText = await request.text()
   } catch {
     return jsonResponse(
       { ok: false, code: "INVALID_PAYLOAD", error: "Could not read body." },
-      400,
-    );
+      400
+    )
   }
 
   if (Buffer.byteLength(rawBodyText, "utf8") > MAX_SCENE_REQUEST_BYTES) {
@@ -89,36 +89,36 @@ export async function POST(
         code: "INVALID_PAYLOAD",
         error: "Scene payload exceeds maximum size.",
       },
-      413,
-    );
+      413
+    )
   }
 
-  let rawJsonBody: unknown;
+  let rawJsonBody: unknown
   try {
-    rawJsonBody = JSON.parse(rawBodyText);
+    rawJsonBody = JSON.parse(rawBodyText)
   } catch {
     return jsonResponse(
       { ok: false, code: "INVALID_PAYLOAD", error: "Malformed JSON payload." },
-      400,
-    );
+      400
+    )
   }
 
   const parsedRequest =
-    PERSIST_BOARD_SCENE_REQUEST_SCHEMA.safeParse(rawJsonBody);
+    PERSIST_BOARD_SCENE_REQUEST_SCHEMA.safeParse(rawJsonBody)
   if (!parsedRequest.success) {
     return jsonResponse(
       { ok: false, code: "INVALID_PAYLOAD", error: "Invalid scene payload." },
-      400,
-    );
+      400
+    )
   }
 
   const sanitizedElements = parsedRequest.data.elements.map(
-    sanitizePersistedElement,
-  );
-  const activeElementsCount = countActiveCanvasElements(sanitizedElements);
+    sanitizePersistedElement
+  )
+  const activeElementsCount = countActiveCanvasElements(sanitizedElements)
   const activeReferencedFileIds = new Set(
-    extractReferencedImageFileIds(sanitizedElements),
-  );
+    extractReferencedImageFileIds(sanitizedElements)
+  )
 
   try {
     const transactionOutcome = await prisma.$transaction(async (tx) => {
@@ -149,22 +149,22 @@ export async function POST(
             },
           },
         },
-      });
+      })
 
       if (!authorizedBoard) {
-        return { kind: "not-found" as const };
+        return { kind: "not-found" as const }
       }
 
-      const existingVersion = authorizedBoard.scene?.version ?? 1;
+      const existingVersion = authorizedBoard.scene?.version ?? 1
       const hasVersionMismatch =
         !parsedRequest.data.forceOverwrite &&
-        existingVersion !== parsedRequest.data.baseVersion;
+        existingVersion !== parsedRequest.data.baseVersion
 
       if (hasVersionMismatch && authorizedBoard.scene) {
         const parsedServerSettings = parseCanvasSceneSettings(
           authorizedBoard.scene.settings,
-          authorizedBoard.canvasTheme,
-        );
+          authorizedBoard.canvasTheme
+        )
 
         return {
           kind: "conflict" as const,
@@ -173,16 +173,16 @@ export async function POST(
             canvasTheme: parsedServerSettings.theme,
             boardMode: parsedServerSettings.boardMode,
             elements: parsePersistedCanvasElements(
-              authorizedBoard.scene.elements,
+              authorizedBoard.scene.elements
             ),
             settings: parsedServerSettings,
             version: authorizedBoard.scene.version,
             updatedAt: authorizedBoard.scene.updatedAt.toISOString(),
           },
-        };
+        }
       }
 
-      const nextVersion = existingVersion + 1;
+      const nextVersion = existingVersion + 1
 
       const updatedScene = await tx.scene.upsert({
         where: { workspaceId: authorizedBoard.id },
@@ -201,7 +201,7 @@ export async function POST(
           version: true,
           updatedAt: true,
         },
-      });
+      })
 
       await tx.workspace.update({
         where: { id: authorizedBoard.id },
@@ -212,11 +212,11 @@ export async function POST(
             ? { name: parsedRequest.data.boardName }
             : {}),
         },
-      });
+      })
 
       const prunedFileIds = authorizedBoard.workspaceFiles
         .map((file) => file.fileId)
-        .filter((fileId) => !activeReferencedFileIds.has(fileId));
+        .filter((fileId) => !activeReferencedFileIds.has(fileId))
 
       if (prunedFileIds.length > 0) {
         await tx.workspaceFile.deleteMany({
@@ -224,7 +224,7 @@ export async function POST(
             workspaceId: authorizedBoard.id,
             fileId: { in: prunedFileIds },
           },
-        });
+        })
       }
 
       return {
@@ -234,14 +234,14 @@ export async function POST(
         version: updatedScene.version,
         updatedAt: updatedScene.updatedAt.toISOString(),
         prunedFileIds,
-      };
-    });
+      }
+    })
 
     if (transactionOutcome.kind === "not-found") {
       return jsonResponse(
         { ok: false, code: "NOT_FOUND", error: "Workspace board not found." },
-        404,
-      );
+        404
+      )
     }
 
     if (transactionOutcome.kind === "conflict") {
@@ -251,8 +251,8 @@ export async function POST(
           code: "VERSION_CONFLICT",
           serverScene: transactionOutcome.serverScene,
         },
-        409,
-      );
+        409
+      )
     }
 
     if (transactionOutcome.prunedFileIds.length > 0) {
@@ -263,17 +263,17 @@ export async function POST(
             workspaceId: transactionOutcome.workspaceId,
             fileIds: transactionOutcome.prunedFileIds,
             removeEmptyFolder: false,
-          });
+          })
         } catch (error: unknown) {
           console.error(
             "[cloudinary] failed to prune removed board assets",
-            error,
-          );
+            error
+          )
         }
-      });
+      })
     }
 
-    revalidatePath(WORKSPACE_ROOT_PATH);
+    revalidatePath(WORKSPACE_ROOT_PATH)
 
     return jsonResponse(
       {
@@ -283,17 +283,17 @@ export async function POST(
         elementsCount: activeElementsCount,
         prunedFileIds: transactionOutcome.prunedFileIds,
       },
-      200,
-    );
+      200
+    )
   } catch (error: unknown) {
-    console.error("[canvas] scene sync failed", error);
+    console.error("[canvas] scene sync failed", error)
     return jsonResponse(
       {
         ok: false,
         code: "INTERNAL_ERROR",
         error: "Could not save board scene.",
       },
-      500,
-    );
+      500
+    )
   }
 }
