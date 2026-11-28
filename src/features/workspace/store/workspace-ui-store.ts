@@ -5,12 +5,6 @@ import type {
   SortOption,
   ViewMode,
 } from "@/features/workspace/lib/types"
-import type { CanvasTheme, SketchPreset } from "@/generated/client"
-
-export interface CreateBoardDraft {
-  theme: CanvasTheme
-  preset: SketchPreset
-}
 
 export interface WorkspaceToastNotification {
   id: number
@@ -23,7 +17,6 @@ export interface WorkspaceUIState {
   viewMode: ViewMode
   sortBy: SortOption
   isMobileNavOpen: boolean
-  createBoardDraft: CreateBoardDraft | null
   toastNotification: WorkspaceToastNotification | null
   selectSection: (section: NavSection) => void
   setSearchQuery: (query: string) => void
@@ -31,8 +24,6 @@ export interface WorkspaceUIState {
   setSortBy: (sortBy: SortOption) => void
   openMobileNav: () => void
   closeMobileNav: () => void
-  openCreateBoardDialog: (theme?: CanvasTheme, preset?: SketchPreset) => void
-  closeCreateBoardDialog: () => void
   showToast: (message: string) => void
   clearToast: () => void
 }
@@ -48,7 +39,6 @@ export function createWorkspaceUIStore(): WorkspaceUIStore {
     viewMode: "grid",
     sortBy: "updated",
     isMobileNavOpen: false,
-    createBoardDraft: null,
     toastNotification: null,
 
     selectSection: (activeSection) =>
@@ -58,9 +48,6 @@ export function createWorkspaceUIStore(): WorkspaceUIStore {
     setSortBy: (sortBy) => set({ sortBy }),
     openMobileNav: () => set({ isMobileNavOpen: true }),
     closeMobileNav: () => set({ isMobileNavOpen: false }),
-    openCreateBoardDialog: (theme = "DOT", preset = "BLANK") =>
-      set({ createBoardDraft: { theme, preset } }),
-    closeCreateBoardDialog: () => set({ createBoardDraft: null }),
     showToast: (message) => {
       nextToastId += 1
       set({ toastNotification: { id: nextToastId, message } })

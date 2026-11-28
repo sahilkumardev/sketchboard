@@ -1,5 +1,10 @@
-import type { NavSection, SortOption } from "@/features/workspace/lib/types"
-import type { CanvasTheme, SketchPreset } from "@/generated/client"
+import type {
+  BoardMode,
+  CanvasSurface,
+  NavSection,
+  SortOption,
+} from "@/features/workspace/lib/types"
+import type { SketchPreset } from "@/generated/client"
 
 export const WORKSPACE_ROOT_PATH = "/workspace"
 
@@ -14,7 +19,7 @@ export const BOARD_SLUG_MAX_LENGTH = 96
 export const DEFAULT_BOARD_NAME = "Untitled Sketchboard"
 
 export const KEYBOARD_FOCUS_OUTLINE =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  "outline-none focus-visible:border-foreground"
 
 export const SECTION_LABELS: Record<NavSection, string> = {
   all: "All Boards",
@@ -29,60 +34,47 @@ export const SORT_OPTIONS: readonly { value: SortOption; label: string }[] = [
   { value: "name", label: "Alphabetical" },
 ]
 
-export const CANVAS_THEME_OPTIONS: readonly {
-  value: CanvasTheme
+export const CANVAS_SURFACE_OPTIONS: readonly {
+  value: CanvasSurface
   label: string
 }[] = [
   { value: "DOT", label: "Dot Grid" },
   { value: "GRID", label: "Square" },
   { value: "PLAIN", label: "Plain" },
-  { value: "CHALKBOARD", label: "Green" },
 ]
 
-export const SKETCH_PRESET_OPTIONS: readonly {
-  value: SketchPreset
+export const BOARD_MODE_OPTIONS: readonly {
+  value: BoardMode
   label: string
 }[] = [
-  { value: "BLANK", label: "Blank Canvas" },
-  { value: "ARCHITECTURE", label: "Architecture" },
-  { value: "WIREFRAME", label: "UI Wireframe" },
-  { value: "FLOWCHART", label: "Flowchart" },
-  { value: "MINDMAP", label: "Mindmap" },
+  { value: "LIGHT", label: "Light" },
+  { value: "DARK", label: "Dark" },
+  { value: "GREEN", label: "Green" },
 ]
 
-export const QUICK_START_TEMPLATES: readonly {
-  id: string
+export const STARTER_LAYOUT_OPTIONS: readonly {
+  value: Exclude<SketchPreset, "BLANK">
   label: string
   subtitle: string
-  preset: SketchPreset
-  theme: CanvasTheme
 }[] = [
   {
-    id: "blank",
-    label: "Blank Canvas",
-    subtitle: "Dot grid",
-    preset: "BLANK",
-    theme: "DOT",
-  },
-  {
-    id: "architecture",
+    value: "ARCHITECTURE",
     label: "System Architecture",
-    subtitle: "Nodes & queues",
-    preset: "ARCHITECTURE",
-    theme: "GRID",
+    subtitle: "Services, DB & queue",
   },
   {
-    id: "wireframe",
+    value: "WIREFRAME",
     label: "UI Wireframe",
-    subtitle: "Frames & flows",
-    preset: "WIREFRAME",
-    theme: "PLAIN",
+    subtitle: "App layout & panels",
   },
   {
-    id: "chalkboard",
-    label: "Green Board",
-    subtitle: "Chalk sketch",
-    preset: "FLOWCHART",
-    theme: "CHALKBOARD",
+    value: "FLOWCHART",
+    label: "Flowchart",
+    subtitle: "Decision branches",
+  },
+  {
+    value: "MINDMAP",
+    label: "Mindmap",
+    subtitle: "Central topic & nodes",
   },
 ]

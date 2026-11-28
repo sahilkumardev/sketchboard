@@ -3,8 +3,6 @@
 import { useEffect } from "react"
 
 import { WorkspaceBoardCollection } from "@/features/workspace/components/board-views"
-import { CreateBoardDialog } from "@/features/workspace/components/create-board-dialog"
-import { QuickStartTemplates } from "@/features/workspace/components/quick-start-templates"
 import { WorkspaceHeader } from "@/features/workspace/components/workspace-header"
 import { WorkspaceSidebar } from "@/features/workspace/components/workspace-sidebar"
 import {
@@ -24,7 +22,6 @@ function WorkspaceMainContent() {
       aria-busy={isMutationPending}
       className="flex-1 overflow-y-auto px-4 py-6 lg:px-8"
     >
-      <QuickStartTemplates />
       <WorkspaceBoardCollection />
     </main>
   )
@@ -66,7 +63,6 @@ export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
           <WorkspaceHeader />
           <WorkspaceMainContent />
         </div>
-        <CreateBoardDialog />
         <WorkspaceToastBanner />
       </div>
     </WorkspaceProvider>

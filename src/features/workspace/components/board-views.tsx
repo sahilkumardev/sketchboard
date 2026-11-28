@@ -222,10 +222,9 @@ const EMPTY_STATE_MESSAGE_BY_SECTION: Record<NavSection, string> = {
 
 function BoardEmptyState() {
   const { canCreateBoard } = useWorkspaceData()
+  const { createBoard } = useWorkspaceActions()
+  const isMutationPending = useIsWorkspaceMutationPending()
   const activeSection = useWorkspaceUIStore((state) => state.activeSection)
-  const openCreateBoardDialog = useWorkspaceUIStore(
-    (state) => state.openCreateBoardDialog
-  )
   const shouldShowCreateButton =
     activeSection === "all" || activeSection === "recent"
 
@@ -241,14 +240,14 @@ function BoardEmptyState() {
       {shouldShowCreateButton ? (
         <button
           type="button"
-          disabled={!canCreateBoard}
-          onClick={() => openCreateBoardDialog()}
+          disabled={!canCreateBoard || isMutationPending}
+          onClick={() => createBoard()}
           className={cn(
             "mt-4 bg-foreground px-4 py-2 text-xs font-medium text-background transition-colors hover:opacity-90 disabled:opacity-50",
             KEYBOARD_FOCUS_OUTLINE
           )}
         >
-          Create first board
+          {isMutationPending ? "Creating..." : "Create first board"}
         </button>
       ) : null}
     </div>

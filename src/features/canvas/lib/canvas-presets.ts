@@ -1,57 +1,73 @@
 import type { convertToExcalidrawElements } from "@excalidraw/excalidraw"
 import type { CSSProperties } from "react"
 
-import type { CanvasTheme, SketchPreset } from "@/generated/client"
+import type { BoardMode, CanvasSurface } from "@/features/workspace/lib/types"
+import type { SketchPreset } from "@/generated/client"
 
 export type ExcalidrawElementSkeletonList = Parameters<
   typeof convertToExcalidrawElements
 >[0]
 
-export function getCanvasSurfaceStyle(canvasTheme: CanvasTheme): CSSProperties {
-  switch (canvasTheme) {
-    case "DOT":
+function getSurfacePalette(surface: CanvasSurface, boardMode: BoardMode) {
+  switch (boardMode) {
+    case "LIGHT":
       return {
-        backgroundColor: "var(--paper)",
-        backgroundImage:
-          "radial-gradient(var(--border) 1.25px, transparent 1.25px)",
-        backgroundSize: "20px 20px",
+        backgroundColor: surface === "DOT" ? "#FAF9F6" : "#FFFFFF",
+        patternColor: "#E5E5E5",
       }
-    case "GRID":
+    case "DARK":
       return {
-        backgroundColor: "var(--card)",
-        backgroundImage:
-          "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
-        backgroundSize: "24px 24px",
+        backgroundColor: "#121212",
+        patternColor: "rgba(255, 255, 255, 0.14)",
       }
-    case "CHALKBOARD":
+    case "GREEN":
       return {
-        backgroundColor: "var(--chalkboard)",
-        backgroundImage:
-          "radial-gradient(rgba(230,239,234,0.14) 1px, transparent 1px)",
-        backgroundSize: "22px 22px",
-      }
-    case "PLAIN":
-      return {
-        backgroundColor: "var(--card)",
+        backgroundColor: "#1F3A32",
+        patternColor: "rgba(230, 239, 234, 0.16)",
       }
   }
 }
 
+export function getCanvasSurfaceStyle(
+  surface: CanvasSurface,
+  boardMode: BoardMode
+): CSSProperties {
+  const { backgroundColor, patternColor } = getSurfacePalette(
+    surface,
+    boardMode
+  )
+
+  switch (surface) {
+    case "DOT":
+      return {
+        backgroundColor,
+        backgroundImage: `radial-gradient(${patternColor} 1.25px, transparent 1.25px)`,
+        backgroundSize: "20px 20px",
+      }
+    case "GRID":
+      return {
+        backgroundColor,
+        backgroundImage: `linear-gradient(to right, ${patternColor} 1px, transparent 1px), linear-gradient(to bottom, ${patternColor} 1px, transparent 1px)`,
+        backgroundSize: "24px 24px",
+      }
+    case "PLAIN":
+      return { backgroundColor }
+  }
+}
+
 export function getExcalidrawColorScheme(
-  canvasTheme: CanvasTheme
+  boardMode: BoardMode
 ): "light" | "dark" {
-  return canvasTheme === "CHALKBOARD" ? "dark" : "light"
+  return boardMode === "LIGHT" ? "light" : "dark"
 }
 
 export function buildStarterPresetSkeletons(
-  preset: SketchPreset,
-  canvasTheme: CanvasTheme
+  preset: SketchPreset
 ): ExcalidrawElementSkeletonList {
-  const isChalkboard = canvasTheme === "CHALKBOARD"
-  const primaryStroke = isChalkboard ? "#E6EFEA" : "#171717"
-  const accentStroke = isChalkboard ? "#F2C57C" : "#B84A39"
-  const cardFill = isChalkboard ? "#284B41" : "#FFFFFF"
-  const accentFill = isChalkboard ? "#355C50" : "#FDF3F1"
+  const primaryStroke = "#171717"
+  const accentStroke = "#B84A39"
+  const cardFill = "#FFFFFF"
+  const accentFill = "#FDF3F1"
 
   switch (preset) {
     case "BLANK":

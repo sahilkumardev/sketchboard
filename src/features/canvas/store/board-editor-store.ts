@@ -1,15 +1,20 @@
 import { createStore, type StoreApi } from "zustand/vanilla"
 
-import type {
-  BoardSyncStatus,
-  CloudConflictSnapshot,
+import {
+  type BoardSyncStatus,
+  type CloudConflictSnapshot,
+  parseCanvasSceneSettings,
 } from "@/features/canvas/lib/canvas-scene-types"
-import type { AuthorizedWorkspaceBoard } from "@/features/workspace/lib/types"
-import type { CanvasTheme } from "@/generated/client"
+import type {
+  AuthorizedWorkspaceBoard,
+  BoardMode,
+  CanvasSurface,
+} from "@/features/workspace/lib/types"
 
 export interface BoardEditorUIState {
   boardName: string
-  canvasTheme: CanvasTheme
+  canvasTheme: CanvasSurface
+  boardMode: BoardMode
   syncStatus: BoardSyncStatus
   serverVersion: number
   lastSyncedAt: string
@@ -18,7 +23,8 @@ export interface BoardEditorUIState {
   syncErrorMessage: string | null
   conflictSnapshot: CloudConflictSnapshot | null
   setBoardName: (name: string) => void
-  setCanvasTheme: (theme: CanvasTheme) => void
+  setCanvasTheme: (surface: CanvasSurface) => void
+  setBoardMode: (mode: BoardMode) => void
   setOnlineStatus: (isOnline: boolean) => void
   markDirtyLocalDraft: () => void
   markCloudSyncStarted: () => void
@@ -32,7 +38,8 @@ export interface BoardEditorUIState {
   clearConflictSnapshot: () => void
   hydrateFromSyncCheck: (params: {
     boardName: string
-    canvasTheme: CanvasTheme
+    canvasTheme: CanvasSurface
+    boardMode: BoardMode
     serverVersion: number
     lastSyncedAt: string
     isDirty: boolean
@@ -46,9 +53,15 @@ export type BoardEditorStore = StoreApi<BoardEditorUIState>
 export function createBoardEditorStore(
   initialBoard: AuthorizedWorkspaceBoard
 ): BoardEditorStore {
+  const initialSettings = parseCanvasSceneSettings(
+    initialBoard.scene.settings,
+    initialBoard.canvasTheme
+  )
+
   return createStore<BoardEditorUIState>((set) => ({
     boardName: initialBoard.name,
-    canvasTheme: initialBoard.canvasTheme,
+    canvasTheme: initialSettings.theme,
+    boardMode: initialSettings.boardMode,
     syncStatus: "hydrating",
     serverVersion: initialBoard.scene.version,
     lastSyncedAt: initialBoard.scene.updatedAt,
@@ -59,6 +72,7 @@ export function createBoardEditorStore(
 
     setBoardName: (boardName) => set({ boardName }),
     setCanvasTheme: (canvasTheme) => set({ canvasTheme }),
+    setBoardMode: (boardMode) => set({ boardMode }),
     setOnlineStatus: (isOnline) =>
       set((state) => ({
         isOnline,

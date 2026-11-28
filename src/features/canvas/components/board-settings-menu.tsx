@@ -25,11 +25,12 @@ import { Icon } from "@/components/ui/icons"
 import type { BoardSyncStatus } from "@/features/canvas/lib/canvas-scene-types"
 import type { BoardEditorStore } from "@/features/canvas/store/board-editor-store"
 import {
+  BOARD_MODE_OPTIONS,
   BOARD_NAME_MAX_LENGTH,
-  CANVAS_THEME_OPTIONS,
+  CANVAS_SURFACE_OPTIONS,
   WORKSPACE_ROOT_PATH,
 } from "@/features/workspace/lib/constants"
-import type { CanvasTheme } from "@/generated/client"
+import type { BoardMode, CanvasSurface } from "@/features/workspace/lib/types"
 import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction"
 import { cn } from "@/lib/utils"
 
@@ -37,7 +38,8 @@ interface BoardSettingsMenuProps {
   organizationName: string
   editorStore: BoardEditorStore
   onRenameBoard: (nextName: string) => void
-  onChangeCanvasTheme: (nextTheme: CanvasTheme) => void
+  onChangeCanvasTheme: (nextSurface: CanvasSurface) => void
+  onChangeBoardMode: (nextMode: BoardMode) => void
   onTriggerManualSync: () => void
 }
 
@@ -46,14 +48,14 @@ function getSyncStatusPresentation(syncStatus: BoardSyncStatus) {
     case "hydrating":
       return {
         label: "Loading board...",
-        dotClass: "bg-muted-foreground",
+        dotClass: "bg-neutral-400",
         icon: Loading03Icon,
         spin: true,
       }
     case "synced":
       return {
         label: "Synced to cloud",
-        dotClass: "bg-emerald-600",
+        dotClass: "bg-emerald-500",
         icon: Tick02Icon,
         spin: false,
       }
@@ -67,28 +69,28 @@ function getSyncStatusPresentation(syncStatus: BoardSyncStatus) {
     case "syncing":
       return {
         label: "Syncing...",
-        dotClass: "bg-primary",
+        dotClass: "bg-indigo-500",
         icon: Loading03Icon,
         spin: true,
       }
     case "offline":
       return {
         label: "Offline (local cache)",
-        dotClass: "bg-muted-foreground",
+        dotClass: "bg-neutral-400",
         icon: WifiOff01Icon,
         spin: false,
       }
     case "conflict":
       return {
         label: "Sync conflict",
-        dotClass: "bg-primary",
+        dotClass: "bg-rose-500",
         icon: Alert02Icon,
         spin: false,
       }
     case "error":
       return {
         label: "Sync failed",
-        dotClass: "bg-destructive",
+        dotClass: "bg-rose-500",
         icon: Alert02Icon,
         spin: false,
       }
@@ -100,10 +102,12 @@ export function BoardSettingsMenu({
   editorStore,
   onRenameBoard,
   onChangeCanvasTheme,
+  onChangeBoardMode,
   onTriggerManualSync,
 }: BoardSettingsMenuProps) {
   const boardName = useStore(editorStore, (state) => state.boardName)
   const canvasTheme = useStore(editorStore, (state) => state.canvasTheme)
+  const boardMode = useStore(editorStore, (state) => state.boardMode)
   const syncStatus = useStore(editorStore, (state) => state.syncStatus)
   const isDirty = useStore(editorStore, (state) => state.isDirty)
   const syncErrorMessage = useStore(
@@ -132,24 +136,24 @@ export function BoardSettingsMenu({
     syncStatus !== "conflict"
 
   function handleTitleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    event.stopPropagation()
     if (event.key === "Enter") {
       event.currentTarget.blur()
     } else if (event.key === "Escape") {
-      event.stopPropagation()
       setDraftTitle(boardName)
       event.currentTarget.blur()
     }
   }
 
   return (
-    <div ref={containerRef} className="absolute right-3 top-3 z-30">
+    <div ref={containerRef} className="relative">
       <button
         type="button"
         aria-label="Board settings"
         aria-expanded={isMenuOpen}
         aria-controls={menuPanelId}
         onClick={() => setIsMenuOpen((currentlyOpen) => !currentlyOpen)}
-        className="relative flex size-9 items-center justify-center border border-border bg-card text-foreground shadow-sm outline-none transition-colors hover:border-foreground focus-visible:border-foreground"
+        className="sketchspace-excalidraw-trigger"
       >
         <Icon
           icon={isMenuOpen ? Cancel01Icon : Menu01Icon}
@@ -170,13 +174,13 @@ export function BoardSettingsMenu({
           id={menuPanelId}
           role="dialog"
           aria-label="Board settings"
-          className="absolute right-0 top-11 w-72 border border-border bg-popover text-popover-foreground shadow-lg"
+          className="sketchspace-excalidraw-popover"
         >
-          <div className="space-y-4 p-3.5">
+          <div className="space-y-3.5 p-3">
             <div>
               <label
                 htmlFor={boardTitleInputId}
-                className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+                className="sketchspace-excalidraw-label"
               >
                 Board Name
               </label>
@@ -188,29 +192,23 @@ export function BoardSettingsMenu({
                 onChange={(event) => setDraftTitle(event.target.value)}
                 onBlur={() => onRenameBoard(draftTitle)}
                 onKeyDown={handleTitleKeyDown}
-                className="h-8 w-full border border-input bg-paper px-2.5 text-xs font-medium text-foreground outline-none transition-colors focus:border-foreground focus:bg-card"
+                className="sketchspace-excalidraw-input"
               />
             </div>
 
             <fieldset>
-              <legend className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Canvas Surface
-              </legend>
-              <div className="grid grid-cols-2 gap-1.5">
-                {CANVAS_THEME_OPTIONS.map((option) => {
-                  const isSelected = canvasTheme === option.value
+              <legend className="sketchspace-excalidraw-label">Theme</legend>
+              <div className="grid grid-cols-3 gap-1.5">
+                {BOARD_MODE_OPTIONS.map((option) => {
+                  const isSelected = boardMode === option.value
                   return (
                     <button
                       key={option.value}
                       type="button"
                       aria-pressed={isSelected}
-                      onClick={() => onChangeCanvasTheme(option.value)}
-                      className={cn(
-                        "h-8 border px-2.5 text-left text-xs font-medium outline-none transition-colors focus-visible:border-foreground",
-                        isSelected
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-paper text-foreground hover:border-foreground"
-                      )}
+                      data-active={isSelected ? "true" : "false"}
+                      onClick={() => onChangeBoardMode(option.value)}
+                      className="sketchspace-excalidraw-option"
                     >
                       {option.label}
                     </button>
@@ -219,7 +217,30 @@ export function BoardSettingsMenu({
               </div>
             </fieldset>
 
-            <div className="border-t border-border pt-3">
+            <fieldset>
+              <legend className="sketchspace-excalidraw-label">
+                Canvas Surface
+              </legend>
+              <div className="grid grid-cols-3 gap-1.5">
+                {CANVAS_SURFACE_OPTIONS.map((option) => {
+                  const isSelected = canvasTheme === option.value
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={isSelected}
+                      data-active={isSelected ? "true" : "false"}
+                      onClick={() => onChangeCanvasTheme(option.value)}
+                      className="sketchspace-excalidraw-option"
+                    >
+                      {option.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
+
+            <div className="sketchspace-excalidraw-divider pt-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2 text-xs">
                   <span
@@ -233,7 +254,7 @@ export function BoardSettingsMenu({
                     size={13}
                     strokeWidth={1.75}
                     className={cn(
-                      "shrink-0 text-muted-foreground",
+                      "shrink-0 opacity-70",
                       statusPresentation.spin && "animate-spin"
                     )}
                   />
@@ -246,30 +267,30 @@ export function BoardSettingsMenu({
                   type="button"
                   disabled={!canManualSync}
                   onClick={onTriggerManualSync}
-                  className="shrink-0 border border-border bg-paper px-2 py-1 text-[11px] font-medium text-foreground outline-none transition-colors hover:border-foreground focus-visible:border-foreground disabled:opacity-50"
+                  className="sketchspace-excalidraw-sync-btn"
                 >
                   {isDirty ? "Sync now" : "Synced"}
                 </button>
               </div>
 
               {syncErrorMessage ? (
-                <p className="mt-1.5 text-[11px] text-destructive">
+                <p className="mt-1.5 text-[11px] text-rose-500">
                   {syncErrorMessage}
                 </p>
               ) : null}
             </div>
           </div>
 
-          <div className="border-t border-border bg-paper px-3.5 py-2.5">
+          <div className="sketchspace-excalidraw-footer">
             <Link
               href={WORKSPACE_ROOT_PATH}
-              className="flex items-center justify-between text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground"
+              className="sketchspace-excalidraw-link"
             >
               <span className="inline-flex min-w-0 items-center gap-1.5">
                 <Icon icon={ArrowLeft01Icon} size={14} strokeWidth={1.75} />
                 <span className="truncate">{organizationName}</span>
               </span>
-              <span className="shrink-0 text-[10px] uppercase tracking-wider">
+              <span className="shrink-0 text-[10px] uppercase tracking-wider opacity-70">
                 All Boards
               </span>
             </Link>

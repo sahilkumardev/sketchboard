@@ -8,6 +8,7 @@ import type {
   AppState,
   ExcalidrawImperativeAPI,
   ExcalidrawInitialDataState,
+  ExcalidrawProps,
 } from "@excalidraw/excalidraw/types"
 
 import type { ExcalidrawSceneElements } from "@/features/canvas/hooks/use-board-sync-engine"
@@ -15,7 +16,7 @@ import {
   getCanvasSurfaceStyle,
   getExcalidrawColorScheme,
 } from "@/features/canvas/lib/canvas-presets"
-import type { CanvasTheme } from "@/generated/client"
+import type { BoardMode, CanvasSurface } from "@/features/workspace/lib/types"
 
 declare global {
   interface Window {
@@ -37,29 +38,35 @@ const EXCALIDRAW_UI_OPTIONS = {
 } as const
 
 interface ExcalidrawStageProps {
-  canvasTheme: CanvasTheme
+  canvasTheme: CanvasSurface
+  boardMode: BoardMode
   initialData: ExcalidrawInitialDataState
   onRegisterApi: (api: ExcalidrawImperativeAPI) => void
   onSceneChange: (elements: ExcalidrawSceneElements, appState: AppState) => void
+  renderTopRightUI: NonNullable<ExcalidrawProps["renderTopRightUI"]>
 }
 
 export default function ExcalidrawStage({
   canvasTheme,
+  boardMode,
   initialData,
   onRegisterApi,
   onSceneChange,
+  renderTopRightUI,
 }: ExcalidrawStageProps) {
   return (
     <div
-      style={getCanvasSurfaceStyle(canvasTheme)}
+      data-board-mode={boardMode}
+      style={getCanvasSurfaceStyle(canvasTheme, boardMode)}
       className="sketchspace-canvas relative size-full flex-1 overflow-hidden"
     >
       <Excalidraw
         excalidrawAPI={onRegisterApi}
         initialData={initialData}
         onChange={onSceneChange}
-        theme={getExcalidrawColorScheme(canvasTheme)}
+        theme={getExcalidrawColorScheme(boardMode)}
         UIOptions={EXCALIDRAW_UI_OPTIONS}
+        renderTopRightUI={renderTopRightUI}
       />
     </div>
   )

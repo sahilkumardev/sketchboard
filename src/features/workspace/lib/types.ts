@@ -3,6 +3,8 @@ import type { CanvasTheme, Prisma, SketchPreset } from "@/generated/client"
 export type NavSection = "all" | "recent" | "trash" | "shared" | "starred"
 export type ViewMode = "grid" | "list"
 export type SortOption = "updated" | "name"
+export type CanvasSurface = "DOT" | "GRID" | "PLAIN"
+export type BoardMode = "LIGHT" | "DARK" | "GREEN"
 
 export interface WorkspaceBoardSummary {
   id: string
@@ -55,9 +57,9 @@ export interface AuthorizedWorkspaceBoard {
 }
 
 export interface CreateBoardInput {
-  name: string
-  canvasTheme: CanvasTheme
-  sketchPreset: SketchPreset
+  name?: string
+  canvasTheme?: CanvasSurface
+  sketchPreset?: SketchPreset
 }
 
 export interface BoardReference {

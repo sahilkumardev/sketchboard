@@ -54,7 +54,7 @@ interface WorkspaceServerSnapshot {
 }
 
 interface WorkspaceMutationActions {
-  createBoard: (input: CreateBoardInput) => void
+  createBoard: (input?: CreateBoardInput) => void
   toggleBoardTrash: (board: WorkspaceBoardSummary) => void
   deleteBoardPermanently: (board: WorkspaceBoardSummary) => void
   switchOrganization: (organizationId: string) => void
@@ -137,9 +137,7 @@ export function WorkspaceProvider({
         executeServerBoardMutation(
           () => createWorkspaceBoardAction(input),
           (createdBoard) => {
-            const { closeCreateBoardDialog, showToast } = uiStore.getState()
-            closeCreateBoardDialog()
-            showToast(`Created "${createdBoard.name}"`)
+            uiStore.getState().showToast(`Created "${createdBoard.name}"`)
             router.push(buildWorkspaceBoardHref(createdBoard.slug))
           }
         )

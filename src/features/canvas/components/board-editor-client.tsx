@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { useStore } from "zustand"
 
 import { BoardConflictBanner } from "@/features/canvas/components/board-conflict-banner"
@@ -17,17 +17,40 @@ export default function BoardEditorClient({
 }) {
   const [editorStore] = useState(() => createBoardEditorStore(board))
   const canvasTheme = useStore(editorStore, (state) => state.canvasTheme)
+  const boardMode = useStore(editorStore, (state) => state.boardMode)
 
   const {
     hydratedInitialData,
     registerExcalidrawApi,
     handleExcalidrawSceneChange,
     changeBoardCanvasTheme,
+    changeBoardMode,
     commitBoardRename,
     triggerManualCloudSync,
     resolveConflictWithLocalDraft,
     resolveConflictWithCloudScene,
   } = useBoardSyncEngine(board, editorStore)
+
+  const renderTopRightSettingsMenu = useCallback(
+    () => (
+      <BoardSettingsMenu
+        organizationName={board.organizationName}
+        editorStore={editorStore}
+        onRenameBoard={commitBoardRename}
+        onChangeCanvasTheme={changeBoardCanvasTheme}
+        onChangeBoardMode={changeBoardMode}
+        onTriggerManualSync={triggerManualCloudSync}
+      />
+    ),
+    [
+      board.organizationName,
+      changeBoardCanvasTheme,
+      changeBoardMode,
+      commitBoardRename,
+      editorStore,
+      triggerManualCloudSync,
+    ]
+  )
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-background text-foreground">
@@ -38,9 +61,11 @@ export default function BoardEditorClient({
         {hydratedInitialData ? (
           <ExcalidrawStage
             canvasTheme={canvasTheme}
+            boardMode={boardMode}
             initialData={hydratedInitialData}
             onRegisterApi={registerExcalidrawApi}
             onSceneChange={handleExcalidrawSceneChange}
+            renderTopRightUI={renderTopRightSettingsMenu}
           />
         ) : (
           <div className="flex size-full items-center justify-center bg-paper">
@@ -50,14 +75,6 @@ export default function BoardEditorClient({
           </div>
         )}
       </section>
-
-      <BoardSettingsMenu
-        organizationName={board.organizationName}
-        editorStore={editorStore}
-        onRenameBoard={commitBoardRename}
-        onChangeCanvasTheme={changeBoardCanvasTheme}
-        onTriggerManualSync={triggerManualCloudSync}
-      />
 
       <BoardConflictBanner
         editorStore={editorStore}

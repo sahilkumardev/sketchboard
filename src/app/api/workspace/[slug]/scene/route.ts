@@ -152,18 +152,21 @@ export async function POST(
         existingVersion !== parsedRequest.data.baseVersion
 
       if (hasVersionMismatch && authorizedBoard.scene) {
+        const parsedServerSettings = parseCanvasSceneSettings(
+          authorizedBoard.scene.settings,
+          authorizedBoard.canvasTheme
+        )
+
         return {
           kind: "conflict" as const,
           serverScene: {
             boardName: authorizedBoard.name,
-            canvasTheme: authorizedBoard.canvasTheme,
+            canvasTheme: parsedServerSettings.theme,
+            boardMode: parsedServerSettings.boardMode,
             elements: parsePersistedCanvasElements(
               authorizedBoard.scene.elements
             ),
-            settings: parseCanvasSceneSettings(
-              authorizedBoard.scene.settings,
-              authorizedBoard.canvasTheme
-            ),
+            settings: parsedServerSettings,
             version: authorizedBoard.scene.version,
             updatedAt: authorizedBoard.scene.updatedAt.toISOString(),
           },

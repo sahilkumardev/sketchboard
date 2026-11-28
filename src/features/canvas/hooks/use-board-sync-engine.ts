@@ -41,8 +41,11 @@ import {
   buildWorkspaceBoardHref,
   DEFAULT_BOARD_NAME,
 } from "@/features/workspace/lib/constants"
-import type { AuthorizedWorkspaceBoard } from "@/features/workspace/lib/types"
-import type { CanvasTheme } from "@/generated/client"
+import type {
+  AuthorizedWorkspaceBoard,
+  BoardMode,
+  CanvasSurface,
+} from "@/features/workspace/lib/types"
 
 export type ExcalidrawSceneElements = Parameters<
   NonNullable<ExcalidrawProps["onChange"]>
@@ -53,7 +56,8 @@ interface MutableSceneSnapshot {
   elements: PersistedCanvasElement[]
   settings: CanvasSceneSettings
   boardName: string
-  canvasTheme: CanvasTheme
+  canvasTheme: CanvasSurface
+  boardMode: BoardMode
   sceneVersion: number
   fingerprint: string
 }
@@ -89,10 +93,12 @@ function serializeActiveElementsForStorage(
 
 function extractPersistableSceneSettings(
   appState: AppState,
-  canvasTheme: CanvasTheme
+  canvasTheme: CanvasSurface,
+  boardMode: BoardMode
 ): CanvasSceneSettings {
   return {
     theme: canvasTheme,
+    boardMode,
     viewBackgroundColor: appState.viewBackgroundColor || "transparent",
     gridModeEnabled: Boolean(appState.gridModeEnabled),
     zenModeEnabled: Boolean(appState.zenModeEnabled),
@@ -142,6 +148,7 @@ export function useBoardSyncEngine(
         boardId: board.id,
         boardName: snapshot.boardName,
         canvasTheme: snapshot.canvasTheme,
+        boardMode: snapshot.boardMode,
         elements: snapshot.elements,
         settings: snapshot.settings,
         baseVersion,
@@ -197,6 +204,7 @@ export function useBoardSyncEngine(
         elements: snapshot.elements,
         settings: snapshot.settings,
         canvasTheme: snapshot.canvasTheme,
+        boardMode: snapshot.boardMode,
         boardName: snapshot.boardName,
         baseVersion: serverVersionRef.current,
         forceOverwrite,
@@ -345,7 +353,8 @@ export function useBoardSyncEngine(
       let chosenPersistedElements: PersistedCanvasElement[]
       let chosenSettings: CanvasSceneSettings
       let chosenBoardName: string
-      let chosenCanvasTheme: CanvasTheme
+      let chosenCanvasTheme: CanvasSurface
+      let chosenBoardMode: BoardMode
       let shouldSyncCatchUpImmediately = false
       let conflictSnapshot: CloudConflictSnapshot | null = null
 
@@ -357,13 +366,15 @@ export function useBoardSyncEngine(
         chosenSettings = dirtyLocalDraft.settings
         chosenBoardName = dirtyLocalDraft.boardName
         chosenCanvasTheme = dirtyLocalDraft.canvasTheme
+        chosenBoardMode = dirtyLocalDraft.boardMode
         serverVersionRef.current = dirtyLocalDraft.baseVersion
         isDirtyRef.current = true
 
         if (hasCloudConflict) {
           conflictSnapshot = {
             boardName: board.name,
-            canvasTheme: board.canvasTheme,
+            canvasTheme: serverSettings.theme,
+            boardMode: serverSettings.boardMode,
             elements: serverElements,
             settings: serverSettings,
             version: board.scene.version,
@@ -380,8 +391,7 @@ export function useBoardSyncEngine(
 
         if (shouldSeedStarterPreset) {
           const starterSkeletons = buildStarterPresetSkeletons(
-            board.sketchPreset,
-            board.canvasTheme
+            board.sketchPreset
           )
           chosenElements = convertToExcalidrawElements(starterSkeletons)
           chosenPersistedElements =
@@ -393,7 +403,8 @@ export function useBoardSyncEngine(
 
         chosenSettings = serverSettings
         chosenBoardName = board.name
-        chosenCanvasTheme = board.canvasTheme
+        chosenCanvasTheme = serverSettings.theme
+        chosenBoardMode = serverSettings.boardMode
         serverVersionRef.current = board.scene.version
         isDirtyRef.current = shouldSeedStarterPreset
       }
@@ -403,6 +414,7 @@ export function useBoardSyncEngine(
         sceneVersion: initialSceneVersion,
         boardName: chosenBoardName,
         canvasTheme: chosenCanvasTheme,
+        boardMode: chosenBoardMode,
         settings: chosenSettings,
       })
 
@@ -411,6 +423,7 @@ export function useBoardSyncEngine(
         settings: chosenSettings,
         boardName: chosenBoardName,
         canvasTheme: chosenCanvasTheme,
+        boardMode: chosenBoardMode,
         sceneVersion: initialSceneVersion,
         fingerprint: initialFingerprint,
       }
@@ -422,6 +435,7 @@ export function useBoardSyncEngine(
       editorStore.getState().hydrateFromSyncCheck({
         boardName: chosenBoardName,
         canvasTheme: chosenCanvasTheme,
+        boardMode: chosenBoardMode,
         serverVersion: board.scene.version,
         lastSyncedAt: board.scene.updatedAt,
         isDirty: isDirtyRef.current,
@@ -564,16 +578,18 @@ export function useBoardSyncEngine(
       }
 
       const previousSnapshot = latestSnapshotRef.current
-      const { boardName, canvasTheme } = editorStore.getState()
+      const { boardName, canvasTheme, boardMode } = editorStore.getState()
       const nextSettings = extractPersistableSceneSettings(
         appState,
-        canvasTheme
+        canvasTheme,
+        boardMode
       )
       const nextSceneVersion = getSceneVersion(elements)
       const nextFingerprint = buildBoardSceneFingerprint({
         sceneVersion: nextSceneVersion,
         boardName,
         canvasTheme,
+        boardMode,
         settings: nextSettings,
       })
 
@@ -597,6 +613,7 @@ export function useBoardSyncEngine(
         settings: nextSettings,
         boardName,
         canvasTheme,
+        boardMode,
         sceneVersion: nextSceneVersion,
         fingerprint: nextFingerprint,
       })
@@ -605,17 +622,17 @@ export function useBoardSyncEngine(
   )
 
   const changeBoardCanvasTheme = useCallback(
-    (nextTheme: CanvasTheme) => {
+    (nextSurface: CanvasSurface) => {
       const currentSnapshot = latestSnapshotRef.current
-      if (!currentSnapshot || currentSnapshot.canvasTheme === nextTheme) {
+      if (!currentSnapshot || currentSnapshot.canvasTheme === nextSurface) {
         return
       }
 
-      editorStore.getState().setCanvasTheme(nextTheme)
+      editorStore.getState().setCanvasTheme(nextSurface)
 
       const nextSettings: CanvasSceneSettings = {
         ...currentSnapshot.settings,
-        theme: nextTheme,
+        theme: nextSurface,
         viewBackgroundColor: "transparent",
       }
 
@@ -628,12 +645,51 @@ export function useBoardSyncEngine(
 
       scheduleLocalAndIdleCloudPersistence({
         ...currentSnapshot,
-        canvasTheme: nextTheme,
+        canvasTheme: nextSurface,
         settings: nextSettings,
         fingerprint: buildBoardSceneFingerprint({
           sceneVersion: currentSnapshot.sceneVersion,
           boardName: currentSnapshot.boardName,
-          canvasTheme: nextTheme,
+          canvasTheme: nextSurface,
+          boardMode: currentSnapshot.boardMode,
+          settings: nextSettings,
+        }),
+      })
+    },
+    [editorStore, scheduleLocalAndIdleCloudPersistence]
+  )
+
+  const changeBoardMode = useCallback(
+    (nextMode: BoardMode) => {
+      const currentSnapshot = latestSnapshotRef.current
+      if (!currentSnapshot || currentSnapshot.boardMode === nextMode) {
+        return
+      }
+
+      editorStore.getState().setBoardMode(nextMode)
+
+      const nextSettings: CanvasSceneSettings = {
+        ...currentSnapshot.settings,
+        boardMode: nextMode,
+        viewBackgroundColor: "transparent",
+      }
+
+      excalidrawApiRef.current?.updateScene({
+        appState: {
+          viewBackgroundColor: "transparent",
+        },
+        captureUpdate: CaptureUpdateAction.NEVER,
+      })
+
+      scheduleLocalAndIdleCloudPersistence({
+        ...currentSnapshot,
+        boardMode: nextMode,
+        settings: nextSettings,
+        fingerprint: buildBoardSceneFingerprint({
+          sceneVersion: currentSnapshot.sceneVersion,
+          boardName: currentSnapshot.boardName,
+          canvasTheme: currentSnapshot.canvasTheme,
+          boardMode: nextMode,
           settings: nextSettings,
         }),
       })
@@ -660,6 +716,7 @@ export function useBoardSyncEngine(
           sceneVersion: currentSnapshot.sceneVersion,
           boardName: normalizedTitle,
           canvasTheme: currentSnapshot.canvasTheme,
+          boardMode: currentSnapshot.boardMode,
           settings: currentSnapshot.settings,
         }),
       })
@@ -717,6 +774,7 @@ export function useBoardSyncEngine(
         sceneVersion: restoredSceneVersion,
         boardName: conflict.boardName,
         canvasTheme: conflict.canvasTheme,
+        boardMode: conflict.boardMode,
         settings: conflict.settings,
       })
 
@@ -729,6 +787,7 @@ export function useBoardSyncEngine(
         settings: conflict.settings,
         boardName: conflict.boardName,
         canvasTheme: conflict.canvasTheme,
+        boardMode: conflict.boardMode,
         sceneVersion: restoredSceneVersion,
         fingerprint: restoredFingerprint,
       }
@@ -736,6 +795,7 @@ export function useBoardSyncEngine(
       editorStore.getState().hydrateFromSyncCheck({
         boardName: conflict.boardName,
         canvasTheme: conflict.canvasTheme,
+        boardMode: conflict.boardMode,
         serverVersion: conflict.version,
         lastSyncedAt: conflict.updatedAt,
         isDirty: false,
@@ -758,6 +818,7 @@ export function useBoardSyncEngine(
     registerExcalidrawApi,
     handleExcalidrawSceneChange,
     changeBoardCanvasTheme,
+    changeBoardMode,
     commitBoardRename,
     triggerManualCloudSync,
     resolveConflictWithLocalDraft,

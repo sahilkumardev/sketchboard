@@ -23,6 +23,7 @@ import {
 import {
   ACTIVE_BOARD_LIMIT,
   KEYBOARD_FOCUS_OUTLINE,
+  STARTER_LAYOUT_OPTIONS,
 } from "@/features/workspace/lib/constants"
 import type { NavSection } from "@/features/workspace/lib/types"
 import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction"
@@ -146,15 +147,102 @@ function OrganizationSwitcher() {
   )
 }
 
-export function WorkspaceSidebar() {
-  const { user, boardCounts, canCreateBoard } = useWorkspaceData()
+function CreateBoardSplitButton() {
+  const { canCreateBoard } = useWorkspaceData()
+  const { createBoard } = useWorkspaceActions()
   const isMutationPending = useIsWorkspaceMutationPending()
+
+  const [isLayoutsMenuOpen, setIsLayoutsMenuOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const closeLayoutsMenu = useCallback(() => setIsLayoutsMenuOpen(false), [])
+
+  useDismissOnOutsideInteraction(
+    containerRef,
+    isLayoutsMenuOpen,
+    closeLayoutsMenu
+  )
+
+  const isDisabled = !canCreateBoard || isMutationPending
+
+  return (
+    <div ref={containerRef} className="relative p-3">
+      <div className="flex w-full">
+        <button
+          type="button"
+          disabled={isDisabled}
+          title={canCreateBoard ? undefined : "Board limit reached"}
+          onClick={() => createBoard()}
+          className={cn(
+            "flex flex-1 items-center justify-center gap-2 bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50",
+            KEYBOARD_FOCUS_OUTLINE
+          )}
+        >
+          <Icon icon={Add01Icon} size={16} strokeWidth={2} />
+          {isMutationPending ? "Creating..." : "New Sketchboard"}
+        </button>
+
+        <button
+          type="button"
+          disabled={isDisabled}
+          aria-label="Create from starter layout"
+          aria-expanded={isLayoutsMenuOpen}
+          aria-haspopup="menu"
+          onClick={() =>
+            setIsLayoutsMenuOpen((currentlyOpen) => !currentlyOpen)
+          }
+          className={cn(
+            "flex w-8 shrink-0 items-center justify-center border-l border-primary-foreground/20 bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50",
+            KEYBOARD_FOCUS_OUTLINE
+          )}
+        >
+          <Icon icon={ArrowDown01Icon} size={14} strokeWidth={2} />
+        </button>
+      </div>
+
+      {isLayoutsMenuOpen ? (
+        <div
+          role="menu"
+          className="absolute left-3 right-3 top-13 z-50 border border-border bg-popover py-1 shadow-lg"
+        >
+          <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Starter layouts
+          </div>
+          {STARTER_LAYOUT_OPTIONS.map((layout) => (
+            <button
+              key={layout.value}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                closeLayoutsMenu()
+                createBoard({
+                  name: layout.label,
+                  sketchPreset: layout.value,
+                })
+              }}
+              className={cn(
+                "flex w-full flex-col px-3 py-2 text-left transition-colors hover:bg-accent",
+                KEYBOARD_FOCUS_OUTLINE
+              )}
+            >
+              <span className="text-xs font-medium text-foreground">
+                {layout.label}
+              </span>
+              <span className="text-[11px] text-muted-foreground">
+                {layout.subtitle}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+export function WorkspaceSidebar() {
+  const { user, boardCounts } = useWorkspaceData()
   const activeSection = useWorkspaceUIStore((state) => state.activeSection)
   const isMobileNavOpen = useWorkspaceUIStore((state) => state.isMobileNavOpen)
   const selectSection = useWorkspaceUIStore((state) => state.selectSection)
-  const openCreateBoardDialog = useWorkspaceUIStore(
-    (state) => state.openCreateBoardDialog
-  )
   const closeMobileNav = useWorkspaceUIStore((state) => state.closeMobileNav)
 
   const activeBoardsUsed = boardCounts.all ?? 0
@@ -184,22 +272,7 @@ export function WorkspaceSidebar() {
         )}
       >
         <OrganizationSwitcher />
-
-        <div className="p-3">
-          <button
-            type="button"
-            disabled={!canCreateBoard || isMutationPending}
-            title={canCreateBoard ? undefined : "Board limit reached"}
-            onClick={() => openCreateBoardDialog()}
-            className={cn(
-              "flex w-full items-center justify-center gap-2 bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50",
-              KEYBOARD_FOCUS_OUTLINE
-            )}
-          >
-            <Icon icon={Add01Icon} size={16} strokeWidth={2} />
-            New Sketchboard
-          </button>
-        </div>
+        <CreateBoardSplitButton />
 
         <nav
           aria-label="Workspace navigation"

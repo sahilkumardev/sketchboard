@@ -2,9 +2,11 @@ import { del, get, set } from "idb-keyval"
 import { z } from "zod"
 
 import {
-  CANVAS_SCENE_SETTINGS_SCHEMA,
-  CANVAS_THEME_SCHEMA,
+  BOARD_MODE_SCHEMA,
+  inferBoardModeFromLegacyTheme,
   type LocalBoardDraftRecord,
+  normalizeCanvasSurface,
+  parseCanvasSceneSettings,
   parsePersistedCanvasElements,
 } from "@/features/canvas/lib/canvas-scene-types"
 
@@ -13,9 +15,10 @@ const LOCAL_BOARD_STORAGE_KEY_PREFIX = "sketchspace:board:v1:"
 const LOCAL_BOARD_DRAFT_METADATA_SCHEMA = z.object({
   boardId: z.string().min(1),
   boardName: z.string().min(1),
-  canvasTheme: CANVAS_THEME_SCHEMA,
+  canvasTheme: z.string().min(1),
+  boardMode: BOARD_MODE_SCHEMA.optional(),
   elements: z.unknown(),
-  settings: CANVAS_SCENE_SETTINGS_SCHEMA,
+  settings: z.unknown(),
   baseVersion: z.number().int().min(1),
   isDirty: z.boolean(),
   localUpdatedAt: z.string().min(1),
@@ -39,9 +42,31 @@ export async function readLocalBoardDraft(
       return null
     }
 
+    const normalizedSurface = normalizeCanvasSurface(parsed.data.canvasTheme)
+    const resolvedMode =
+      parsed.data.boardMode ??
+      inferBoardModeFromLegacyTheme(parsed.data.canvasTheme)
+    const parsedSettings = parseCanvasSceneSettings(
+      parsed.data.settings,
+      parsed.data.canvasTheme === "CHALKBOARD"
+        ? "CHALKBOARD"
+        : normalizedSurface
+    )
+
     return {
-      ...parsed.data,
+      boardId: parsed.data.boardId,
+      boardName: parsed.data.boardName,
+      canvasTheme: normalizedSurface,
+      boardMode: resolvedMode,
       elements: parsePersistedCanvasElements(parsed.data.elements),
+      settings: {
+        ...parsedSettings,
+        theme: normalizedSurface,
+        boardMode: resolvedMode,
+      },
+      baseVersion: parsed.data.baseVersion,
+      isDirty: parsed.data.isDirty,
+      localUpdatedAt: parsed.data.localUpdatedAt,
     }
   } catch {
     return null
@@ -71,6 +96,6 @@ export async function deleteLocalBoardDraft(boardId: string): Promise<void> {
   try {
     await del(buildLocalBoardKey(boardId))
   } catch {
-    // Ignore storage cleanup failures in restricted browser contexts.
+    // Ignore cleanup failures in restricted browser storage contexts.
   }
 }

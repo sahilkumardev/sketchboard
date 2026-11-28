@@ -28,7 +28,9 @@ const CREATE_BOARD_INPUT_SCHEMA = z.object({
     .max(BOARD_NAME_MAX_LENGTH)
     .optional()
     .transform((rawName) => rawName || DEFAULT_BOARD_NAME),
-  canvasTheme: z.enum(CanvasTheme).default(CanvasTheme.DOT),
+  canvasTheme: z
+    .enum([CanvasTheme.DOT, CanvasTheme.GRID, CanvasTheme.PLAIN])
+    .default(CanvasTheme.DOT),
   sketchPreset: z.enum(SketchPreset).default(SketchPreset.BLANK),
 })
 
@@ -110,7 +112,7 @@ function isUniqueConstraintViolation(error: unknown): boolean {
 }
 
 export async function createWorkspaceBoardAction(
-  input: CreateBoardInput
+  input: CreateBoardInput = {}
 ): Promise<ServerActionResult<BoardReference>> {
   return executeAuthorizedBoardAction(async () => {
     const { userId, organizationId } =
@@ -137,7 +139,10 @@ export async function createWorkspaceBoardAction(
               scene: {
                 create: {
                   elements: [],
-                  settings: { theme: validatedInput.canvasTheme },
+                  settings: {
+                    theme: validatedInput.canvasTheme,
+                    boardMode: "LIGHT",
+                  },
                   version: 1,
                 },
               },
