@@ -3,7 +3,7 @@
 import { useEffect } from "react"
 
 import { WorkspaceBoardCollection } from "@/features/workspace/components/board-views"
-import { WorkspaceHeader } from "@/features/workspace/components/workspace-header"
+import { CreateBoardPromptDialog } from "@/features/workspace/components/create-board-prompt-dialog"
 import { WorkspaceSidebar } from "@/features/workspace/components/workspace-sidebar"
 import {
   useIsWorkspaceMutationPending,
@@ -20,7 +20,7 @@ function WorkspaceMainContent() {
   return (
     <main
       aria-busy={isMutationPending}
-      className="flex-1 overflow-y-auto px-4 py-6 lg:px-8"
+      className="flex-1 overflow-y-auto px-4 py-5 lg:px-8 lg:py-6"
     >
       <WorkspaceBoardCollection />
     </main>
@@ -60,9 +60,9 @@ export function WorkspaceShell({ data }: { data: WorkspaceDashboardData }) {
       <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
         <WorkspaceSidebar />
         <div className="flex min-w-0 flex-1 flex-col">
-          <WorkspaceHeader />
           <WorkspaceMainContent />
         </div>
+        <CreateBoardPromptDialog />
         <WorkspaceToastBanner />
       </div>
     </WorkspaceProvider>

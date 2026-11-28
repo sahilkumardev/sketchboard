@@ -5,6 +5,7 @@ import type {
   SortOption,
   ViewMode,
 } from "@/features/workspace/lib/types"
+import type { SketchPreset } from "@/generated/client"
 
 export interface WorkspaceToastNotification {
   id: number
@@ -17,6 +18,7 @@ export interface WorkspaceUIState {
   viewMode: ViewMode
   sortBy: SortOption
   isMobileNavOpen: boolean
+  pendingCreateBoardPreset: SketchPreset | null
   toastNotification: WorkspaceToastNotification | null
   selectSection: (section: NavSection) => void
   setSearchQuery: (query: string) => void
@@ -24,6 +26,8 @@ export interface WorkspaceUIState {
   setSortBy: (sortBy: SortOption) => void
   openMobileNav: () => void
   closeMobileNav: () => void
+  openCreateBoardPrompt: (preset?: SketchPreset) => void
+  closeCreateBoardPrompt: () => void
   showToast: (message: string) => void
   clearToast: () => void
 }
@@ -36,9 +40,10 @@ export function createWorkspaceUIStore(): WorkspaceUIStore {
   return createStore<WorkspaceUIState>((set) => ({
     activeSection: "all",
     searchQuery: "",
-    viewMode: "grid",
+    viewMode: "list",
     sortBy: "updated",
     isMobileNavOpen: false,
+    pendingCreateBoardPreset: null,
     toastNotification: null,
 
     selectSection: (activeSection) =>
@@ -48,6 +53,9 @@ export function createWorkspaceUIStore(): WorkspaceUIStore {
     setSortBy: (sortBy) => set({ sortBy }),
     openMobileNav: () => set({ isMobileNavOpen: true }),
     closeMobileNav: () => set({ isMobileNavOpen: false }),
+    openCreateBoardPrompt: (preset = "BLANK") =>
+      set({ pendingCreateBoardPreset: preset, isMobileNavOpen: false }),
+    closeCreateBoardPrompt: () => set({ pendingCreateBoardPreset: null }),
     showToast: (message) => {
       nextToastId += 1
       set({ toastNotification: { id: nextToastId, message } })

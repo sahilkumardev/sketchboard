@@ -137,12 +137,13 @@ export function WorkspaceProvider({
         executeServerBoardMutation(
           () => createWorkspaceBoardAction(input),
           (createdBoard) => {
-            uiStore.getState().showToast(`Created "${createdBoard.name}"`)
+            const { closeCreateBoardPrompt, showToast } = uiStore.getState()
+            closeCreateBoardPrompt()
+            showToast(`Created "${createdBoard.name}"`)
             router.push(buildWorkspaceBoardHref(createdBoard.slug))
           }
         )
       },
-
       toggleBoardTrash: (board) => {
         executeServerBoardMutation(
           () => moveBoardToTrashOrRestoreAction(board.id),

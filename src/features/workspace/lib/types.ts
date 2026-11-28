@@ -1,7 +1,7 @@
 import type { CanvasTheme, Prisma, SketchPreset } from "@/generated/client"
 
 export type NavSection = "all" | "recent" | "trash" | "shared" | "starred"
-export type ViewMode = "grid" | "list"
+export type ViewMode = "list" | "grid"
 export type SortOption = "updated" | "name"
 export type CanvasSurface = "DOT" | "GRID" | "PLAIN"
 export type BoardMode = "LIGHT" | "DARK" | "GREEN"

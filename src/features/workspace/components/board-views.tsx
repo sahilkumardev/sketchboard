@@ -4,6 +4,7 @@ import {
   ArrowUpRight01Icon,
   Delete02Icon,
   Folder01Icon,
+  Menu01Icon,
   RefreshIcon,
 } from "@hugeicons/core-free-icons"
 import Link from "next/link"
@@ -31,7 +32,7 @@ import type {
 } from "@/features/workspace/lib/types"
 import { cn } from "@/lib/utils"
 
-const BoardCard = memo(function BoardCard({
+const BoardGridCard = memo(function BoardGridCard({
   board,
 }: {
   board: WorkspaceBoardSummary
@@ -44,10 +45,10 @@ const BoardCard = memo(function BoardCard({
         <BoardThumbnail theme={board.canvasTheme} preset={board.sketchPreset} />
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-3.5">
-        <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-1 flex-col justify-between p-2.5">
+        <div className="flex items-start justify-between gap-1.5">
           <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold">
+            <h3 className="truncate text-xs font-semibold">
               {isTrashed ? (
                 <span className="block max-w-full truncate text-muted-foreground">
                   {board.name}
@@ -64,21 +65,20 @@ const BoardCard = memo(function BoardCard({
                 </Link>
               )}
             </h3>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              Edited <RelativeTime isoDate={board.updatedAt} /> ·{" "}
-              {board.elementsCount} items
+            <p className="mt-1 truncate text-[11px] text-muted-foreground">
+              <RelativeTime isoDate={board.updatedAt} /> · {board.elementsCount}
             </p>
           </div>
 
           <BoardActionsMenu board={board} />
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
+        <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2 text-[10px] text-muted-foreground">
           <span className="uppercase tracking-wider">{board.canvasTheme}</span>
-          <span className="inline-flex items-center gap-1 font-medium transition-colors group-hover:text-foreground">
-            {isTrashed ? "In trash" : "Open canvas"}
+          <span className="inline-flex items-center gap-0.5 font-medium transition-colors group-hover:text-foreground">
+            {isTrashed ? "Trash" : "Open"}
             {isTrashed ? null : (
-              <Icon icon={ArrowUpRight01Icon} size={12} strokeWidth={2} />
+              <Icon icon={ArrowUpRight01Icon} size={11} strokeWidth={2} />
             )}
           </span>
         </div>
@@ -89,15 +89,15 @@ const BoardCard = memo(function BoardCard({
 
 function BoardGrid({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {boards.map((board) => (
-        <BoardCard key={board.id} board={board} />
+        <BoardGridCard key={board.id} board={board} />
       ))}
     </div>
   )
 }
 
-function BoardTable({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
+function BoardList({ boards }: { boards: readonly WorkspaceBoardSummary[] }) {
   const { toggleBoardTrash, deleteBoardPermanently } = useWorkspaceActions()
   const isMutationPending = useIsWorkspaceMutationPending()
 
@@ -222,9 +222,11 @@ const EMPTY_STATE_MESSAGE_BY_SECTION: Record<NavSection, string> = {
 
 function BoardEmptyState() {
   const { canCreateBoard } = useWorkspaceData()
-  const { createBoard } = useWorkspaceActions()
   const isMutationPending = useIsWorkspaceMutationPending()
   const activeSection = useWorkspaceUIStore((state) => state.activeSection)
+  const openCreateBoardPrompt = useWorkspaceUIStore(
+    (state) => state.openCreateBoardPrompt
+  )
   const shouldShowCreateButton =
     activeSection === "all" || activeSection === "recent"
 
@@ -241,13 +243,13 @@ function BoardEmptyState() {
         <button
           type="button"
           disabled={!canCreateBoard || isMutationPending}
-          onClick={() => createBoard()}
+          onClick={() => openCreateBoardPrompt("BLANK")}
           className={cn(
             "mt-4 bg-foreground px-4 py-2 text-xs font-medium text-background transition-colors hover:opacity-90 disabled:opacity-50",
             KEYBOARD_FOCUS_OUTLINE
           )}
         >
-          {isMutationPending ? "Creating..." : "Create first board"}
+          Create first board
         </button>
       ) : null}
     </div>
@@ -257,14 +259,26 @@ function BoardEmptyState() {
 export function WorkspaceBoardCollection() {
   const activeSection = useWorkspaceUIStore((state) => state.activeSection)
   const viewMode = useWorkspaceUIStore((state) => state.viewMode)
+  const openMobileNav = useWorkspaceUIStore((state) => state.openMobileNav)
   const visibleBoards = useFilteredWorkspaceBoards()
 
   return (
     <>
-      <div className="mb-4 flex items-center gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="mb-5 flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={openMobileNav}
+          aria-label="Open navigation menu"
+          className={cn(
+            "flex size-8 items-center justify-center border border-border bg-card text-foreground lg:hidden",
+            KEYBOARD_FOCUS_OUTLINE
+          )}
+        >
+          <Icon icon={Menu01Icon} size={16} strokeWidth={1.75} />
+        </button>
+        <h1 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {SECTION_LABELS[activeSection]}
-        </h2>
+        </h1>
         <span className="border border-border bg-card px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
           {visibleBoards.length}
         </span>
@@ -272,10 +286,10 @@ export function WorkspaceBoardCollection() {
 
       {visibleBoards.length === 0 ? (
         <BoardEmptyState />
-      ) : viewMode === "grid" ? (
-        <BoardGrid boards={visibleBoards} />
+      ) : viewMode === "list" ? (
+        <BoardList boards={visibleBoards} />
       ) : (
-        <BoardTable boards={visibleBoards} />
+        <BoardGrid boards={visibleBoards} />
       )}
     </>
   )

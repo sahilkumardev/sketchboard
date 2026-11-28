@@ -1,24 +1,21 @@
-const BOARD_SKELETON_CARD_IDS = [
-  "board-skeleton-1",
-  "board-skeleton-2",
-  "board-skeleton-3",
-  "board-skeleton-4",
-  "board-skeleton-5",
-  "board-skeleton-6",
+const BOARD_SKELETON_ROW_IDS = [
+  "board-skeleton-row-1",
+  "board-skeleton-row-2",
+  "board-skeleton-row-3",
+  "board-skeleton-row-4",
+  "board-skeleton-row-5",
+  "board-skeleton-row-6",
 ] as const
 
 export default function WorkspaceDashboardLoading() {
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background">
       <div className="hidden w-64 shrink-0 border-r border-border bg-sidebar lg:block" />
-      <div className="flex flex-1 flex-col">
-        <div className="h-14 border-b border-border bg-card" />
-        <div className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2 lg:p-8 xl:grid-cols-3">
-          {BOARD_SKELETON_CARD_IDS.map((skeletonId) => (
-            <div
-              key={skeletonId}
-              className="h-56 animate-pulse border border-border bg-card"
-            />
+      <div className="flex-1 p-5 lg:p-8">
+        <div className="mb-5 h-5 w-32 animate-pulse bg-card" />
+        <div className="divide-y divide-border border border-border bg-card">
+          {BOARD_SKELETON_ROW_IDS.map((skeletonId) => (
+            <div key={skeletonId} className="h-16 animate-pulse bg-card" />
           ))}
         </div>
       </div>

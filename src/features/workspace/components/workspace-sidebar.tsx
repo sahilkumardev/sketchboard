@@ -3,14 +3,18 @@
 import {
   Add01Icon,
   ArrowDown01Icon,
+  Cancel01Icon,
   Clock01Icon,
   Delete02Icon,
+  GridViewIcon,
   Layers01Icon,
+  LeftToRightListBulletIcon,
+  Search01Icon,
   StarIcon,
   Tick02Icon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons"
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useId, useRef, useState } from "react"
 
 import { BetaBadge, FeatureGate } from "@/components/feature-gate"
 import { Icon, type IconType } from "@/components/ui/icons"
@@ -23,9 +27,10 @@ import {
 import {
   ACTIVE_BOARD_LIMIT,
   KEYBOARD_FOCUS_OUTLINE,
+  SORT_OPTIONS,
   STARTER_LAYOUT_OPTIONS,
 } from "@/features/workspace/lib/constants"
-import type { NavSection } from "@/features/workspace/lib/types"
+import type { NavSection, ViewMode } from "@/features/workspace/lib/types"
 import { useDismissOnOutsideInteraction } from "@/hooks/use-dismiss-on-outside-interaction"
 import { type FeatureKey, isFeatureEnabled } from "@/lib/feature-flags"
 import { cn } from "@/lib/utils"
@@ -54,6 +59,14 @@ const ENABLED_SIDEBAR_NAV_ITEMS = SIDEBAR_NAV_ITEMS.filter((item) =>
   isFeatureEnabled(item.feature)
 )
 
+const VIEW_MODE_OPTIONS: readonly {
+  mode: ViewMode
+  label: string
+  icon: IconType
+}[] = [
+  { mode: "list", label: "List", icon: LeftToRightListBulletIcon },
+  { mode: "grid", label: "Grid", icon: GridViewIcon },
+]
 function OrganizationSwitcher() {
   const { activeOrganization, organizations } = useWorkspaceData()
   const { switchOrganization } = useWorkspaceActions()
@@ -149,8 +162,10 @@ function OrganizationSwitcher() {
 
 function CreateBoardSplitButton() {
   const { canCreateBoard } = useWorkspaceData()
-  const { createBoard } = useWorkspaceActions()
   const isMutationPending = useIsWorkspaceMutationPending()
+  const openCreateBoardPrompt = useWorkspaceUIStore(
+    (state) => state.openCreateBoardPrompt
+  )
 
   const [isLayoutsMenuOpen, setIsLayoutsMenuOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -165,20 +180,20 @@ function CreateBoardSplitButton() {
   const isDisabled = !canCreateBoard || isMutationPending
 
   return (
-    <div ref={containerRef} className="relative p-3">
+    <div ref={containerRef} className="relative p-3 pb-2">
       <div className="flex w-full">
         <button
           type="button"
           disabled={isDisabled}
           title={canCreateBoard ? undefined : "Board limit reached"}
-          onClick={() => createBoard()}
+          onClick={() => openCreateBoardPrompt("BLANK")}
           className={cn(
             "flex flex-1 items-center justify-center gap-2 bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50",
             KEYBOARD_FOCUS_OUTLINE
           )}
         >
           <Icon icon={Add01Icon} size={16} strokeWidth={2} />
-          {isMutationPending ? "Creating..." : "New Sketchboard"}
+          New Sketchboard
         </button>
 
         <button
@@ -214,10 +229,7 @@ function CreateBoardSplitButton() {
               role="menuitem"
               onClick={() => {
                 closeLayoutsMenu()
-                createBoard({
-                  name: layout.label,
-                  sketchPreset: layout.value,
-                })
+                openCreateBoardPrompt(layout.value)
               }}
               className={cn(
                 "flex w-full flex-col px-3 py-2 text-left transition-colors hover:bg-accent",
@@ -234,6 +246,121 @@ function CreateBoardSplitButton() {
           ))}
         </div>
       ) : null}
+    </div>
+  )
+}
+
+function SidebarSearchInput() {
+  const searchQuery = useWorkspaceUIStore((state) => state.searchQuery)
+  const setSearchQuery = useWorkspaceUIStore((state) => state.setSearchQuery)
+
+  return (
+    <div className="px-3 pb-3">
+      <div className="relative">
+        <Icon
+          icon={Search01Icon}
+          size={14}
+          strokeWidth={1.75}
+          className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+        />
+        <input
+          type="search"
+          aria-label="Search boards"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          placeholder="Search boards..."
+          className={cn(
+            "h-8 w-full border border-border bg-paper pl-8 pr-7 text-xs text-foreground transition-colors placeholder:text-muted-foreground focus:border-foreground focus:bg-card",
+            KEYBOARD_FOCUS_OUTLINE
+          )}
+        />
+        {searchQuery ? (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => setSearchQuery("")}
+            className={cn(
+              "absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground",
+              KEYBOARD_FOCUS_OUTLINE
+            )}
+          >
+            <Icon icon={Cancel01Icon} size={14} strokeWidth={1.75} />
+          </button>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function SidebarFilterControls() {
+  const sortBy = useWorkspaceUIStore((state) => state.sortBy)
+  const viewMode = useWorkspaceUIStore((state) => state.viewMode)
+  const setSortBy = useWorkspaceUIStore((state) => state.setSortBy)
+  const setViewMode = useWorkspaceUIStore((state) => state.setViewMode)
+  const sortSelectId = useId()
+
+  return (
+    <div className="mt-5 space-y-3 border-t border-sidebar-border pt-4">
+      <div>
+        <label
+          htmlFor={sortSelectId}
+          className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+        >
+          Sort by
+        </label>
+        <select
+          id={sortSelectId}
+          value={sortBy}
+          onChange={(event) => {
+            const matchedOption = SORT_OPTIONS.find(
+              (option) => option.value === event.target.value
+            )
+            if (matchedOption) {
+              setSortBy(matchedOption.value)
+            }
+          }}
+          className={cn(
+            "h-8 w-full border border-border bg-paper px-2.5 text-xs text-foreground transition-colors focus:border-foreground focus:bg-card",
+            KEYBOARD_FOCUS_OUTLINE
+          )}
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <fieldset>
+        <legend className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Layout
+        </legend>
+        <div className="grid grid-cols-2 border border-border bg-paper">
+          {VIEW_MODE_OPTIONS.map(({ mode, label, icon }, index) => {
+            const isSelected = viewMode === mode
+            return (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setViewMode(mode)}
+                className={cn(
+                  "flex h-8 items-center justify-center gap-1.5 text-xs font-medium transition-colors",
+                  index > 0 && "border-l border-border",
+                  isSelected
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground",
+                  KEYBOARD_FOCUS_OUTLINE
+                )}
+              >
+                <Icon icon={icon} size={14} strokeWidth={1.75} />
+                {label}
+              </button>
+            )
+          })}
+        </div>
+      </fieldset>
     </div>
   )
 }
@@ -273,6 +400,7 @@ export function WorkspaceSidebar() {
       >
         <OrganizationSwitcher />
         <CreateBoardSplitButton />
+        <SidebarSearchInput />
 
         <nav
           aria-label="Workspace navigation"
@@ -313,8 +441,10 @@ export function WorkspaceSidebar() {
             })}
           </div>
 
+          <SidebarFilterControls />
+
           <FeatureGate feature="boardCollections">
-            <div className="mt-6 border border-dashed border-border p-2.5">
+            <div className="mt-5 border border-dashed border-border p-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Collections
