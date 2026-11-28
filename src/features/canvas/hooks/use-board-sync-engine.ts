@@ -765,6 +765,7 @@ export function useBoardSyncEngine(
     pushDirtySceneToCloud,
   ])
 
+  const getExcalidrawApi = useCallback(() => excalidrawApiRef.current, [])
   const registerExcalidrawApi = useCallback((api: ExcalidrawImperativeAPI) => {
     excalidrawApiRef.current = api
     if (pendingApiFilesRef.current.length > 0) {
@@ -1064,6 +1065,7 @@ export function useBoardSyncEngine(
   return {
     hydratedInitialData,
     registerExcalidrawApi,
+    getExcalidrawApi,
     handleExcalidrawSceneChange,
     changeBoardCanvasTheme,
     changeBoardMode,

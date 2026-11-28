@@ -260,6 +260,8 @@ export function useGuestCanvasEngine(params: {
     }
   }, [clearScheduledLocalSave, persistGuestSnapshot])
 
+  const getExcalidrawApi = useCallback(() => excalidrawApiRef.current, [])
+
   const registerExcalidrawApi = useCallback((api: ExcalidrawImperativeAPI) => {
     excalidrawApiRef.current = api
   }, [])
@@ -632,6 +634,7 @@ export function useGuestCanvasEngine(params: {
   return {
     hydratedInitialData,
     registerExcalidrawApi,
+    getExcalidrawApi,
     handleExcalidrawSceneChange,
     changeGuestCanvasTheme,
     changeGuestBoardMode,

@@ -1,15 +1,15 @@
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
-import type { Metadata } from "next";
-import Link from "next/link";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
+import type { Metadata } from "next"
+import Link from "next/link"
 
-import { Icon } from "@/components/ui/icons";
-import { WORKSPACE_ROOT_PATH } from "@/features/workspace/lib/constants";
+import { Icon } from "@/components/ui/icons"
+import { WORKSPACE_ROOT_PATH } from "@/features/workspace/lib/constants"
 
 export const metadata: Metadata = {
   title: "Terms of Service | SketchSpace",
   description:
     "Terms governing the use of SketchSpace whiteboards and cloud workspaces.",
-};
+}
 
 const TERMS_SECTIONS = [
   {
@@ -37,7 +37,7 @@ const TERMS_SECTIONS = [
     title: "5. Deletion & Account Closure",
     body: "You may move boards to Trash or permanently delete them at any time. Permanently deleting a board removes its scene data and associated cloud image assets.",
   },
-] as const;
+] as const
 
 export default function TermsPage() {
   return (
@@ -98,5 +98,5 @@ export default function TermsPage() {
         </footer>
       </article>
     </main>
-  );
+  )
 }

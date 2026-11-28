@@ -1,50 +1,50 @@
-"use client";
+"use client"
 
-import { Loading03Icon, Logout01Icon } from "@hugeicons/core-free-icons";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Loading03Icon, Logout01Icon } from "@hugeicons/core-free-icons"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 
-import { clearAuthenticatedPwaCache } from "@/components/pwa-registrar";
-import { Icon } from "@/components/ui/icons";
-import { cn } from "@/lib/utils";
+import { clearAuthenticatedPwaCache } from "@/components/pwa-registrar"
+import { Icon } from "@/components/ui/icons"
+import { cn } from "@/lib/utils"
 
 interface SignOutButtonProps {
-  className?: string;
+  className?: string
 }
 
 export function SignOutButton({ className }: SignOutButtonProps) {
-  const router = useRouter();
-  const [isSigningOut, setIsSigningOut] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const router = useRouter()
+  const [isSigningOut, setIsSigningOut] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   async function handleSignOut() {
     if (isSigningOut) {
-      return;
+      return
     }
 
-    setIsSigningOut(true);
-    setErrorMessage(null);
+    setIsSigningOut(true)
+    setErrorMessage(null)
 
     try {
-      clearAuthenticatedPwaCache();
+      clearAuthenticatedPwaCache()
 
       const response = await fetch("/api/auth/sign-out", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: "{}",
-      });
+      })
 
       if (!response.ok) {
-        setErrorMessage("Could not sign out. Try again.");
-        setIsSigningOut(false);
-        return;
+        setErrorMessage("Could not sign out. Try again.")
+        setIsSigningOut(false)
+        return
       }
 
-      router.replace("/auth");
-      router.refresh();
+      router.replace("/auth")
+      router.refresh()
     } catch {
-      setErrorMessage("Network error while signing out.");
-      setIsSigningOut(false);
+      setErrorMessage("Network error while signing out.")
+      setIsSigningOut(false)
     }
   }
 
@@ -54,11 +54,11 @@ export function SignOutButton({ className }: SignOutButtonProps) {
         type="button"
         disabled={isSigningOut}
         onClick={() => {
-          void handleSignOut();
+          void handleSignOut()
         }}
         className={cn(
           "flex w-full items-center justify-between border border-border bg-paper px-3 py-2 text-xs font-medium text-foreground outline-none transition-colors hover:border-foreground hover:bg-card focus-visible:border-foreground disabled:opacity-60",
-          className,
+          className
         )}
       >
         <span>{isSigningOut ? "Signing out..." : "Sign out"}</span>
@@ -68,7 +68,7 @@ export function SignOutButton({ className }: SignOutButtonProps) {
           strokeWidth={1.75}
           className={cn(
             "text-muted-foreground",
-            isSigningOut && "animate-spin",
+            isSigningOut && "animate-spin"
           )}
         />
       </button>
@@ -79,5 +79,5 @@ export function SignOutButton({ className }: SignOutButtonProps) {
         </output>
       ) : null}
     </div>
-  );
+  )
 }

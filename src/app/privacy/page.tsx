@@ -1,15 +1,15 @@
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
-import type { Metadata } from "next";
-import Link from "next/link";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
+import type { Metadata } from "next"
+import Link from "next/link"
 
-import { Icon } from "@/components/ui/icons";
-import { WORKSPACE_ROOT_PATH } from "@/features/workspace/lib/constants";
+import { Icon } from "@/components/ui/icons"
+import { WORKSPACE_ROOT_PATH } from "@/features/workspace/lib/constants"
 
 export const metadata: Metadata = {
   title: "Privacy Policy | SketchSpace",
   description:
     "How SketchSpace handles local browser storage, authentication, and cloud board assets.",
-};
+}
 
 const PRIVACY_SECTIONS = [
   {
@@ -37,7 +37,7 @@ const PRIVACY_SECTIONS = [
     title: "5. Infrastructure Providers",
     body: "We rely only on essential infrastructure providers—PostgreSQL hosting for board metadata/scenes, Cloudinary for private image assets, and OAuth providers (Google/GitHub) for sign-in. We never sell your data or run third-party ad trackers.",
   },
-] as const;
+] as const
 
 export default function PrivacyPage() {
   return (
@@ -98,5 +98,5 @@ export default function PrivacyPage() {
         </footer>
       </article>
     </main>
-  );
+  )
 }

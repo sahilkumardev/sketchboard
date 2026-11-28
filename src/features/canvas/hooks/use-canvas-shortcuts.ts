@@ -1,15 +1,15 @@
-"use client";
+"use client"
 
-import { useEffect } from "react";
+import { useEffect } from "react"
 
-import type { BoardMode, CanvasSurface } from "@/features/workspace/lib/types";
+import type { BoardMode, CanvasSurface } from "@/features/workspace/lib/types"
 
-const BOARD_MODE_CYCLE: readonly BoardMode[] = ["LIGHT", "DARK", "GREEN"];
-const CANVAS_SURFACE_CYCLE: readonly CanvasSurface[] = ["DOT", "GRID", "PLAIN"];
+const BOARD_MODE_CYCLE: readonly BoardMode[] = ["LIGHT", "DARK", "GREEN"]
+const CANVAS_SURFACE_CYCLE: readonly CanvasSurface[] = ["DOT", "GRID", "PLAIN"]
 
 function isEditableKeyboardTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
-    return false;
+    return false
   }
 
   return (
@@ -17,51 +17,50 @@ function isEditableKeyboardTarget(target: EventTarget | null): boolean {
     target.tagName === "TEXTAREA" ||
     target.tagName === "SELECT" ||
     target.isContentEditable
-  );
+  )
 }
 
 function getNextCycleValue<T>(values: readonly T[], current: T): T {
-  const currentIndex = values.indexOf(current);
-  const nextIndex =
-    currentIndex === -1 ? 0 : (currentIndex + 1) % values.length;
-  return values[nextIndex] ?? current;
+  const currentIndex = values.indexOf(current)
+  const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % values.length
+  return values[nextIndex] ?? current
 }
 
 export function useCanvasShortcuts(params: {
-  boardMode: BoardMode;
-  canvasTheme: CanvasSurface;
-  onChangeBoardMode: (nextMode: BoardMode) => void;
-  onChangeCanvasTheme: (nextSurface: CanvasSurface) => void;
+  boardMode: BoardMode
+  canvasTheme: CanvasSurface
+  onChangeBoardMode: (nextMode: BoardMode) => void
+  onChangeCanvasTheme: (nextSurface: CanvasSurface) => void
 }) {
   const { boardMode, canvasTheme, onChangeBoardMode, onChangeCanvasTheme } =
-    params;
+    params
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) {
-        return;
+        return
       }
       if (isEditableKeyboardTarget(event.target)) {
-        return;
+        return
       }
 
-      const key = event.key.toLowerCase();
+      const key = event.key.toLowerCase()
 
       if (key === "t") {
-        event.preventDefault();
-        onChangeBoardMode(getNextCycleValue(BOARD_MODE_CYCLE, boardMode));
-        return;
+        event.preventDefault()
+        onChangeBoardMode(getNextCycleValue(BOARD_MODE_CYCLE, boardMode))
+        return
       }
 
       if (key === "g") {
-        event.preventDefault();
+        event.preventDefault()
         onChangeCanvasTheme(
-          getNextCycleValue(CANVAS_SURFACE_CYCLE, canvasTheme),
-        );
+          getNextCycleValue(CANVAS_SURFACE_CYCLE, canvasTheme)
+        )
       }
     }
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [boardMode, canvasTheme, onChangeBoardMode, onChangeCanvasTheme]);
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [boardMode, canvasTheme, onChangeBoardMode, onChangeCanvasTheme])
 }
