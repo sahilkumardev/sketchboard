@@ -350,8 +350,8 @@
 
   /* Keep Excalidraw color pickers and sub-popovers opening upward */
   .sketchspace-canvas .excalidraw .App-menu_left .popover {
-    top: auto !important;
-    bottom: calc(100% + 0.625rem) !important;
+    top: auto;
+    bottom: calc(100% + 0.625rem);
   }
 
   /* Compact sliders inside the horizontal bar */
