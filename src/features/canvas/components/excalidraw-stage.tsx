@@ -11,7 +11,10 @@ import type {
   ExcalidrawProps,
 } from "@excalidraw/excalidraw/types"
 
-import type { ExcalidrawSceneElements } from "@/features/canvas/hooks/use-board-sync-engine"
+import type {
+  ExcalidrawSceneElements,
+  ExcalidrawSceneFiles,
+} from "@/features/canvas/hooks/use-board-sync-engine"
 import {
   getCanvasSurfaceStyle,
   getExcalidrawColorScheme,
@@ -42,7 +45,11 @@ interface ExcalidrawStageProps {
   boardMode: BoardMode
   initialData: ExcalidrawInitialDataState
   onRegisterApi: (api: ExcalidrawImperativeAPI) => void
-  onSceneChange: (elements: ExcalidrawSceneElements, appState: AppState) => void
+  onSceneChange: (
+    elements: ExcalidrawSceneElements,
+    appState: AppState,
+    files: ExcalidrawSceneFiles
+  ) => void
   renderTopRightUI: NonNullable<ExcalidrawProps["renderTopRightUI"]>
 }
 

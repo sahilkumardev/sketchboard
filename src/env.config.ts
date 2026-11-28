@@ -15,9 +15,16 @@ export const env = createEnv({
     GITHUB_CLIENT_SECRET: z.string().min(1),
     GOOGLE_CLIENT_ID: z.string().min(1),
     GOOGLE_CLIENT_SECRET: z.string().min(1),
-    SUPABASE_URL: z.url("SUPABASE_URL must be a valid URL"),
-    SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-    SUPABASE_STORAGE_BUCKET: z.string().min(1).default("workspace-files"),
+    CLOUDINARY_CLOUD_NAME: z.string().min(1),
+    CLOUDINARY_API_KEY: z.string().min(1),
+    CLOUDINARY_API_SECRET: z.string().min(1),
+    CLOUDINARY_UPLOAD_FOLDER: z
+      .string()
+      .trim()
+      .min(1)
+      .max(64)
+      .regex(/^[a-zA-Z0-9/_-]+$/)
+      .default("sketchspace"),
   },
 
   client: {

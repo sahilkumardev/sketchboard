@@ -1,9 +1,11 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { after } from "next/server"
 import { z } from "zod"
 
 import { getServerSession } from "@/features/auth/server/get-server-session"
+import { deleteWorkspaceAssetsFromCloudinary } from "@/features/cloudinary/server/workspace-asset-storage"
 import {
   ACTIVE_BOARD_LIMIT,
   BOARD_NAME_MAX_LENGTH,
@@ -226,9 +228,27 @@ export async function permanentlyDeleteTrashedBoardAction(
     const { organizationId } = await requireAuthenticatedOrganizationContext()
     const validatedBoardId = BOARD_ID_SCHEMA.parse(boardId)
 
-    const deletionResult = await prisma.workspace.deleteMany({
+    const trashedBoard = await prisma.workspace.findFirst({
       where: {
         id: validatedBoardId,
+        organizationId,
+        deletedAt: { not: null },
+      },
+      select: {
+        id: true,
+        workspaceFiles: {
+          select: { fileId: true },
+        },
+      },
+    })
+
+    if (!trashedBoard) {
+      throw new WorkspaceBoardActionError("Board not found in trash.")
+    }
+
+    const deletionResult = await prisma.workspace.deleteMany({
+      where: {
+        id: trashedBoard.id,
         organizationId,
         deletedAt: { not: null },
       },
@@ -236,6 +256,26 @@ export async function permanentlyDeleteTrashedBoardAction(
 
     if (deletionResult.count === 0) {
       throw new WorkspaceBoardActionError("Board not found in trash.")
+    }
+
+    const fileIdsToPurge = trashedBoard.workspaceFiles.map(
+      (file) => file.fileId
+    )
+    if (fileIdsToPurge.length > 0) {
+      after(async () => {
+        try {
+          await deleteWorkspaceAssetsFromCloudinary({
+            organizationId,
+            workspaceId: trashedBoard.id,
+            fileIds: fileIdsToPurge,
+          })
+        } catch (error: unknown) {
+          console.error(
+            "[cloudinary] failed to purge deleted board assets",
+            error
+          )
+        }
+      })
     }
 
     revalidatePath(WORKSPACE_ROOT_PATH)

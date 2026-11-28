@@ -48,6 +48,7 @@ export interface AuthorizedWorkspaceBoard {
   elementsCount: number
   deletedAt: string | null
   updatedAt: string
+  cloudFileIds: string[]
   scene: {
     elements: Prisma.JsonValue
     settings: Prisma.JsonValue

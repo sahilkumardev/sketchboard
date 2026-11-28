@@ -198,6 +198,11 @@ export const getAuthorizedWorkspaceBoardBySlug = cache(
             name: true,
           },
         },
+        workspaceFiles: {
+          select: {
+            fileId: true,
+          },
+        },
         scene: {
           select: {
             elements: true,
@@ -226,6 +231,7 @@ export const getAuthorizedWorkspaceBoardBySlug = cache(
       elementsCount: authorizedBoard.elementsCount,
       deletedAt: authorizedBoard.deletedAt?.toISOString() ?? null,
       updatedAt: boardUpdatedAtIso,
+      cloudFileIds: authorizedBoard.workspaceFiles.map((file) => file.fileId),
       scene: authorizedBoard.scene
         ? {
             elements: authorizedBoard.scene.elements,

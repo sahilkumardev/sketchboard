@@ -8,6 +8,8 @@ import {
 } from "@excalidraw/excalidraw"
 import type {
   AppState,
+  BinaryFileData,
+  BinaryFiles,
   ExcalidrawImperativeAPI,
   ExcalidrawInitialDataState,
   ExcalidrawProps,
@@ -37,6 +39,21 @@ import {
 } from "@/features/canvas/lib/local-board-storage"
 import type { BoardEditorStore } from "@/features/canvas/store/board-editor-store"
 import {
+  downloadWorkspaceBoardFile,
+  uploadWorkspaceBoardFile,
+} from "@/features/cloudinary/client/workspace-file-api"
+import {
+  type CachedWorkspaceFile,
+  isAllowedWorkspaceFileMimeType,
+  MAX_CONCURRENT_FILE_UPLOADS,
+  WORKSPACE_FILE_ID_SCHEMA,
+} from "@/features/cloudinary/lib/constants"
+import {
+  readLocalBoardFile,
+  readMultipleLocalBoardFiles,
+  writeLocalBoardFile,
+} from "@/features/cloudinary/lib/local-file-cache"
+import {
   BOARD_NAME_MAX_LENGTH,
   buildWorkspaceBoardHref,
   DEFAULT_BOARD_NAME,
@@ -50,6 +67,10 @@ import type {
 export type ExcalidrawSceneElements = Parameters<
   NonNullable<ExcalidrawProps["onChange"]>
 >[0]
+export type ExcalidrawSceneFiles = Parameters<
+  NonNullable<ExcalidrawProps["onChange"]>
+>[2]
+
 type ExcalidrawSingleElement = ExcalidrawSceneElements[number]
 
 interface MutableSceneSnapshot {
@@ -108,6 +129,53 @@ function extractPersistableSceneSettings(
   }
 }
 
+function extractReferencedImageFileIds(
+  elements: readonly PersistedCanvasElement[]
+): string[] {
+  const referencedIds = new Set<string>()
+  for (const element of elements) {
+    if (
+      element.type === "image" &&
+      element.isDeleted !== true &&
+      typeof element.fileId === "string" &&
+      WORKSPACE_FILE_ID_SCHEMA.safeParse(element.fileId).success
+    ) {
+      referencedIds.add(element.fileId)
+    }
+  }
+  return Array.from(referencedIds)
+}
+
+function toExcalidrawBinaryFileData(file: CachedWorkspaceFile): BinaryFileData {
+  return {
+    id: file.id as BinaryFileData["id"],
+    mimeType: file.mimeType,
+    dataURL: file.dataURL as BinaryFileData["dataURL"],
+    created: file.created,
+  }
+}
+
+function toCachedWorkspaceFile(
+  fileData: BinaryFileData
+): CachedWorkspaceFile | null {
+  if (!WORKSPACE_FILE_ID_SCHEMA.safeParse(fileData.id).success) {
+    return null
+  }
+  if (!isAllowedWorkspaceFileMimeType(fileData.mimeType)) {
+    return null
+  }
+  if (!fileData.dataURL.startsWith("data:")) {
+    return null
+  }
+
+  return {
+    id: fileData.id,
+    mimeType: fileData.mimeType,
+    dataURL: fileData.dataURL,
+    created: fileData.created,
+  }
+}
+
 export function useBoardSyncEngine(
   board: AuthorizedWorkspaceBoard,
   editorStore: BoardEditorStore
@@ -126,6 +194,12 @@ export function useBoardSyncEngine(
   const localSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const cloudIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isApplyingExternalSceneRef = useRef<boolean>(false)
+
+  const cloudFileIdsRef = useRef<Set<string>>(new Set(board.cloudFileIds))
+  const cachedLocalFileIdsRef = useRef<Set<string>>(new Set())
+  const pendingUploadFileIdsRef = useRef<Set<string>>(new Set())
+  const inMemoryFilesRef = useRef(new Map<string, CachedWorkspaceFile>())
+  const pendingApiFilesRef = useRef<BinaryFileData[]>([])
 
   const clearScheduledTimers = useCallback(() => {
     if (localSaveTimerRef.current !== null) {
@@ -160,6 +234,142 @@ export function useBoardSyncEngine(
     [board.id]
   )
 
+  const flushFilesToExcalidrawApi = useCallback(
+    (files: readonly BinaryFileData[]) => {
+      if (files.length === 0) {
+        return
+      }
+
+      if (excalidrawApiRef.current) {
+        excalidrawApiRef.current.addFiles([...files])
+      } else {
+        pendingApiFilesRef.current.push(...files)
+      }
+    },
+    []
+  )
+
+  const hydrateMissingCloudFiles = useCallback(
+    async (fileIds: readonly string[], isCancelledCheck: () => boolean) => {
+      const missingCloudIds = fileIds.filter(
+        (fileId) =>
+          !cachedLocalFileIdsRef.current.has(fileId) &&
+          cloudFileIdsRef.current.has(fileId)
+      )
+
+      if (missingCloudIds.length === 0) {
+        return
+      }
+
+      for (
+        let offset = 0;
+        offset < missingCloudIds.length;
+        offset += MAX_CONCURRENT_FILE_UPLOADS
+      ) {
+        if (isCancelledCheck()) {
+          return
+        }
+
+        const batch = missingCloudIds.slice(
+          offset,
+          offset + MAX_CONCURRENT_FILE_UPLOADS
+        )
+
+        const downloadedFiles = await Promise.all(
+          batch.map((fileId) =>
+            downloadWorkspaceBoardFile({ boardSlug: board.slug, fileId })
+          )
+        )
+
+        if (isCancelledCheck()) {
+          return
+        }
+
+        const readyForCanvas: BinaryFileData[] = []
+
+        for (const file of downloadedFiles) {
+          if (!file) {
+            continue
+          }
+          cachedLocalFileIdsRef.current.add(file.id)
+          inMemoryFilesRef.current.set(file.id, file)
+          readyForCanvas.push(toExcalidrawBinaryFileData(file))
+          void writeLocalBoardFile(board.id, file)
+        }
+
+        flushFilesToExcalidrawApi(readyForCanvas)
+      }
+    },
+    [board.id, board.slug, flushFilesToExcalidrawApi]
+  )
+
+  const uploadPendingBoardFilesToCloud = useCallback(async (): Promise<
+    string | null
+  > => {
+    const fileIdsToUpload = Array.from(pendingUploadFileIdsRef.current).filter(
+      (fileId) => !cloudFileIdsRef.current.has(fileId)
+    )
+
+    if (fileIdsToUpload.length === 0) {
+      return null
+    }
+
+    let firstUploadError: string | null = null
+
+    for (
+      let offset = 0;
+      offset < fileIdsToUpload.length;
+      offset += MAX_CONCURRENT_FILE_UPLOADS
+    ) {
+      const batch = fileIdsToUpload.slice(
+        offset,
+        offset + MAX_CONCURRENT_FILE_UPLOADS
+      )
+
+      const outcomes = await Promise.all(
+        batch.map(async (fileId) => {
+          const cachedFile =
+            inMemoryFilesRef.current.get(fileId) ??
+            (await readLocalBoardFile(board.id, fileId))
+
+          if (!cachedFile) {
+            pendingUploadFileIdsRef.current.delete(fileId)
+            return null
+          }
+
+          inMemoryFilesRef.current.set(fileId, cachedFile)
+          const result = await uploadWorkspaceBoardFile({
+            boardSlug: board.slug,
+            file: cachedFile,
+          })
+
+          if (result.ok) {
+            cloudFileIdsRef.current.add(fileId)
+            pendingUploadFileIdsRef.current.delete(fileId)
+            return null
+          }
+
+          if (
+            result.code === "INVALID_FILE" ||
+            result.code === "QUOTA_EXCEEDED"
+          ) {
+            pendingUploadFileIdsRef.current.delete(fileId)
+          }
+
+          return result.error
+        })
+      )
+
+      for (const errorMessage of outcomes) {
+        if (errorMessage && !firstUploadError) {
+          firstUploadError = errorMessage
+        }
+      }
+    }
+
+    return firstUploadError
+  }, [board.id, board.slug])
+
   const pushDirtySceneToCloud = useCallback(
     async (options?: { forceOverwrite?: boolean; keepalive?: boolean }) => {
       const snapshot = latestSnapshotRef.current
@@ -169,8 +379,9 @@ export function useBoardSyncEngine(
 
       const forceOverwrite = options?.forceOverwrite ?? false
       const keepalive = options?.keepalive ?? false
+      const hasPendingFileUploads = pendingUploadFileIdsRef.current.size > 0
 
-      if (!forceOverwrite && !isDirtyRef.current) {
+      if (!forceOverwrite && !isDirtyRef.current && !hasPendingFileUploads) {
         return
       }
 
@@ -200,23 +411,28 @@ export function useBoardSyncEngine(
         editorStore.getState().markCloudSyncStarted()
       }
 
-      const requestPayload: PersistBoardSceneRequest = {
-        elements: snapshot.elements,
-        settings: snapshot.settings,
-        canvasTheme: snapshot.canvasTheme,
-        boardMode: snapshot.boardMode,
-        boardName: snapshot.boardName,
-        baseVersion: serverVersionRef.current,
-        forceOverwrite,
-      }
-
-      const serializedBody = JSON.stringify(requestPayload)
-      const canUseKeepalive =
-        keepalive &&
-        new TextEncoder().encode(serializedBody).byteLength <=
-          KEEPALIVE_SAFE_PAYLOAD_BYTES
-
       try {
+        let fileUploadError: string | null = null
+        if (!keepalive && pendingUploadFileIdsRef.current.size > 0) {
+          fileUploadError = await uploadPendingBoardFilesToCloud()
+        }
+
+        const requestPayload: PersistBoardSceneRequest = {
+          elements: snapshot.elements,
+          settings: snapshot.settings,
+          canvasTheme: snapshot.canvasTheme,
+          boardMode: snapshot.boardMode,
+          boardName: snapshot.boardName,
+          baseVersion: serverVersionRef.current,
+          forceOverwrite,
+        }
+
+        const serializedBody = JSON.stringify(requestPayload)
+        const canUseKeepalive =
+          keepalive &&
+          new TextEncoder().encode(serializedBody).byteLength <=
+            KEEPALIVE_SAFE_PAYLOAD_BYTES
+
         const response = await fetch(
           `/api/workspace/${encodeURIComponent(board.slug)}/scene`,
           {
@@ -241,19 +457,24 @@ export function useBoardSyncEngine(
           serverVersionRef.current = result.version
           const latestNow = latestSnapshotRef.current
           const hasNewerLocalEdits =
-            latestNow !== null &&
-            latestNow.fingerprint !== fingerprintAtRequestStart
+            (latestNow !== null &&
+              latestNow.fingerprint !== fingerprintAtRequestStart) ||
+            pendingUploadFileIdsRef.current.size > 0
 
           if (!hasNewerLocalEdits) {
             isDirtyRef.current = false
             lastCloudSyncedFingerprintRef.current = fingerprintAtRequestStart
           }
 
-          editorStore.getState().markCloudSyncSucceeded({
-            version: result.version,
-            updatedAt: result.updatedAt,
-            stillDirty: hasNewerLocalEdits,
-          })
+          if (fileUploadError) {
+            editorStore.getState().markCloudSyncFailed(fileUploadError)
+          } else {
+            editorStore.getState().markCloudSyncSucceeded({
+              version: result.version,
+              updatedAt: result.updatedAt,
+              stillDirty: hasNewerLocalEdits,
+            })
+          }
 
           if (latestNow) {
             await persistSnapshotToIndexedDB(
@@ -282,7 +503,7 @@ export function useBoardSyncEngine(
         if (resyncQueuedAfterInFlightRef.current) {
           resyncQueuedAfterInFlightRef.current = false
           if (
-            isDirtyRef.current &&
+            (isDirtyRef.current || pendingUploadFileIdsRef.current.size > 0) &&
             editorStore.getState().conflictSnapshot === null
           ) {
             void pushDirtySceneToCloud()
@@ -290,7 +511,13 @@ export function useBoardSyncEngine(
         }
       }
     },
-    [board.slug, editorStore, persistSnapshotToIndexedDB, router]
+    [
+      board.slug,
+      editorStore,
+      persistSnapshotToIndexedDB,
+      router,
+      uploadPendingBoardFilesToCloud,
+    ]
   )
 
   const scheduleLocalAndIdleCloudPersistence = useCallback(
@@ -409,6 +636,32 @@ export function useBoardSyncEngine(
         isDirtyRef.current = shouldSeedStarterPreset
       }
 
+      const referencedFileIds = extractReferencedImageFileIds(
+        chosenPersistedElements
+      )
+      const localCachedFiles = await readMultipleLocalBoardFiles(
+        board.id,
+        referencedFileIds
+      )
+
+      if (isCancelled) {
+        return
+      }
+
+      const initialFiles: BinaryFiles = {}
+      for (const [fileId, cachedFile] of localCachedFiles) {
+        cachedLocalFileIdsRef.current.add(fileId)
+        inMemoryFilesRef.current.set(fileId, cachedFile)
+        initialFiles[fileId] = toExcalidrawBinaryFileData(cachedFile)
+
+        if (!cloudFileIdsRef.current.has(fileId)) {
+          pendingUploadFileIdsRef.current.add(fileId)
+          if (!hasCloudConflict && onlineNow) {
+            shouldSyncCatchUpImmediately = true
+          }
+        }
+      }
+
       const initialSceneVersion = getSceneVersion(chosenElements)
       const initialFingerprint = buildBoardSceneFingerprint({
         sceneVersion: initialSceneVersion,
@@ -428,9 +681,12 @@ export function useBoardSyncEngine(
         fingerprint: initialFingerprint,
       }
 
-      if (!isDirtyRef.current) {
+      if (!isDirtyRef.current && pendingUploadFileIdsRef.current.size === 0) {
         lastCloudSyncedFingerprintRef.current = initialFingerprint
       }
+
+      const hasPendingLocalWork =
+        isDirtyRef.current || pendingUploadFileIdsRef.current.size > 0
 
       editorStore.getState().hydrateFromSyncCheck({
         boardName: chosenBoardName,
@@ -438,10 +694,10 @@ export function useBoardSyncEngine(
         boardMode: chosenBoardMode,
         serverVersion: board.scene.version,
         lastSyncedAt: board.scene.updatedAt,
-        isDirty: isDirtyRef.current,
+        isDirty: hasPendingLocalWork,
         syncStatus: conflictSnapshot
           ? "conflict"
-          : isDirtyRef.current
+          : hasPendingLocalWork
             ? onlineNow
               ? "saved-local"
               : "offline"
@@ -459,6 +715,7 @@ export function useBoardSyncEngine(
 
       setHydratedInitialData({
         elements: chosenElements,
+        files: initialFiles,
         appState: {
           viewBackgroundColor: chosenSettings.viewBackgroundColor,
           gridModeEnabled: chosenSettings.gridModeEnabled,
@@ -471,6 +728,10 @@ export function useBoardSyncEngine(
           chosenSettings.scrollX === 0 &&
           chosenSettings.scrollY === 0,
       })
+
+      if (onlineNow) {
+        void hydrateMissingCloudFiles(referencedFileIds, () => isCancelled)
+      }
 
       if (shouldSyncCatchUpImmediately) {
         void pushDirtySceneToCloud()
@@ -492,6 +753,7 @@ export function useBoardSyncEngine(
     board.scene.version,
     board.sketchPreset,
     editorStore,
+    hydrateMissingCloudFiles,
     persistSnapshotToIndexedDB,
     pushDirtySceneToCloud,
   ])
@@ -500,7 +762,7 @@ export function useBoardSyncEngine(
     function handleOnline() {
       editorStore.getState().setOnlineStatus(true)
       if (
-        isDirtyRef.current &&
+        (isDirtyRef.current || pendingUploadFileIdsRef.current.size > 0) &&
         editorStore.getState().conflictSnapshot === null
       ) {
         void pushDirtySceneToCloud()
@@ -569,12 +831,39 @@ export function useBoardSyncEngine(
 
   const registerExcalidrawApi = useCallback((api: ExcalidrawImperativeAPI) => {
     excalidrawApiRef.current = api
+    if (pendingApiFilesRef.current.length > 0) {
+      api.addFiles(pendingApiFilesRef.current)
+      pendingApiFilesRef.current = []
+    }
   }, [])
 
   const handleExcalidrawSceneChange = useCallback(
-    (elements: ExcalidrawSceneElements, appState: AppState) => {
+    (
+      elements: ExcalidrawSceneElements,
+      appState: AppState,
+      files: ExcalidrawSceneFiles
+    ) => {
       if (isApplyingExternalSceneRef.current) {
         return
+      }
+
+      let hasNewlyAddedFiles = false
+      for (const fileEntry of Object.values(files)) {
+        const cachedFile = toCachedWorkspaceFile(fileEntry)
+        if (!cachedFile) {
+          continue
+        }
+
+        if (!cachedLocalFileIdsRef.current.has(cachedFile.id)) {
+          cachedLocalFileIdsRef.current.add(cachedFile.id)
+          inMemoryFilesRef.current.set(cachedFile.id, cachedFile)
+          void writeLocalBoardFile(board.id, cachedFile)
+          hasNewlyAddedFiles = true
+        }
+
+        if (!cloudFileIdsRef.current.has(cachedFile.id)) {
+          pendingUploadFileIdsRef.current.add(cachedFile.id)
+        }
       }
 
       const previousSnapshot = latestSnapshotRef.current
@@ -594,6 +883,7 @@ export function useBoardSyncEngine(
       })
 
       if (
+        !hasNewlyAddedFiles &&
         previousSnapshot &&
         nextFingerprint === previousSnapshot.fingerprint
       ) {
@@ -602,6 +892,7 @@ export function useBoardSyncEngine(
       }
 
       if (
+        !hasNewlyAddedFiles &&
         !isDirtyRef.current &&
         nextFingerprint === lastCloudSyncedFingerprintRef.current
       ) {
@@ -618,7 +909,7 @@ export function useBoardSyncEngine(
         fingerprint: nextFingerprint,
       })
     },
-    [editorStore, scheduleLocalAndIdleCloudPersistence]
+    [board.id, editorStore, scheduleLocalAndIdleCloudPersistence]
   )
 
   const changeBoardCanvasTheme = useCallback(
@@ -808,10 +1099,18 @@ export function useBoardSyncEngine(
         false,
         conflict.version
       )
+
+      const referencedIds = extractReferencedImageFileIds(conflict.elements)
+      void hydrateMissingCloudFiles(referencedIds, () => false)
     } finally {
       isApplyingExternalSceneRef.current = false
     }
-  }, [clearScheduledTimers, editorStore, persistSnapshotToIndexedDB])
+  }, [
+    clearScheduledTimers,
+    editorStore,
+    hydrateMissingCloudFiles,
+    persistSnapshotToIndexedDB,
+  ])
 
   return {
     hydratedInitialData,
