@@ -11,14 +11,14 @@ import type {
   ExcalidrawProps,
 } from "@excalidraw/excalidraw/types"
 
-import type {
-  ExcalidrawSceneElements,
-  ExcalidrawSceneFiles,
-} from "@/features/canvas/hooks/use-board-sync-engine"
 import {
   getCanvasSurfaceStyle,
   getExcalidrawColorScheme,
 } from "@/features/canvas/lib/canvas-presets"
+import type {
+  ExcalidrawSceneElements,
+  ExcalidrawSceneFiles,
+} from "@/features/canvas/lib/excalidraw-serialization"
 import type { BoardMode, CanvasSurface } from "@/features/workspace/lib/types"
 
 declare global {

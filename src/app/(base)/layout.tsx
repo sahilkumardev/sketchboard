@@ -1,18 +1,5 @@
-import { ThemeProviderWrapper } from "@/components/theme-provider-wrapper"
+import type { ReactNode } from "react"
 
-export default function BaseLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
-  return (
-    <ThemeProviderWrapper
-      attribute="class"
-      defaultTheme="dark"
-      enableSystem
-      disableTransitionOnChange
-    >
-      {children}
-    </ThemeProviderWrapper>
-  )
+export default function BaseLayout({ children }: { children: ReactNode }) {
+  return children
 }
