@@ -1,21 +1,14 @@
 import "server-only"
 
-import { randomUUID } from "node:crypto"
-
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
 import { nextCookies } from "better-auth/next-js"
 import { organization } from "better-auth/plugins"
 
 import { env } from "@/env.config"
+import { createPersonalOrganization } from "@/features/auth/server/create-personal-organization"
 import { isFeatureEnabled } from "@/lib/feature-flags"
 import { prisma } from "@/lib/prisma"
-import { generateOrganizationSlug } from "@/lib/slugify"
-
-function buildPersonalWorkspaceName(userDisplayName: string): string {
-  const firstName = userDisplayName.trim().split(/\s+/)[0] || "Personal"
-  return `${firstName}'s Workspace`
-}
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
@@ -36,23 +29,7 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user) => {
-          const organizationId = randomUUID()
-          await prisma.organization.create({
-            data: {
-              id: organizationId,
-              name: buildPersonalWorkspaceName(user.name),
-              slug: generateOrganizationSlug(user.name, user.id),
-              createdAt: new Date(),
-              members: {
-                create: {
-                  id: randomUUID(),
-                  userId: user.id,
-                  role: "owner",
-                  createdAt: new Date(),
-                },
-              },
-            },
-          })
+          await createPersonalOrganization({ id: user.id, name: user.name })
         },
       },
     },

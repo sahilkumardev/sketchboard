@@ -6,13 +6,10 @@ import type { AuthorizedWorkspaceBoard } from "@/features/workspace/lib/types"
 
 function BoardEditorLoadingFallback() {
   return (
-    <main className="flex h-dvh w-full flex-col bg-background text-foreground">
-      <div className="h-12 shrink-0 border-b border-border bg-card" />
-      <div className="flex flex-1 items-center justify-center bg-paper">
-        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          Loading sketchboard...
-        </span>
-      </div>
+    <main className="flex h-dvh w-full items-center justify-center bg-paper text-foreground">
+      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        Loading sketchboard...
+      </span>
     </main>
   )
 }

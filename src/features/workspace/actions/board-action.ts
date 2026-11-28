@@ -19,7 +19,7 @@ import type {
 import { CanvasTheme, Prisma, SketchPreset } from "@/generated/client"
 import { assertFeatureEnabled, FeatureDisabledError } from "@/lib/feature-flags"
 import { prisma } from "@/lib/prisma"
-import { generateBoardSlug } from "@/lib/slugify"
+import { generateNumericBoardSlug } from "@/lib/slugify"
 
 const CREATE_BOARD_INPUT_SCHEMA = z.object({
   name: z
@@ -129,7 +129,7 @@ export async function createWorkspaceBoardAction(
           return tx.workspace.create({
             data: {
               name: validatedInput.name,
-              slug: generateBoardSlug(validatedInput.name),
+              slug: generateNumericBoardSlug(),
               organizationId,
               createdById: userId,
               canvasTheme: validatedInput.canvasTheme,

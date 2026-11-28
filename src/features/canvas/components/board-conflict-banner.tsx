@@ -5,8 +5,6 @@ import { useStore } from "zustand"
 
 import { Icon } from "@/components/ui/icons"
 import type { BoardEditorStore } from "@/features/canvas/store/board-editor-store"
-import { KEYBOARD_FOCUS_OUTLINE } from "@/features/workspace/lib/constants"
-import { cn } from "@/lib/utils"
 
 interface BoardConflictBannerProps {
   editorStore: BoardEditorStore
@@ -31,7 +29,7 @@ export function BoardConflictBanner({
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/40 bg-primary/10 px-4 py-2 text-xs text-foreground"
+      className="absolute left-1/2 top-3 z-40 flex w-[calc(100%-6rem)] max-w-xl -translate-x-1/2 flex-wrap items-center justify-between gap-3 border border-primary/40 bg-card px-4 py-2.5 text-xs text-foreground shadow-lg"
     >
       <div className="flex items-center gap-2">
         <Icon
@@ -50,10 +48,7 @@ export function BoardConflictBanner({
         <button
           type="button"
           onClick={onLoadCloudVersion}
-          className={cn(
-            "inline-flex items-center gap-1.5 border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-foreground",
-            KEYBOARD_FOCUS_OUTLINE
-          )}
+          className="inline-flex items-center gap-1.5 border border-border bg-paper px-2.5 py-1 text-[11px] font-medium text-foreground outline-none transition-colors hover:border-foreground focus-visible:border-foreground"
         >
           <Icon icon={RefreshIcon} size={13} strokeWidth={1.75} />
           Load cloud version
@@ -61,10 +56,7 @@ export function BoardConflictBanner({
         <button
           type="button"
           onClick={onKeepLocalDraft}
-          className={cn(
-            "bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground transition-colors hover:bg-primary/90",
-            KEYBOARD_FOCUS_OUTLINE
-          )}
+          className="bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground outline-none transition-colors hover:bg-primary/90"
         >
           Keep my local changes
         </button>

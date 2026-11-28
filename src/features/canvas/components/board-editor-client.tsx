@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useStore } from "zustand"
 
 import { BoardConflictBanner } from "@/features/canvas/components/board-conflict-banner"
-import { BoardTopBar } from "@/features/canvas/components/board-top-bar"
+import { BoardSettingsMenu } from "@/features/canvas/components/board-settings-menu"
 import ExcalidrawStage from "@/features/canvas/components/excalidraw-stage"
 import { useBoardSyncEngine } from "@/features/canvas/hooks/use-board-sync-engine"
 import { createBoardEditorStore } from "@/features/canvas/store/board-editor-store"
@@ -30,8 +30,28 @@ export default function BoardEditorClient({
   } = useBoardSyncEngine(board, editorStore)
 
   return (
-    <main className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground">
-      <BoardTopBar
+    <main className="relative h-dvh w-full overflow-hidden bg-background text-foreground">
+      <section
+        aria-label="Sketchboard infinite canvas"
+        className="relative flex size-full"
+      >
+        {hydratedInitialData ? (
+          <ExcalidrawStage
+            canvasTheme={canvasTheme}
+            initialData={hydratedInitialData}
+            onRegisterApi={registerExcalidrawApi}
+            onSceneChange={handleExcalidrawSceneChange}
+          />
+        ) : (
+          <div className="flex size-full items-center justify-center bg-paper">
+            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Initializing canvas...
+            </span>
+          </div>
+        )}
+      </section>
+
+      <BoardSettingsMenu
         organizationName={board.organizationName}
         editorStore={editorStore}
         onRenameBoard={commitBoardRename}
@@ -46,26 +66,6 @@ export default function BoardEditorClient({
           void resolveConflictWithCloudScene()
         }}
       />
-
-      <section
-        aria-label="Sketchboard infinite canvas"
-        className="relative flex min-h-0 flex-1"
-      >
-        {hydratedInitialData ? (
-          <ExcalidrawStage
-            canvasTheme={canvasTheme}
-            initialData={hydratedInitialData}
-            onRegisterApi={registerExcalidrawApi}
-            onSceneChange={handleExcalidrawSceneChange}
-          />
-        ) : (
-          <div className="flex size-full flex-1 items-center justify-center bg-paper">
-            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Initializing canvas...
-            </span>
-          </div>
-        )}
-      </section>
     </main>
   )
 }

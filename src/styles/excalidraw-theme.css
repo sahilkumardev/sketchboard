@@ -12,3 +12,9 @@
 .sketchspace-canvas .excalidraw .default-sidebar-trigger {
   display: none;
 }
+
+.sketchspace-canvas .excalidraw .layer-ui__wrapper__footer-left {
+  position: fixed;
+  top: 1rem;
+  left: 4.5rem;
+}

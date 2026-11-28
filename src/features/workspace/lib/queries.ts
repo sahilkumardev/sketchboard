@@ -1,11 +1,10 @@
 import "server-only"
 
-import { randomUUID } from "node:crypto"
-
 import { notFound, redirect } from "next/navigation"
 import { cache } from "react"
 import { z } from "zod"
 
+import { createPersonalOrganization } from "@/features/auth/server/create-personal-organization"
 import { getServerSession } from "@/features/auth/server/get-server-session"
 import {
   BOARD_SLUG_MAX_LENGTH,
@@ -17,7 +16,7 @@ import type {
   WorkspaceDashboardData,
 } from "@/features/workspace/lib/types"
 import { prisma } from "@/lib/prisma"
-import { extractNameInitials, generateOrganizationSlug } from "@/lib/slugify"
+import { extractNameInitials } from "@/lib/slugify"
 
 const WORKSPACE_BOARD_SUMMARY_SELECT = {
   id: true,
@@ -71,25 +70,7 @@ async function ensureUserHasDefaultOrganization(user: {
   id: string
   name: string
 }) {
-  const firstName = user.name.trim().split(/\s+/)[0] || "Personal"
-  const organizationId = randomUUID()
-
-  await prisma.organization.create({
-    data: {
-      id: organizationId,
-      name: `${firstName}'s Workspace`,
-      slug: generateOrganizationSlug(user.name, user.id),
-      createdAt: new Date(),
-      members: {
-        create: {
-          id: randomUUID(),
-          userId: user.id,
-          role: "owner",
-          createdAt: new Date(),
-        },
-      },
-    },
-  })
+  await createPersonalOrganization(user)
 
   return prisma.member.findMany({
     where: { userId: user.id },

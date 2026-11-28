@@ -1,4 +1,7 @@
-import { randomBytes } from "node:crypto"
+import { randomInt } from "node:crypto"
+
+const MIN_TEN_DIGIT_BOARD_SLUG = 1_000_000_000
+const MAX_TEN_DIGIT_BOARD_SLUG_EXCLUSIVE = 10_000_000_000
 
 function normalizeSlugSegment(rawValue: string, maxLength: number): string {
   return rawValue
@@ -8,19 +11,15 @@ function normalizeSlugSegment(rawValue: string, maxLength: number): string {
     .slice(0, maxLength)
 }
 
-export function generateBoardSlug(boardName: string): string {
-  const normalizedPrefix = normalizeSlugSegment(boardName, 32) || "board"
-  const randomSuffix = randomBytes(4).toString("hex")
-  return `${normalizedPrefix}-${randomSuffix}`
+export function generateNumericBoardSlug(): string {
+  return randomInt(
+    MIN_TEN_DIGIT_BOARD_SLUG,
+    MAX_TEN_DIGIT_BOARD_SLUG_EXCLUSIVE
+  ).toString()
 }
 
-export function generateOrganizationSlug(
-  ownerName: string,
-  userId: string
-): string {
-  const normalizedPrefix = normalizeSlugSegment(ownerName, 24) || "workspace"
-  const userSuffix = userId.slice(0, 6).toLowerCase()
-  return `${normalizedPrefix}-${userSuffix}`
+export function generateOrganizationSlug(ownerName: string): string {
+  return normalizeSlugSegment(ownerName, 32) || "workspace"
 }
 
 export function extractNameInitials(displayName: string): string {
