@@ -6,9 +6,31 @@ import { PwaRegistrar } from "@/components/pwa-registrar"
 import { fontVariables } from "@/lib/fonts"
 import { cn } from "@/lib/utils"
 
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+
 export const metadata: Metadata = {
-  title: "Sketchspace",
-  description: "A whiteboard with workspaces that sync across your devices.",
+  metadataBase: new URL(APP_URL),
+  title: {
+    default: "SketchSpace",
+    template: "%s | SketchSpace",
+  },
+  description:
+    "Local-first infinite whiteboard with cloud workspaces that sync across devices.",
+  openGraph: {
+    type: "website",
+    siteName: "SketchSpace",
+    title: "SketchSpace — Local-First Infinite Whiteboard",
+    description:
+      "Sketch instantly in your browser or sync boards and images privately across devices.",
+    images: [{ url: "/icons/icon-512.png", width: 512, height: 512 }],
+  },
+  twitter: {
+    card: "summary",
+    title: "SketchSpace",
+    description:
+      "Local-first infinite whiteboard with cloud workspaces that sync across devices.",
+    images: ["/icons/icon-512.png"],
+  },
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
