@@ -208,8 +208,86 @@
   opacity: 0.92;
 }
 
-.sketchspace-canvas[data-board-mode="GREEN"]
-  .excalidraw.theme--dark
-  .sketchspace-excalidraw-primary-btn {
+.sketchspace-canvas[data-board-mode="GREEN"] .excalidraw.theme--dark .sketchspace-excalidraw-primary-btn {
   color: #13251f;
+}
+
+@media (min-width: 768px) {
+  .sketchspace-canvas .excalidraw .App-menu_left {
+    position: fixed;
+    top: auto;
+    bottom: 1rem;
+    left: 50%;
+    right: auto;
+    z-index: 6;
+    width: auto;
+    max-width: calc(100vw - 20rem);
+    max-height: none;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .sketchspace-canvas .excalidraw .App-menu_left .selected-shape-actions {
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+    padding: 0.5rem 0.625rem;
+    overflow-x: auto;
+    overflow-y: visible;
+    pointer-events: auto;
+    scrollbar-width: thin;
+  }
+
+  .sketchspace-canvas .excalidraw .App-menu_left .panelColumn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    width: max-content;
+  }
+
+  .sketchspace-canvas .excalidraw .App-menu_left .panelColumn>div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding-right: 0.75rem;
+    border-right: 1px solid var(--default-border-color);
+  }
+
+  .sketchspace-canvas .excalidraw .App-menu_left .panelColumn>div:last-child {
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .sketchspace-canvas .excalidraw .App-menu_left .panelColumn h3 {
+    margin: 0 0 0.375rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0.72;
+  }
+
+  /* Keep Excalidraw color pickers and sub-popovers opening upward */
+  .sketchspace-canvas .excalidraw .App-menu_left .popover {
+    top: auto !important;
+    bottom: calc(100% + 0.625rem) !important;
+  }
+
+  /* Compact sliders inside the horizontal bar */
+  .sketchspace-canvas .excalidraw .App-menu_left .range-wrapper {
+    min-width: 6.5rem;
+  }
+}
+
+/* Narrow desktop screens: lift panel cleanly above bottom footer controls */
+@media (min-width: 768px) and (max-width: 1180px) {
+  .sketchspace-canvas .excalidraw .App-menu_left {
+    bottom: 4.25rem;
+    max-width: calc(100vw - 2rem);
+  }
 }
