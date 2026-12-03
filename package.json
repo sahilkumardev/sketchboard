@@ -45,6 +45,7 @@
     "prisma": "7.10.1",
     "repomix": "1.19.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "5"
   },
   "packageManager": "pnpm@12.5.1"

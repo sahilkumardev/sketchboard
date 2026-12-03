@@ -1,8 +1,8 @@
-import { cva, type VariantProps } from "class-variance-authority"
-import Link from "next/link"
-import type { ComponentProps } from "react"
+import { cva, type VariantProps } from "class-variance-authority";
+import Link from "next/link";
+import type { ComponentProps } from "react";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
 const logoVariants = cva("flex w-fit items-center gap-2.5 select-none", {
   variants: {
@@ -15,7 +15,7 @@ const logoVariants = cva("flex w-fit items-center gap-2.5 select-none", {
   defaultVariants: {
     size: "md",
   },
-})
+});
 
 const iconWrapperVariants = cva("flex shrink-0 items-center justify-center", {
   variants: {
@@ -28,14 +28,14 @@ const iconWrapperVariants = cva("flex shrink-0 items-center justify-center", {
   defaultVariants: {
     variant: "default",
   },
-})
+});
 
 type LogoProps = ComponentProps<"div"> &
   VariantProps<typeof logoVariants> &
   VariantProps<typeof iconWrapperVariants> & {
-    hideIcon?: boolean
-    href?: string
-  }
+    hideIcon?: boolean;
+    href?: string;
+  };
 
 export function Logo({
   className,
@@ -77,5 +77,5 @@ export function Logo({
         </p>
       </div>
     </Link>
-  )
+  );
 }
