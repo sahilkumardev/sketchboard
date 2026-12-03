@@ -54,8 +54,7 @@ src/
   components/
     ui/
       icon.tsx
-      loader.tsx
-    logo.tsx
+      logo.tsx
   lib/
     database.ts
     fonts.ts
@@ -175,46 +174,88 @@ tsconfig.json
 33: }
 ```
 
-## File: src/components/ui/loader.tsx
+## File: src/components/ui/logo.tsx
 ```typescript
- 1: import { cn } from "@/lib/utils";
- 2: 
- 3: export function Loader({ className, ...props }: React.ComponentProps<"svg">) {
- 4:   return (
- 5:     <svg
- 6:       viewBox="0 0 100 100"
- 7:       preserveAspectRatio="xMidYMid"
- 8:       fill="none"
- 9:       xmlns="http://www.w3.org/2000/svg"
-10:       className={cn(className)}
-11:       {...props}
-12:     >
-13:       <title>Loading...</title>
-14:       <style>{`
-15:         @keyframes loading-ui-infinity-dash {
-16:           to {
-17:             stroke-dashoffset: 256.58892822265625;
-18:           }
-19:         }
-20:       `}</style>
-21:       <path
-22:         d="M24.3 30C11.4 30 5 43.3 5 50s6.4 20 19.3 20c19.3 0 32.1-40 51.4-40C88.6 30 95 43.3 95 50s-6.4 20-19.3 20C56.4 70 43.6 30 24.3 30z"
-23:         stroke="currentColor"
-24:         strokeWidth="10"
-25:         strokeLinecap="round"
-26:         strokeDasharray="205.271142578125 51.317785644531256"
-27:         style={{
-28:           transform: "scale(0.8)",
-29:           transformOrigin: "50px 50px",
-30:           animationName: "loading-ui-infinity-dash",
-31:           animationDuration: "var(--duration, 2s)",
-32:           animationTimingFunction: "linear",
-33:           animationIterationCount: "infinite",
-34:         }}
-35:       />
-36:     </svg>
-37:   );
-38: }
+ 1: import { cva, type VariantProps } from "class-variance-authority";
+ 2: import Link from "next/link";
+ 3: import type { ComponentProps } from "react";
+ 4: 
+ 5: import { cn } from "@/lib/utils";
+ 6: 
+ 7: const logoVariants = cva("flex w-fit items-center gap-2.5 select-none", {
+ 8:   variants: {
+ 9:     size: {
+10:       sm: "[&_svg]:size-4 text-sm",
+11:       md: "[&_svg]:size-5 text-base",
+12:       lg: "[&_svg]:size-7 text-lg",
+13:     },
+14:   },
+15:   defaultVariants: {
+16:     size: "md",
+17:   },
+18: });
+19: 
+20: const iconWrapperVariants = cva("flex shrink-0 items-center justify-center", {
+21:   variants: {
+22:     variant: {
+23:       default: "text-foreground",
+24:       boxed: "border border-primary/25 bg-primary/10 p-1.5 text-primary",
+25:     },
+26:   },
+27:   defaultVariants: {
+28:     variant: "default",
+29:   },
+30: });
+31: 
+32: type LogoProps = ComponentProps<"div"> &
+33:   VariantProps<typeof logoVariants> &
+34:   VariantProps<typeof iconWrapperVariants> & {
+35:     hideIcon?: boolean;
+36:     href?: string;
+37:   };
+38: 
+39: export function Logo({
+40:   className,
+41:   size,
+42:   variant,
+43:   hideIcon = false,
+44:   href = "/",
+45:   ...props
+46: }: LogoProps) {
+47:   return (
+48:     <Link
+49:       href={href}
+50:       className="inline-flex w-fit border border-transparent p-0.5 outline-none transition-colors duration-150 focus-visible:border-border-strong"
+51:     >
+52:       <div className={cn(logoVariants({ size }), className)} {...props}>
+53:         {hideIcon ? null : (
+54:           <span className={cn(iconWrapperVariants({ variant }))}>
+55:             <svg
+56:               width="24"
+57:               height="24"
+58:               viewBox="0 0 24 24"
+59:               xmlns="http://www.w3.org/2000/svg"
+60:               fill="currentColor"
+61:               aria-hidden="true"
+62:             >
+63:               <title>SketchBoard</title>
+64:               <path d="M4.10785e-06 14.2908C4.10785e-06 19.3706 4.10785e-06 19.2674 4.10785e-06 19.2674L4.76299 23.9817L9.64112 23.9941L9.63893 19.2428L4.83829 19.2528L4.87266 14.2961L4.10785e-06 14.2908Z" />
+65:               <path d="M0.10474 9.70496C0.10474 4.62521 0.10474 4.7284 0.10474 4.7284L4.86772 0.0140815L9.74586 0.00170898L9.74366 4.75303L4.94303 4.74297L4.97739 9.69966L0.104736 9.70496H0.10474Z" />
+66:               <path d="M24 9.70325C24 4.62351 24 4.72669 24 4.72669L19.237 0.0123726L14.3589 0L14.3611 4.75132L19.1617 4.74126L19.1274 9.69795L24 9.70325Z" />
+67:               <path d="M23.8965 14.2968C23.8965 19.3765 23.8965 19.2733 23.8965 19.2733L19.1335 23.9876L14.2554 24L14.2576 19.2487L19.0582 19.2587L19.0238 14.3021L23.8965 14.2968Z" />
+68:               <path d="M6.72168 11.8789L12.0534 6.57391L17.3889 11.8825L12.0273 17.2412L6.72168 11.8789Z" />
+69:             </svg>
+70:           </span>
+71:         )}
+72: 
+73:         <p className="flex flex-col leading-none">
+74:           <span className="font-semibold tracking-tight">Sketch</span>
+75:           <span className="text-[11px] text-muted-foreground">Board</span>
+76:         </p>
+77:       </div>
+78:     </Link>
+79:   );
+80: }
 ```
 
 ## File: src/lib/fonts.ts
@@ -296,37 +337,6 @@ tsconfig.json
 48:     process.env.SKIP_ENV_VALIDATION === "true" ||
 49:     process.env.SKIP_ENV_VALIDATION === "1",
 50: });
-```
-
-## File: repomix.config.json
-```json
- 1: {
- 2:   "$schema": "https://repomix.com/schemas/latest/schema.json",
- 3:   "output": {
- 4:     "filePath": ".context/sketch-board.md",
- 5:     "style": "markdown",
- 6:     "filePathStyle": "target-relative",
- 7:     "fileSummary": true,
- 8:     "directoryStructure": true,
- 9:     "files": true,
-10:     "removeComments": false,
-11:     "showLineNumbers": true
-12:   },
-13:   "ignore": {
-14:     "patterns": [
-15:       ".context/**",
-16:       "dump/**",
-17:       "docs/**",
-18:       "todo.md"
-19:     ]
-20:   },
-21:   "security": {
-22:     "enableSecurityCheck": true
-23:   },
-24:   "tokenCount": {
-25:     "encoding": "o200k_base"
-26:   }
-27: }
 ```
 
 ## File: scripts/clean-modules.mts
@@ -645,91 +655,6 @@ tsconfig.json
 57: }
 ```
 
-## File: src/components/logo.tsx
-```typescript
- 1: import { cva, type VariantProps } from "class-variance-authority";
- 2: import Link from "next/link";
- 3: import type { ComponentProps } from "react";
- 4: 
- 5: import { cn } from "@/lib/utils";
- 6: 
- 7: const logoVariants = cva("flex w-fit items-center gap-2.5 select-none", {
- 8:   variants: {
- 9:     size: {
-10:       sm: "[&_svg]:size-4 text-sm",
-11:       md: "[&_svg]:size-5 text-base",
-12:       lg: "[&_svg]:size-7 text-lg",
-13:     },
-14:   },
-15:   defaultVariants: {
-16:     size: "md",
-17:   },
-18: });
-19: 
-20: const iconWrapperVariants = cva("flex shrink-0 items-center justify-center", {
-21:   variants: {
-22:     variant: {
-23:       default: "text-foreground",
-24:       boxed:
-25:         "rounded-md border border-primary/20 bg-primary/10 p-1.5 text-primary",
-26:     },
-27:   },
-28:   defaultVariants: {
-29:     variant: "default",
-30:   },
-31: });
-32: 
-33: type LogoProps = ComponentProps<"div"> &
-34:   VariantProps<typeof logoVariants> &
-35:   VariantProps<typeof iconWrapperVariants> & {
-36:     hideIcon?: boolean;
-37:     href?: string;
-38:   };
-39: 
-40: export function Logo({
-41:   className,
-42:   size,
-43:   variant,
-44:   hideIcon = false,
-45:   href = "/",
-46:   ...props
-47: }: LogoProps) {
-48:   return (
-49:     <Link
-50:       href={href}
-51:       className="w-fit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-52:     >
-53:       <div className={cn(logoVariants({ size }), className)} {...props}>
-54:         {hideIcon ? null : (
-55:           <span className={cn(iconWrapperVariants({ variant }))}>
-56:             <svg
-57:               width="24"
-58:               height="24"
-59:               viewBox="0 0 24 24"
-60:               xmlns="http://www.w3.org/2000/svg"
-61:               fill="currentColor"
-62:               aria-hidden="true"
-63:             >
-64:               <title>Sketchboard</title>
-65:               <path d="M4.10785e-06 14.2908C4.10785e-06 19.3706 4.10785e-06 19.2674 4.10785e-06 19.2674L4.76299 23.9817L9.64112 23.9941L9.63893 19.2428L4.83829 19.2528L4.87266 14.2961L4.10785e-06 14.2908Z" />
-66:               <path d="M0.10474 9.70496C0.10474 4.62521 0.10474 4.7284 0.10474 4.7284L4.86772 0.0140815L9.74586 0.00170898L9.74366 4.75303L4.94303 4.74297L4.97739 9.69966L0.104736 9.70496H0.10474Z" />
-67:               <path d="M24 9.70325C24 4.62351 24 4.72669 24 4.72669L19.237 0.0123726L14.3589 0L14.3611 4.75132L19.1617 4.74126L19.1274 9.69795L24 9.70325Z" />
-68:               <path d="M23.8965 14.2968C23.8965 19.3765 23.8965 19.2733 23.8965 19.2733L19.1335 23.9876L14.2554 24L14.2576 19.2487L19.0582 19.2587L19.0238 14.3021L23.8965 14.2968Z" />
-69:               <path d="M6.72168 11.8789L12.0534 6.57391L17.3889 11.8825L12.0273 17.2412L6.72168 11.8789Z" />
-70:             </svg>
-71:           </span>
-72:         )}
-73: 
-74:         <p className="flex flex-col leading-none">
-75:           <span className="font-semibold tracking-tight">Sketch</span>
-76:           <span className="text-[11px] text-muted-foreground">Board</span>
-77:         </p>
-78:       </div>
-79:     </Link>
-80:   );
-81: }
-```
-
 ## File: src/utils/app-constants.ts
 ```typescript
 1: import { env } from "@env";
@@ -952,28 +877,30 @@ tsconfig.json
 39: }
 ```
 
-## File: next.config.ts
-```typescript
- 1: import type { NextConfig } from "next";
- 2: 
- 3: import "@env";
- 4: 
- 5: const nextConfig: NextConfig = {
- 6:   /* config options here */
- 7:   cacheComponents: true,
- 8:   partialPrefetching: true,
- 9:   reactCompiler: true,
-10:   turbopack: {
-11:     rules: {
-12:       "*.css": {
-13:         loaders: ["@tailwindcss/turbopack"],
-14:         as: "*.css",
-15:       },
-16:     },
-17:   },
-18: };
-19: 
-20: export default nextConfig;
+## File: repomix.config.json
+```json
+ 1: {
+ 2:   "$schema": "https://repomix.com/schemas/latest/schema.json",
+ 3:   "output": {
+ 4:     "filePath": ".context/sketch-board.md",
+ 5:     "style": "markdown",
+ 6:     "filePathStyle": "target-relative",
+ 7:     "fileSummary": true,
+ 8:     "directoryStructure": true,
+ 9:     "files": true,
+10:     "removeComments": false,
+11:     "showLineNumbers": true
+12:   },
+13:   "ignore": {
+14:     "patterns": [".context/**", "dump/**", "docs/**", "todo.md"]
+15:   },
+16:   "security": {
+17:     "enableSecurityCheck": true
+18:   },
+19:   "tokenCount": {
+20:     "encoding": "o200k_base"
+21:   }
+22: }
 ```
 
 ## File: pnpm-workspace.yaml
@@ -984,6 +911,32 @@ tsconfig.json
 4:   prisma: true
 5:   sharp: false
 6:   unrs-resolver: false
+```
+
+## File: next.config.ts
+```typescript
+ 1: import type { NextConfig } from "next";
+ 2: 
+ 3: import "@env";
+ 4: 
+ 5: const nextConfig: NextConfig = {
+ 6:   cacheComponents: true,
+ 7:   partialPrefetching: true,
+ 8:   reactCompiler: true,
+ 9:   experimental: {
+10:     optimizePackageImports: ["@hugeicons/core-free-icons", "@hugeicons/react"],
+11:   },
+12:   turbopack: {
+13:     rules: {
+14:       "*.css": {
+15:         loaders: ["@tailwindcss/turbopack"],
+16:         as: "*.css",
+17:       },
+18:     },
+19:   },
+20: };
+21: 
+22: export default nextConfig;
 ```
 
 ## File: README.md
@@ -1035,25 +988,30 @@ tsconfig.json
 ## File: src/app/layout.tsx
 ```typescript
  1: import type { Metadata } from "next";
- 2: import "@/styles/globals.css";
- 3: import { geistMono, geistSans } from "@/lib/fonts";
- 4: import { cn } from "@/lib/utils";
- 5: 
- 6: export const metadata: Metadata = {
- 7:   title: "Create Next App",
- 8:   description: "Generated by create next app",
- 9: };
-10: 
-11: export default function RootLayout({ children }: LayoutProps<"/">) {
-12:   return (
-13:     <html
-14:       lang="en"
-15:       className={cn("antialiased", geistSans.variable, geistMono.variable)}
-16:     >
-17:       <body>{children}</body>
-18:     </html>
-19:   );
-20: }
+ 2: 
+ 3: import "@/styles/globals.css";
+ 4: import { geistMono, geistSans } from "@/lib/fonts";
+ 5: import { cn } from "@/lib/utils";
+ 6: 
+ 7: export const metadata: Metadata = {
+ 8:   title: {
+ 9:     default: "SketchBoard",
+10:     template: "%s | SketchBoard",
+11:   },
+12:   description:
+13:     "Infinite-canvas workspace for diagrams, architecture, and rough ideas.",
+14: };
+15: 
+16: export default function RootLayout({ children }: LayoutProps<"/">) {
+17:   return (
+18:     <html
+19:       lang="en"
+20:       className={cn("antialiased", geistSans.variable, geistMono.variable)}
+21:     >
+22:       <body>{children}</body>
+23:     </html>
+24:   );
+25: }
 ```
 
 ## File: package.json
