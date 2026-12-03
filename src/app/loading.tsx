@@ -1,11 +1,9 @@
-import { Loader } from "@/components/ui/loader";
+import { Loop as Loader } from "loading-dev";
 
-export function GlobalLoading() {
+export default function Loading() {
   return (
-    <div className="flex items-center gap-6">
-      <Loader className="h-6 w-8" />
-      <Loader className="h-10 w-14" />
-      <Loader className="h-16 w-20" />
-    </div>
+    <main className="flex min-h-svh items-center justify-center">
+      <Loader />
+    </main>
   );
 }

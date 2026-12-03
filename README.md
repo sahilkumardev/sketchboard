@@ -1,3 +1,3 @@
-## Getting Started SketchSpace
+## Getting Started SketchBoard
 
 Check changes
