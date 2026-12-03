@@ -1,10 +1,10 @@
+import { env } from "@env";
 import { PrismaPg } from "@prisma/adapter-pg";
-
-import { env } from "@/env.config";
 import { PrismaClient } from "@/generated/client";
+import { IS_PRODUCTION } from "@/utils/app-constants";
 
 declare global {
-  var sketchspacePrismaClient: PrismaClient | undefined;
+  var sketchboardPrismaClient: PrismaClient | undefined;
 }
 
 function createPrismaClient(): PrismaClient {
@@ -15,9 +15,9 @@ function createPrismaClient(): PrismaClient {
   return new PrismaClient({ adapter });
 }
 
-export const prisma =
-  globalThis.sketchspacePrismaClient ?? createPrismaClient();
+export const database =
+  globalThis.sketchboardPrismaClient ?? createPrismaClient();
 
-if (env.NODE_ENV !== "production") {
-  globalThis.sketchspacePrismaClient = prisma;
+if (!IS_PRODUCTION) {
+  globalThis.sketchboardPrismaClient = database;
 }

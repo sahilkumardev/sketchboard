@@ -24,7 +24,7 @@ export const env = createEnv({
       .min(1)
       .max(64)
       .regex(/^[a-zA-Z0-9/_-]+$/)
-      .default("sketchspace"),
+      .default("sketchboard"),
   },
 
   client: {
