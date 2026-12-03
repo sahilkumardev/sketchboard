@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "preinstall": "npx only-allow pnpm",
-    "postinstall": "prisma generate && node scripts/copy-excalidraw-fonts.mjs",
+    "postinstall": "prisma generate",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -19,23 +19,28 @@
     "db:generate": "prisma generate"
   },
   "dependencies": {
-    "axis-logger": "^1.0.0",
-    "dotenv": "^18.0.10",
+    "@prisma/adapter-pg": "7.10.1",
+    "@t3-oss/env-nextjs": "0.13.11",
+    "axis-logger": "1.0.0",
+    "dotenv": "18.0.10",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/cross-spawn": "^6.0.6",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/cross-spawn": "6.0.6",
+    "@types/node": "20",
+    "@types/react": "19",
+    "@types/react-dom": "19",
     "babel-plugin-react-compiler": "1.0.0",
-    "cross-spawn": "^8.0.0",
+    "cross-spawn": "8.0.0",
+    "prisma": "7.10.1",
+    "repomix": "1.19.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "5"
   },
   "packageManager": "pnpm@12.5.1"
 }
