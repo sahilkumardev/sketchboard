@@ -11,12 +11,7 @@
     "showLineNumbers": true
   },
   "ignore": {
-    "patterns": [
-      ".context/**",
-      "dump/**",
-      "docs/**",
-      "todo.md"
-    ]
+    "patterns": [".context/**", "dump/**", "docs/**", "todo.md"]
   },
   "security": {
     "enableSecurityCheck": true

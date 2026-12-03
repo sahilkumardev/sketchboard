@@ -3,10 +3,12 @@ import type { NextConfig } from "next";
 import "@env";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  experimental: {
+    optimizePackageImports: ["@hugeicons/core-free-icons", "@hugeicons/react"],
+  },
   turbopack: {
     rules: {
       "*.css": {
