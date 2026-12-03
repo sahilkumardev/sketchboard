@@ -1,0 +1,22 @@
+{
+  "$schema": "https://repomix.com/schemas/latest/schema.json",
+  "output": {
+    "filePath": ".context/sketch-space.md",
+    "style": "markdown",
+    "filePathStyle": "target-relative",
+    "fileSummary": true,
+    "directoryStructure": true,
+    "files": true,
+    "removeComments": false,
+    "showLineNumbers": true
+  },
+  "ignore": {
+    "patterns": ["context/**", "dump/**", "docs/**", "todo.md"]
+  },
+  "security": {
+    "enableSecurityCheck": true
+  },
+  "tokenCount": {
+    "encoding": "o200k_base"
+  }
+}
