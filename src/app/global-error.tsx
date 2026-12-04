@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import "@/styles/globals.css";
+
 import {
   getErrorDigest,
   SplitCrashMark,

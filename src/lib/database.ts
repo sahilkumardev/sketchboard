@@ -1,5 +1,6 @@
 import { env } from "@env";
 import { PrismaPg } from "@prisma/adapter-pg";
+
 import { PrismaClient } from "@/generated/client";
 import { IS_PRODUCTION } from "@/utils/app-constants";
 

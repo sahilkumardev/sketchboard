@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import "@/styles/globals.css";
+
 import { geistMono, geistSans } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { QueryProvider } from "@/providers/query-provider";
