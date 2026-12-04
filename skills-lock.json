@@ -84,6 +84,13 @@
       "source": "better-auth/skills",
       "sourceType": "github"
     },
+    "docs": {
+      "commit": "a7501eb0a2223b079076bd106c257803742b0e6c",
+      "computedHash": "474160c9cdb36fa6e4a330ce6a97071cc890542a6d10edb8054d66f3a540f125",
+      "skillPath": ".agents/skills/docs/SKILL.md",
+      "source": "TanStack/ai",
+      "sourceType": "github"
+    },
     "modern-web-guidance": {
       "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
       "computedHash": "3bbe99737af239ef4acf33763f7cdf2c9695a0f9a46d07597908a264708d7002",
@@ -96,6 +103,20 @@
       "computedHash": "e5b1238c3b62c789918fe397ed52787742e50944343de33f459629f29b0fe922",
       "skillPath": "better-auth/organization/SKILL.md",
       "source": "better-auth/skills",
+      "sourceType": "github"
+    },
+    "tanstack-ai": {
+      "commit": "a7501eb0a2223b079076bd106c257803742b0e6c",
+      "computedHash": "5b4850563e94779f56813a2951fe935d95c902fc40401e534f4e62719fac6424",
+      "skillPath": "skills/tanstack-ai/SKILL.md",
+      "source": "TanStack/ai",
+      "sourceType": "github"
+    },
+    "tanstack-ai-migration": {
+      "commit": "a7501eb0a2223b079076bd106c257803742b0e6c",
+      "computedHash": "d41a70f1027777790bc2fc35814760d6e368154448cb7811e60a184034361a22",
+      "skillPath": "skills/tanstack-ai-migration/SKILL.md",
+      "source": "TanStack/ai",
       "sourceType": "github"
     }
   },
