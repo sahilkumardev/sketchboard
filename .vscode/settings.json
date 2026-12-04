@@ -27,6 +27,8 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "cSpell.words": [
+    "appinstalled",
+    "beforeinstallprompt",
     "Checkmark",
     "cuid",
     "doesn",

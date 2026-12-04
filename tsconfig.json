@@ -21,7 +21,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@env": ["./env.ts"],
-      "@/auth/*": ["./src/features/auth/*"]
+      "@/auth/*": ["./src/features/auth/*"],
+      "@/pwa/*": ["./src/features/pwa/*"]
     }
   },
   "include": [

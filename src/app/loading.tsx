@@ -9,6 +9,7 @@ import {
   StatusTitle,
   StatusVisual,
 } from "@/components/ui/status";
+import { OfflineLoadingDescription } from "@/pwa/components/offline-loading-description";
 
 export default function Loading() {
   return (
@@ -28,7 +29,7 @@ export default function Loading() {
         </StatusTitle>
 
         <StatusDescription>
-          Loading your SketchBoard workspace…
+          <OfflineLoadingDescription />
         </StatusDescription>
       </StatusContent>
     </Status>
