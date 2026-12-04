@@ -7,6 +7,20 @@
       "source": "jakubkrehel/skills",
       "sourceType": "github"
     },
+    "better-auth-best-practices": {
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "2773c3687f2cf96d659049ebf2d8c86058a33541b09360712df0dc6b1404c403",
+      "skillPath": "better-auth/best-practices/SKILL.md",
+      "source": "better-auth/skills",
+      "sourceType": "github"
+    },
+    "better-auth-security-best-practices": {
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "36e9710eaa13c61c00bec00a4902fdc6ed829e6de13127238ae57494e93c1d9d",
+      "skillPath": "security/SKILL.md",
+      "source": "better-auth/skills",
+      "sourceType": "github"
+    },
     "better-colors": {
       "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
       "computedHash": "6bd97cb922230031c416da89e3e30f31856e7c397d4595c951cced9350a2e0c6",
@@ -63,11 +77,25 @@
       "source": "jakubkrehel/skills",
       "sourceType": "github"
     },
+    "create-auth": {
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "6f68253a5ab812aa8c9b70c57609aca763093a594e3b07163142e0fa7d64904a",
+      "skillPath": "better-auth/create-auth/SKILL.md",
+      "source": "better-auth/skills",
+      "sourceType": "github"
+    },
     "modern-web-guidance": {
       "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
       "computedHash": "3bbe99737af239ef4acf33763f7cdf2c9695a0f9a46d07597908a264708d7002",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "organization-best-practices": {
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "e5b1238c3b62c789918fe397ed52787742e50944343de33f459629f29b0fe922",
+      "skillPath": "better-auth/organization/SKILL.md",
+      "source": "better-auth/skills",
       "sourceType": "github"
     }
   },
