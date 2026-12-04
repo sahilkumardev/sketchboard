@@ -45,12 +45,9 @@ src/
   app/
     (root)/
       page.tsx
-    error.tsx
     favicon.ico
-    global-error.tsx
     layout.tsx
     loading.tsx
-    not-found.tsx
   components/
     ui/
       icon.tsx
@@ -95,83 +92,6 @@ tsconfig.json
 1: export default function Home() {
 2:   return <div>Hello ji</div>;
 3: }
-```
-
-## File: src/app/error.tsx
-```typescript
- 1: "use client";
- 2: 
- 3: import { useEffect } from "react";
- 4: 
- 5: type ErrorPageProps = {
- 6:   error: Error & { digest?: string };
- 7:   reset: () => void;
- 8: };
- 9: 
-10: export default function ErrorPage({ error, reset }: ErrorPageProps) {
-11:   useEffect(() => {
-12:     console.error(error);
-13:   }, [error]);
-14: 
-15:   return (
-16:     <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
-17:       <h1 className="font-semibold text-2xl">Something went wrong</h1>
-18:       <p className="max-w-md text-muted-foreground text-sm">
-19:         An unexpected error occurred. You can try again, and if it keeps
-20:         happening, reload the page.
-21:       </p>
-22:       {error.digest ? (
-23:         <code className="text-muted-foreground text-xs">
-24:           Error ID: {error.digest}
-25:         </code>
-26:       ) : null}
-27:       <button
-28:         className="rounded-md bg-foreground px-4 py-2 text-background text-sm"
-29:         onClick={reset}
-30:         type="button"
-31:       >
-32:         Try again
-33:       </button>
-34:     </main>
-35:   );
-36: }
-```
-
-## File: src/app/global-error.tsx
-```typescript
- 1: "use client";
- 2: 
- 3: import "@/styles/globals.css";
- 4: 
- 5: type GlobalErrorProps = {
- 6:   error: Error & { digest?: string };
- 7:   reset: () => void;
- 8: };
- 9: 
-10: export default function GlobalError({ error, reset }: GlobalErrorProps) {
-11:   return (
-12:     <html lang="en">
-13:       <body className="flex min-h-svh flex-col items-center justify-center gap-4 bg-background p-6 text-center text-foreground">
-14:         <h1 className="font-semibold text-2xl">Application error</h1>
-15:         <p className="max-w-md text-muted-foreground text-sm">
-16:           A critical error stopped the app from loading.
-17:         </p>
-18:         {error.digest ? (
-19:           <code className="text-muted-foreground text-xs">
-20:             Error ID: {error.digest}
-21:           </code>
-22:         ) : null}
-23:         <button
-24:           className="rounded-md bg-foreground px-4 py-2 text-background text-sm"
-25:           onClick={reset}
-26:           type="button"
-27:         >
-28:           Reload
-29:         </button>
-30:       </body>
-31:     </html>
-32:   );
-33: }
 ```
 
 ## File: src/components/ui/logo.tsx
@@ -581,80 +501,6 @@ tsconfig.json
 90: });
 ```
 
-## File: src/app/loading.tsx
-```typescript
-1: import { Loop as Loader } from "loading-dev";
-2: 
-3: export default function Loading() {
-4:   return (
-5:     <main className="flex min-h-svh items-center justify-center">
-6:       <Loader />
-7:     </main>
-8:   );
-9: }
-```
-
-## File: src/app/not-found.tsx
-```typescript
- 1: import { ArrowLeft01Icon, Compass01Icon } from "@hugeicons/core-free-icons";
- 2: import Link from "next/link";
- 3: 
- 4: import { Icon } from "@/components/ui/icon";
- 5: import { BOARDS_ROOT_PATH } from "@/utils/app-constants";
- 6: 
- 7: export default function NotFound() {
- 8:   return (
- 9:     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background p-6 text-foreground">
-10:       <div
-11:         aria-hidden="true"
-12:         className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[20px_20px] mask-[radial-gradient(ellipse_at_center,black,transparent_70%)]"
-13:       />
-14: 
-15:       <section className="relative w-full max-w-md animate-fade-up border border-border bg-card motion-reduce:animate-none">
-16:         <header className="flex items-center justify-between border-b border-border px-5 py-3">
-17:           <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-18:             <Icon icon={Compass01Icon} size={14} strokeWidth={1.75} />
-19:             Not found
-20:           </span>
-21:           <span className="font-mono text-xs text-muted-foreground">404</span>
-22:         </header>
-23: 
-24:         <div className="px-5 py-8">
-25:           <h1 className="text-lg font-semibold tracking-tight">
-26:             Board or page not found
-27:           </h1>
-28:           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-29:             This link may have been moved, deleted, or belongs to a workspace
-30:             you do not have access to.
-31:           </p>
-32:         </div>
-33: 
-34:         <footer className="flex flex-wrap items-center gap-2 border-t border-border bg-paper px-5 py-4">
-35:           <Link
-36:             href="/"
-37:             className="group inline-flex items-center gap-1.5 bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:border-foreground"
-38:           >
-39:             <Icon
-40:               icon={ArrowLeft01Icon}
-41:               size={14}
-42:               strokeWidth={2}
-43:               className="transition-transform group-hover:-translate-x-0.5"
-44:             />
-45:             Open Scratchpad
-46:           </Link>
-47:           <Link
-48:             href={BOARDS_ROOT_PATH}
-49:             className="inline-flex items-center border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground outline-none transition-colors hover:border-foreground focus-visible:border-foreground"
-50:           >
-51:             Boards
-52:           </Link>
-53:         </footer>
-54:       </section>
-55:     </main>
-56:   );
-57: }
-```
-
 ## File: src/utils/app-constants.ts
 ```typescript
 1: import { env } from "@env";
@@ -735,6 +581,17 @@ tsconfig.json
 13: });
 ```
 
+## File: src/app/loading.tsx
+```typescript
+1: export default function Loading() {
+2:   return (
+3:     <main className="flex min-h-svh items-center justify-center">
+4:       <div className="size-6 animate-spin rounded-full border-2 border-border border-t-foreground motion-reduce:animate-none motion-reduce:border-border" />
+5:     </main>
+6:   );
+7: }
+```
+
 ## File: src/components/ui/icon.tsx
 ```typescript
  1: import { HugeiconsIcon } from "@hugeicons/react";
@@ -784,54 +641,6 @@ tsconfig.json
 21: if (!IS_PRODUCTION) {
 22:   globalThis.sketchboardPrismaClient = database;
 23: }
-```
-
-## File: src/styles/globals.css
-```css
- 1: @import "tailwindcss";
- 2: 
- 3: :root {
- 4:   --background: #ffffff;
- 5:   --foreground: #171717;
- 6:   --muted-foreground: #737373;
- 7: }
- 8: 
- 9: @media (prefers-color-scheme: dark) {
-10:   :root {
-11:     --background: #0a0a0a;
-12:     --foreground: #ededed;
-13:     --muted-foreground: #a3a3a3;
-14:   }
-15: }
-16: 
-17: @theme inline {
-18:   --color-background: var(--background);
-19:   --color-foreground: var(--foreground);
-20:   --color-muted-foreground: var(--muted-foreground);
-21:   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-22:   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-23: }
-24: 
-25: body {
-26:   background: var(--background);
-27:   color: var(--foreground);
-28: }
-29: 
-30: @theme {
-31:   --animate-fade-up: fade-up 0.4s ease-out both;
-32: 
-33:   @keyframes fade-up {
-34:     from {
-35:       opacity: 0;
-36:       transform: translateY(6px);
-37:     }
-38: 
-39:     to {
-40:       opacity: 1;
-41:       transform: none;
-42:     }
-43:   }
-44: }
 ```
 
 ## File: biome.json
@@ -901,6 +710,71 @@ tsconfig.json
 20:     "encoding": "o200k_base"
 21:   }
 22: }
+```
+
+## File: src/styles/globals.css
+```css
+ 1: @import "tailwindcss";
+ 2: 
+ 3: :root {
+ 4:   --background: #ffffff;
+ 5:   --foreground: #171717;
+ 6:   --card: #fafafa;
+ 7:   --paper: #f4f4f4;
+ 8:   --border: #e8e8e8;
+ 9:   --border-strong: #a3a3a3;
+10:   --primary: #171717;
+11:   --primary-foreground: #ffffff;
+12:   --muted-foreground: #6b6b6b;
+13: }
+14: 
+15: @media (prefers-color-scheme: light) {
+16:   :root {
+17:     --background: #0a0a0a;
+18:     --foreground: #ededed;
+19:     --card: #121212;
+20:     --paper: #171717;
+21:     --border: #232323;
+22:     --border-strong: #525252;
+23:     --primary: #ededed;
+24:     --primary-foreground: #171717;
+25:     --muted-foreground: #9d9d9d;
+26:   }
+27: }
+28: 
+29: @theme inline {
+30:   --color-background: var(--background);
+31:   --color-foreground: var(--foreground);
+32:   --color-card: var(--card);
+33:   --color-paper: var(--paper);
+34:   --color-border: var(--border);
+35:   --color-border-strong: var(--border-strong);
+36:   --color-primary: var(--primary);
+37:   --color-primary-foreground: var(--primary-foreground);
+38:   --color-muted-foreground: var(--muted-foreground);
+39:   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+40:   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+41:   --animate-screen-in: screen-in 300ms ease-out both;
+42: }
+43: 
+44: @keyframes screen-in {
+45:   from {
+46:     opacity: 0;
+47:     transform: translateY(12px);
+48:     filter: blur(4px);
+49:   }
+50: 
+51:   to {
+52:     opacity: 1;
+53:     transform: none;
+54:     filter: blur(0);
+55:   }
+56: }
+57: 
+58: body {
+59:   background: var(--background);
+60:   color: var(--foreground);
+61: }
 ```
 
 ## File: pnpm-workspace.yaml
