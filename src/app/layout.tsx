@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
 import { geistMono, geistSans } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
+import { QueryProvider } from "@/providers/query-provider";
 import {
   META_THEME_COLORS,
   ThemeProviderWrapper,
@@ -36,7 +37,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body>
-        <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
+        <ThemeProviderWrapper>
+          <QueryProvider>{children}</QueryProvider>
+        </ThemeProviderWrapper>
       </body>
     </html>
   );

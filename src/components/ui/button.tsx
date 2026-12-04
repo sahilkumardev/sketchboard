@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
   [
-    "inline-flex max-w-full cursor-pointer items-center justify-center border text-center font-medium leading-[1.4] tracking-[-0.01em]",
+    "inline-flex max-w-full cursor-pointer items-center justify-center border text-center font-medium tracking-[-0.01em]",
     "[-webkit-tap-highlight-color:transparent]",
     "transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out",
     "motion-reduce:transition-[color,background-color,border-color,box-shadow]",
