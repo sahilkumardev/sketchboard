@@ -39,7 +39,7 @@ export function statusActionClass(
   className?: string,
 ) {
   const base =
-    "inline-flex cursor-pointer items-center justify-center rounded-full px-7 py-3 text-sm font-medium transition-[color,background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:scale-[0.98] motion-reduce:transition-colors motion-reduce:active:scale-100";
+    "inline-flex cursor-pointer items-center justify-center rounded-full px-7 py-3 text-sm font-medium [-webkit-tap-highlight-color:transparent] transition-[color,background-color,border-color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground not-disabled:active:scale-[0.96] motion-reduce:transition-colors motion-reduce:not-disabled:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50";
 
   const variants: Record<StatusActionVariant, string> = {
     primary:
@@ -75,7 +75,7 @@ export function StatusDots({
       aria-hidden="true"
       style={{ ...DOTS_BACKGROUND_STYLE, ...style }}
       className={cn(
-        "pointer-events-none absolute inset-0 text-border-strong/55",
+        "pointer-events-none absolute inset-0 text-border-strong/40",
         className,
       )}
       {...props}
@@ -87,7 +87,7 @@ export function StatusToolbar({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="status-toolbar"
-      className={cn("absolute top-6 right-6 z-20", className)}
+      className={cn("absolute top-6 inset-e-6 z-20", className)}
       {...props}
     />
   );
@@ -98,7 +98,7 @@ export function StatusContent({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="status-content"
       className={cn(
-        "relative z-10 flex w-full max-w-lg flex-col items-center text-center motion-safe:animate-screen-in",
+        "relative z-10 flex w-full max-w-lg flex-col items-center text-center",
         className,
       )}
       {...props}
@@ -110,7 +110,10 @@ export function StatusVisual({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="status-visual"
-      className={cn("mb-6 flex items-center justify-center", className)}
+      className={cn(
+        "status-enter mb-6 flex items-center justify-center",
+        className,
+      )}
       {...props}
     />
   );
@@ -120,7 +123,10 @@ export function StatusTitle({ className, ...props }: ComponentProps<"h1">) {
   return (
     <h1
       data-slot="status-title"
-      className={cn("text-3xl tracking-tight sm:text-4xl", className)}
+      className={cn(
+        "status-enter [animation-delay:100ms] text-balance text-3xl tracking-tight sm:text-4xl",
+        className,
+      )}
       {...props}
     />
   );
@@ -157,7 +163,7 @@ export function StatusDescription({
     <p
       data-slot="status-description"
       className={cn(
-        "mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground",
+        "status-enter [animation-delay:200ms] mt-3 max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground",
         className,
       )}
       {...props}
@@ -170,7 +176,7 @@ export function StatusMeta({ className, ...props }: ComponentProps<"p">) {
     <p
       data-slot="status-meta"
       className={cn(
-        "mt-4 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-muted-foreground",
+        "status-enter [animation-delay:200ms] mt-4 max-w-full break-all rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-muted-foreground",
         className,
       )}
       {...props}
@@ -183,7 +189,7 @@ export function StatusActions({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="status-actions"
       className={cn(
-        "mt-8 flex flex-wrap items-center justify-center gap-3",
+        "status-enter [animation-delay:300ms] mt-8 flex flex-wrap items-center justify-center gap-3",
         className,
       )}
       {...props}
@@ -227,6 +233,7 @@ export function SplitDisplayCode({
   return (
     <div
       data-slot="split-display-code"
+      dir="ltr"
       aria-hidden="true"
       className={cn(
         "flex select-none items-center justify-center gap-1 text-[clamp(6.5rem,20vw,10.5rem)] leading-none font-black tracking-[-0.04em]",

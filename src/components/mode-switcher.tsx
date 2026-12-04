@@ -30,7 +30,7 @@ export function ModeSwitcher({
         }
       }}
       className={cn(
-        "flex w-full cursor-pointer items-center gap-3 rounded-md border border-border bg-card px-3 py-2.5 text-left select-none transition-colors hover:border-border-strong hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+        "flex w-full cursor-pointer items-center gap-3 rounded-md border border-border bg-card px-3 py-2.5 text-start [-webkit-tap-highlight-color:transparent] transition-colors duration-150 ease-out hover:border-border-strong hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -42,7 +42,9 @@ export function ModeSwitcher({
       <span
         aria-hidden="true"
         className={cn(
-          "flex h-5 w-9 shrink-0 items-center rounded-full border px-0.5 transition-colors duration-200 motion-reduce:transition-none forced-colors:border-[ButtonText]",
+          "flex h-5 w-9 shrink-0 items-center rounded-full border px-0.5 forced-colors:border-[ButtonText]",
+          mounted &&
+            "transition-[background-color,border-color] duration-150 ease-out motion-reduce:transition-none",
           renderIsDark
             ? "border-transparent bg-primary"
             : "border-border-strong bg-paper",
@@ -50,9 +52,11 @@ export function ModeSwitcher({
       >
         <span
           className={cn(
-            "size-3.5 rounded-full transition-transform duration-200 motion-reduce:transition-none forced-colors:bg-[ButtonText]",
+            "size-3.5 rounded-full forced-colors:bg-[ButtonText]",
+            mounted &&
+              "transition-transform duration-150 ease-out motion-reduce:transition-none",
             renderIsDark
-              ? "translate-x-4 bg-primary-foreground"
+              ? "translate-x-4 rtl:-translate-x-4 bg-primary-foreground"
               : "translate-x-0 bg-foreground",
           )}
         />

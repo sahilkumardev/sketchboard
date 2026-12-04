@@ -77,10 +77,11 @@ function ThemeShortcut() {
       }
 
       if (
-        (e.key === "d" || e.key === "D") &&
+        (e.key === "d" || e.key === "D" || e.code === "KeyD") &&
+        e.altKey &&
+        e.shiftKey &&
         !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey
+        !e.ctrlKey
       ) {
         if (
           e.target instanceof HTMLInputElement ||

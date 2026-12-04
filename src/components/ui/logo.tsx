@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
-const logoVariants = cva("flex w-fit items-center gap-2.5 select-none", {
+const logoVariants = cva("flex w-fit items-center gap-2.5", {
   variants: {
     size: {
       sm: "[&_svg]:size-4 text-sm",
@@ -21,7 +21,8 @@ const iconWrapperVariants = cva("flex shrink-0 items-center justify-center", {
   variants: {
     variant: {
       default: "text-foreground",
-      boxed: "border border-primary/25 bg-primary/10 p-1.5 text-primary",
+      boxed:
+        "rounded-xs border border-primary/25 bg-primary/10 p-1.5 text-primary",
     },
   },
   defaultVariants: {
@@ -47,7 +48,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      className="inline-flex w-fit rounded-sm border border-transparent p-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+      className="inline-flex w-fit rounded-[5px] border border-transparent p-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     >
       <div className={cn(logoVariants({ size }), className)} {...props}>
         {hideIcon ? null : (
@@ -71,7 +72,7 @@ export function Logo({
 
         <span className="flex flex-col leading-none">
           <span className="font-semibold tracking-tight">Sketch</span>
-          <span className="text-[0.6875rem] text-muted-foreground">Board</span>
+          <span className="text-xs text-muted-foreground">Board</span>
         </span>
       </div>
     </Link>

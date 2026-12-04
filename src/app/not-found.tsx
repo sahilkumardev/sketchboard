@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/status";
 
 export const metadata: Metadata = {
-  title: "Board Not Found",
+  title: "Board not found",
 };
 
 export default function NotFound() {
@@ -29,18 +29,18 @@ export default function NotFound() {
         </StatusVisual>
 
         <StatusTitle>
-          <StatusPrefix>Off canvas.</StatusPrefix>{" "}
-          <StatusHighlight>Board not Found</StatusHighlight>
+          <StatusPrefix>Board</StatusPrefix>{" "}
+          <StatusHighlight>not found</StatusHighlight>
         </StatusTitle>
 
         <StatusDescription>
-          This board or link doesn&apos;t exist on SketchBoard, it may have been
-          deleted, moved, or the URL is off.
+          This board doesn’t exist on SketchBoard. It may have been deleted,
+          moved, or the URL may be incorrect.
         </StatusDescription>
 
         <StatusActions>
           <Link href="/" className={statusActionClass("primary")}>
-            Back to Workspace
+            Back to workspace
           </Link>
         </StatusActions>
       </StatusContent>

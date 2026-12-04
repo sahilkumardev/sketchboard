@@ -32,7 +32,7 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
   }, [error]);
 
   return (
-    <Status role="alert">
+    <Status>
       <StatusDots />
 
       <StatusContent>
@@ -40,24 +40,26 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
           <SplitDisplayCode left="5" center="0" right="0" />
         </StatusVisual>
 
-        <StatusTitle>
-          <StatusPrefix>Canvas</StatusPrefix>{" "}
-          <StatusHighlight>Hit a Snag</StatusHighlight>
-        </StatusTitle>
+        <div role="alert" className="flex flex-col items-center">
+          <StatusTitle>
+            <StatusPrefix>Unable to load</StatusPrefix>{" "}
+            <StatusHighlight>this board</StatusHighlight>
+          </StatusTitle>
 
-        <StatusDescription>
-          Something went wrong while rendering this board. Try reloading the
-          view or head back to your workspace.
-        </StatusDescription>
+          <StatusDescription>
+            An error interrupted rendering for this board. Reload the board or
+            return to your workspace.
+          </StatusDescription>
+        </div>
 
         {digest ? <StatusMeta>Ref: {digest}</StatusMeta> : null}
 
         <StatusActions>
           <StatusButton variant="primary" onClick={() => retry()}>
-            Reload Board
+            Reload board
           </StatusButton>
           <Link href="/" className={statusActionClass("secondary")}>
-            Back to Workspace
+            Back to workspace
           </Link>
         </StatusActions>
       </StatusContent>

@@ -41,24 +41,26 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
       suppressHydrationWarning
     >
       <body className="m-0 bg-background font-sans text-foreground antialiased">
-        <title>Critical Error | SketchBoard</title>
+        <title>Critical error | SketchBoard</title>
         <ThemeProviderWrapper>
-          <Status role="alert">
+          <Status>
             <StatusDots />
             <StatusContent>
               <StatusVisual>
                 <SplitCrashMark />
               </StatusVisual>
 
-              <StatusTitle>
-                <StatusPrefix>SketchBoard</StatusPrefix>{" "}
-                <StatusHighlight>Stopped Responding</StatusHighlight>
-              </StatusTitle>
+              <div role="alert" className="flex flex-col items-center">
+                <StatusTitle>
+                  <StatusPrefix>SketchBoard</StatusPrefix>{" "}
+                  <StatusHighlight>couldn’t load</StatusHighlight>
+                </StatusTitle>
 
-              <StatusDescription>
-                A critical error interrupted the app shell. Reload SketchBoard
-                to recover or return to your workspace.
-              </StatusDescription>
+                <StatusDescription>
+                  An unexpected error interrupted SketchBoard. Reload the page
+                  or return to your workspace.
+                </StatusDescription>
+              </div>
 
               {digest ? <StatusMeta>Ref: {digest}</StatusMeta> : null}
 
@@ -67,7 +69,7 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
                   Reload SketchBoard
                 </StatusButton>
                 <a href="/" className={statusActionClass("secondary")}>
-                  Back to Workspace
+                  Back to workspace
                 </a>
               </StatusActions>
             </StatusContent>

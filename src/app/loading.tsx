@@ -16,19 +16,19 @@ export default function Loading() {
       <StatusDots />
 
       <StatusContent>
-        <progress aria-label="Loading SketchBoard" className="sr-only" />
+        <progress aria-label="Loading workspace" className="sr-only" />
 
         <StatusVisual>
           <SplitLoadingMark />
         </StatusVisual>
 
         <StatusTitle>
-          <StatusPrefix>Unrolling</StatusPrefix>{" "}
-          <StatusHighlight>Your Canvas</StatusHighlight>
+          <StatusPrefix>Preparing</StatusPrefix>{" "}
+          <StatusHighlight>your workspace</StatusHighlight>
         </StatusTitle>
 
         <StatusDescription>
-          Preparing your SketchBoard workspace and syncing the latest strokes.
+          Loading your SketchBoard workspace…
         </StatusDescription>
       </StatusContent>
     </Status>

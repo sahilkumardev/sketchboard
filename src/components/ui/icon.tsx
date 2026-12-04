@@ -10,6 +10,7 @@ type IconProps = Omit<React.ComponentProps<typeof HugeiconsIcon>, "icon"> & {
 export function Icon({
   size = 18,
   strokeWidth = 1.5,
+  absoluteStrokeWidth = true,
   "aria-hidden": ariaHidden,
   role,
   ...props
@@ -22,6 +23,7 @@ export function Icon({
     <HugeiconsIcon
       size={size}
       strokeWidth={strokeWidth}
+      absoluteStrokeWidth={absoluteStrokeWidth}
       color="currentColor"
       aria-hidden={ariaHidden ?? (hasAccessibleName ? undefined : true)}
       role={role ?? (hasAccessibleName ? "img" : undefined)}
