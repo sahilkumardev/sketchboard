@@ -11,14 +11,16 @@
     "showLineNumbers": true
   },
   "ignore": {
-    "patterns": [
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
       ".agents/**",
       ".claude/**",
       ".context/**",
-      ".grok/**",
       "dump/**",
       "docs/**",
-      "todo.md"
+      "todo.md",
+      "skills-lock.json"
     ]
   },
   "security": {
