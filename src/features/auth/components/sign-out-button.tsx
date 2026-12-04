@@ -3,9 +3,9 @@
 import { AlertCircleIcon, Logout01Icon } from "@hugeicons/core-free-icons";
 import { useRouter } from "next/navigation";
 
+import { useSignOut } from "@/auth/lib/use-client-session";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { useSignOut } from "@/features/auth/lib/use-client-session";
 
 export function SignOutButton() {
   const router = useRouter();

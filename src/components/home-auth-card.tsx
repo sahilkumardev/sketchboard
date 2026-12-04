@@ -6,10 +6,10 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 
+import { SignOutButton } from "@/auth/components/sign-out-button";
+import { getServerSession } from "@/auth/lib/get-server-session";
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { SignOutButton } from "@/features/auth/components/sign-out-button";
-import { getServerSession } from "@/features/auth/lib/get-server-session";
 
 function formatExpiry(date: Date): string {
   return `${new Intl.DateTimeFormat("en-US", {

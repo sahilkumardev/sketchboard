@@ -2,16 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { AuthLayout } from "@/features/auth/components/auth-layout";
-import {
-  AuthPanel,
-  AuthPanelFallback,
-} from "@/features/auth/components/auth-panel";
-import { getServerSession } from "@/features/auth/lib/get-server-session";
-import {
-  sanitizeCallbackURL,
-  takeFirstQueryValue,
-} from "@/features/auth/lib/providers";
+import { AuthLayout } from "@/auth/components/auth-layout";
+import { AuthPanel, AuthPanelFallback } from "@/auth/components/auth-panel";
+import { getServerSession } from "@/auth/lib/get-server-session";
+import { sanitizeCallbackURL, takeFirstQueryValue } from "@/auth/lib/providers";
 
 export const metadata: Metadata = {
   title: "Sign in",

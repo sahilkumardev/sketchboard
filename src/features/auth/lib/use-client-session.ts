@@ -8,18 +8,18 @@ import {
 } from "@tanstack/react-query";
 import * as React from "react";
 
-import type { AuthSocialProvider } from "@/features/auth/lib/auth";
+import type { AuthSocialProvider } from "@/auth/lib/auth";
 import {
   type ClientSession,
   getSession,
   type SocialSignInInput,
   signIn,
   signOut,
-} from "@/features/auth/lib/auth-client";
+} from "@/auth/lib/auth-client";
 import {
   AUTH_ERROR_CALLBACK_URL,
   sanitizeCallbackURL,
-} from "@/features/auth/lib/providers";
+} from "@/auth/lib/providers";
 
 export const authKeys = {
   all: ["auth"] as const,

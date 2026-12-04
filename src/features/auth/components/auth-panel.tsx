@@ -3,14 +3,14 @@
 import { AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { useSearchParams } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
 import {
   getAuthErrorMessage,
   SOCIAL_PROVIDERS,
   sanitizeCallbackURL,
-} from "@/features/auth/lib/providers";
-import { useSocialSignIn } from "@/features/auth/lib/use-client-session";
+} from "@/auth/lib/providers";
+import { useSocialSignIn } from "@/auth/lib/use-client-session";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 export function AuthPanel() {
   const searchParams = useSearchParams();

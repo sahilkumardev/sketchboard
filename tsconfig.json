@@ -20,7 +20,8 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@env": ["./env.ts"]
+      "@env": ["./env.ts"],
+      "@/auth/*": ["./src/features/auth/*"]
     }
   },
   "include": [
