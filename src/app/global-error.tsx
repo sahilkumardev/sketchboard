@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import "@/styles/globals.css";
 import {
+  getErrorDigest,
   SplitCrashMark,
   Status,
   StatusActions,
@@ -17,21 +18,30 @@ import {
   StatusVisual,
   statusActionClass,
 } from "@/components/ui/status";
+import { geistMono, geistSans } from "@/lib/fonts";
+import { cn } from "@/lib/utils";
 import { ThemeProviderWrapper } from "@/providers/theme-provider-wrapper";
 
 interface GlobalErrorProps {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 }
 
-export default function GlobalError({ error, reset }: GlobalErrorProps) {
+export default function GlobalError({ error, retry }: GlobalErrorProps) {
+  const digest = getErrorDigest(error);
+
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={cn("antialiased", geistSans.variable, geistMono.variable)}
+      suppressHydrationWarning
+    >
       <body className="m-0 bg-background font-sans text-foreground antialiased">
+        <title>Critical Error | SketchBoard</title>
         <ThemeProviderWrapper>
           <Status role="alert">
             <StatusDots />
@@ -50,12 +60,10 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 to recover or return to your workspace.
               </StatusDescription>
 
-              {error.digest ? (
-                <StatusMeta>Ref: {error.digest}</StatusMeta>
-              ) : null}
+              {digest ? <StatusMeta>Ref: {digest}</StatusMeta> : null}
 
               <StatusActions>
-                <StatusButton variant="primary" onClick={reset}>
+                <StatusButton variant="primary" onClick={() => retry()}>
                   Reload SketchBoard
                 </StatusButton>
                 <a href="/" className={statusActionClass("secondary")}>

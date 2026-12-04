@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import {
+  getErrorDigest,
   SplitDisplayCode,
   Status,
   StatusActions,
@@ -19,11 +20,13 @@ import {
 } from "@/components/ui/status";
 
 interface ErrorPageProps {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 }
 
-export default function ErrorPage({ error, reset }: ErrorPageProps) {
+export default function ErrorPage({ error, retry }: ErrorPageProps) {
+  const digest = getErrorDigest(error);
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -47,10 +50,10 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           view or head back to your workspace.
         </StatusDescription>
 
-        {error.digest ? <StatusMeta>Ref: {error.digest}</StatusMeta> : null}
+        {digest ? <StatusMeta>Ref: {digest}</StatusMeta> : null}
 
         <StatusActions>
-          <StatusButton variant="primary" onClick={reset}>
+          <StatusButton variant="primary" onClick={() => retry()}>
             Reload Board
           </StatusButton>
           <Link href="/" className={statusActionClass("secondary")}>

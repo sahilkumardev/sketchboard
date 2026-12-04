@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   SplitDisplayCode,
@@ -12,6 +13,10 @@ import {
   StatusVisual,
   statusActionClass,
 } from "@/components/ui/status";
+
+export const metadata: Metadata = {
+  title: "Board Not Found",
+};
 
 export default function NotFound() {
   return (

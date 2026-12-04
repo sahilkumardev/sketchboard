@@ -33,7 +33,7 @@ type LogoProps = ComponentProps<"div"> &
   VariantProps<typeof logoVariants> &
   VariantProps<typeof iconWrapperVariants> & {
     hideIcon?: boolean;
-    href?: string;
+    href?: ComponentProps<typeof Link>["href"];
   };
 
 export function Logo({
@@ -47,7 +47,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      className="inline-flex w-fit border border-transparent p-0.5 outline-none transition-colors duration-150 focus-visible:border-border-strong"
+      className="inline-flex w-fit rounded-sm border border-transparent p-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     >
       <div className={cn(logoVariants({ size }), className)} {...props}>
         {hideIcon ? null : (
@@ -60,7 +60,6 @@ export function Logo({
               fill="currentColor"
               aria-hidden="true"
             >
-              <title>SketchBoard</title>
               <path d="M4.10785e-06 14.2908C4.10785e-06 19.3706 4.10785e-06 19.2674 4.10785e-06 19.2674L4.76299 23.9817L9.64112 23.9941L9.63893 19.2428L4.83829 19.2528L4.87266 14.2961L4.10785e-06 14.2908Z" />
               <path d="M0.10474 9.70496C0.10474 4.62521 0.10474 4.7284 0.10474 4.7284L4.86772 0.0140815L9.74586 0.00170898L9.74366 4.75303L4.94303 4.74297L4.97739 9.69966L0.104736 9.70496H0.10474Z" />
               <path d="M24 9.70325C24 4.62351 24 4.72669 24 4.72669L19.237 0.0123726L14.3589 0L14.3611 4.75132L19.1617 4.74126L19.1274 9.69795L24 9.70325Z" />
@@ -70,10 +69,10 @@ export function Logo({
           </span>
         )}
 
-        <p className="flex flex-col leading-none">
+        <span className="flex flex-col leading-none">
           <span className="font-semibold tracking-tight">Sketch</span>
-          <span className="text-[11px] text-muted-foreground">Board</span>
-        </p>
+          <span className="text-[0.6875rem] text-muted-foreground">Board</span>
+        </span>
       </div>
     </Link>
   );

@@ -1,49 +1,36 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { META_THEME_COLORS } from "@/providers/theme-provider-wrapper";
+import { useThemeToggle } from "@/providers/theme-provider-wrapper";
 
 export function ModeSwitcher({
   className,
+  onClick,
   ...props
 }: React.ComponentPropsWithoutRef<"button">) {
-  const { setTheme, resolvedTheme } = useTheme();
+  const { isDark, toggleTheme } = useThemeToggle();
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
     setMounted(true);
   }, []);
 
-  const isDark = resolvedTheme === "dark";
-
-  React.useEffect(() => {
-    if (!mounted) return;
-
-    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-    if (metaThemeColor) {
-      metaThemeColor.setAttribute(
-        "content",
-        isDark ? META_THEME_COLORS.dark : META_THEME_COLORS.light,
-      );
-    }
-  }, [isDark, mounted]);
-
-  const toggleTheme = React.useCallback(() => {
-    setTheme(isDark ? "light" : "dark");
-  }, [isDark, setTheme]);
-
   const renderIsDark = mounted ? isDark : false;
 
   return (
     <button
-      tabIndex={0}
-      onClick={toggleTheme}
-      onKeyDown={(e) => e.key === "Enter" && toggleTheme()}
+      type="button"
+      role="switch"
+      aria-checked={renderIsDark}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) {
+          toggleTheme();
+        }
+      }}
       className={cn(
-        "flex items-center gap-3 w-full px-3 py-2.5 rounded-md cursor-pointer select-none",
-        "bg-secondary hover:bg-secondary/80 transition-colors",
+        "flex w-full cursor-pointer items-center gap-3 rounded-md border border-border bg-card px-3 py-2.5 text-left select-none transition-colors hover:border-border-strong hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
         className,
       )}
       {...props}
@@ -52,19 +39,24 @@ export function ModeSwitcher({
         Dark mode
       </span>
 
-      <div
+      <span
+        aria-hidden="true"
         className={cn(
-          "relative w-9 h-5 rounded-full transition-colors duration-200 shrink-0 flex items-center",
-          renderIsDark ? "bg-primary" : "bg-muted-foreground/40",
+          "flex h-5 w-9 shrink-0 items-center rounded-full border px-0.5 transition-colors duration-200 motion-reduce:transition-none forced-colors:border-[ButtonText]",
+          renderIsDark
+            ? "border-transparent bg-primary"
+            : "border-border-strong bg-paper",
         )}
       >
         <span
           className={cn(
-            "absolute size-4 rounded-full bg-white transition-all duration-200",
-            renderIsDark ? "right-0.5" : "left-0.5",
+            "size-3.5 rounded-full transition-transform duration-200 motion-reduce:transition-none forced-colors:bg-[ButtonText]",
+            renderIsDark
+              ? "translate-x-4 bg-primary-foreground"
+              : "translate-x-0 bg-foreground",
           )}
         />
-      </div>
+      </span>
     </button>
   );
 }

@@ -1,12 +1,25 @@
+import type { ComponentPropsWithoutRef } from "react";
+
 import { cn } from "@/lib/utils";
 
+type MaxWidthWrapperProps = ComponentPropsWithoutRef<"div"> & {
+  as?: "div" | "main" | "section";
+};
+
 export function MaxWidthWrapper({
+  as = "div",
   children,
   className,
-}: React.ComponentProps<"main">) {
+  ...props
+}: MaxWidthWrapperProps) {
+  const Component = as;
+
   return (
-    <main className={cn("max-w-screen-2xl mx-auto relative", className)}>
+    <Component
+      className={cn("relative mx-auto max-w-screen-2xl", className)}
+      {...props}
+    >
       {children}
-    </main>
+    </Component>
   );
 }

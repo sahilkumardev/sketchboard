@@ -12,10 +12,12 @@ import {
 
 export default function Loading() {
   return (
-    <Status role="status" aria-live="polite">
+    <Status>
       <StatusDots />
 
       <StatusContent>
+        <progress aria-label="Loading SketchBoard" className="sr-only" />
+
         <StatusVisual>
           <SplitLoadingMark />
         </StatusVisual>

@@ -21,12 +21,25 @@ const DOTS_BACKGROUND_STYLE: CSSProperties = {
 
 export type StatusActionVariant = "primary" | "secondary";
 
+export function getErrorDigest(error: unknown): string | undefined {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    typeof error.digest === "string"
+  ) {
+    return error.digest;
+  }
+
+  return undefined;
+}
+
 export function statusActionClass(
   variant: StatusActionVariant = "primary",
   className?: string,
 ) {
   const base =
-    "inline-flex cursor-pointer items-center justify-center rounded-full px-7 py-3 text-sm font-medium outline-none transition-all duration-150 active:scale-[0.98]";
+    "inline-flex cursor-pointer items-center justify-center rounded-full px-7 py-3 text-sm font-medium transition-[color,background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:scale-[0.98] motion-reduce:transition-colors motion-reduce:active:scale-100";
 
   const variants: Record<StatusActionVariant, string> = {
     primary:
@@ -85,7 +98,7 @@ export function StatusContent({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="status-content"
       className={cn(
-        "relative z-10 flex w-full max-w-lg animate-screen-in flex-col items-center text-center motion-reduce:animate-none",
+        "relative z-10 flex w-full max-w-lg flex-col items-center text-center motion-safe:animate-screen-in",
         className,
       )}
       {...props}
@@ -236,11 +249,13 @@ export function SplitCrashMark({ className, ...props }: ComponentProps<"svg">) {
       data-slot="split-crash-mark"
       aria-hidden="true"
       viewBox="0 0 112 132"
-      className={cn("h-28 w-24 sm:h-36 sm:w-32", className)}
+      className={cn(
+        "h-28 w-24 sm:h-36 sm:w-32 forced-colors:[&_path]:stroke-[Highlight] forced-colors:[&_rect]:fill-[CanvasText] forced-colors:[&_circle]:fill-[CanvasText]",
+        className,
+      )}
       fill="none"
       {...props}
     >
-      <title>Critical SketchBoard error</title>
       <path
         d="M 20 57 L 20 48 A 36 34 0 0 1 92 48 L 92 57"
         stroke="var(--accent)"
@@ -276,13 +291,12 @@ export function SplitLoadingMark({
       aria-hidden="true"
       viewBox="0 0 112 112"
       className={cn(
-        "size-24 animate-spin [animation-duration:1.4s] motion-reduce:animate-pulse sm:size-28",
+        "size-24 animate-spin [animation-duration:1.4s] motion-reduce:[animation-duration:6s] sm:size-28 forced-colors:[&_path:first-of-type]:stroke-[Highlight] forced-colors:[&_path:last-of-type]:stroke-[CanvasText]",
         className,
       )}
       fill="none"
       {...props}
     >
-      <title>Loading SketchBoard</title>
       <path
         d="M 19.13 46.81 A 38 38 0 0 1 92.87 46.81"
         stroke="var(--accent)"

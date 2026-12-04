@@ -11,7 +11,7 @@ import {
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const MODULE_DIR = "node_modules";
-const SKIP_DIRS = new Set([".git", "context"]);
+const SKIP_DIRS = new Set([".git", ".context"]);
 const ARTIFACT_DIRS = new Set([".turbo", "dist", ".next", "out", "coverage"]);
 
 const log = createLogger({ name: "clean" });

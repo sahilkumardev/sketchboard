@@ -11,7 +11,15 @@
     "showLineNumbers": true
   },
   "ignore": {
-    "patterns": [".context/**", "dump/**", "docs/**", "todo.md"]
+    "patterns": [
+      ".agents/**",
+      ".claude/**",
+      ".context/**",
+      ".grok/**",
+      "dump/**",
+      "docs/**",
+      "todo.md"
+    ]
   },
   "security": {
     "enableSecurityCheck": true
