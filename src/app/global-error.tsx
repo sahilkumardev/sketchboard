@@ -19,8 +19,7 @@ import {
   StatusVisual,
   statusActionClass,
 } from "@/components/ui/status";
-import { geistMono, geistSans } from "@/lib/fonts";
-import { cn } from "@/lib/utils";
+import { FONT_CLASS_NAME } from "@/lib/fonts";
 import { ThemeProviderWrapper } from "@/providers/theme-provider-wrapper";
 
 interface GlobalErrorProps {
@@ -36,11 +35,7 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
   }, [error]);
 
   return (
-    <html
-      lang="en"
-      className={cn("antialiased", geistSans.variable, geistMono.variable)}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={FONT_CLASS_NAME} suppressHydrationWarning>
       <body className="m-0 bg-background font-sans text-foreground antialiased">
         <title>Critical error | SketchBoard</title>
         <ThemeProviderWrapper>

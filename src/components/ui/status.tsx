@@ -297,7 +297,7 @@ export function SplitLoadingMark({
       aria-hidden="true"
       viewBox="0 0 112 112"
       className={cn(
-        "size-24 animate-spin [animation-duration:1.4s] motion-reduce:[animation-duration:6s] sm:size-28 forced-colors:[&_path:first-of-type]:stroke-[Highlight] forced-colors:[&_path:last-of-type]:stroke-[CanvasText]",
+        "size-24 animate-spin animation-duration-[1.4s] motion-reduce:animation-duration-[6s] sm:size-28 forced-colors:[&_path:first-of-type]:stroke-[Highlight] forced-colors:[&_path:last-of-type]:stroke-[CanvasText]",
         className,
       )}
       fill="none"

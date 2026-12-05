@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 import "@/styles/globals.css";
 
-import { geistMono, geistSans } from "@/lib/fonts";
-import { cn } from "@/lib/utils";
+import { FONT_CLASS_NAME } from "@/lib/fonts";
 import { QueryProvider } from "@/providers/query-provider";
 import {
   META_THEME_COLORS,
@@ -32,15 +31,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={cn("antialiased", geistSans.variable, geistMono.variable)}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={FONT_CLASS_NAME} suppressHydrationWarning>
       <body>
         <ThemeProviderWrapper>
-          {/* <QueryProvider>{}</QueryProvider> */}
-          {children}
+          <QueryProvider>{children}</QueryProvider>
         </ThemeProviderWrapper>
       </body>
     </html>
