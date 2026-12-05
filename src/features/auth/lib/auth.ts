@@ -2,7 +2,7 @@ import { env } from "@env";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
-import { organization } from "better-auth/plugins/organization";
+import { lastLoginMethod, organization } from "better-auth/plugins";
 import type { SocialProvider } from "better-auth/social-providers";
 
 import { database } from "@/lib/database";
@@ -47,6 +47,9 @@ export const auth = betterAuth({
     organization({
       allowUserToCreateOrganization: true,
       creatorRole: "owner",
+    }),
+    lastLoginMethod({
+      storeInDatabase: true,
     }),
     nextCookies(),
   ],

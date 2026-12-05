@@ -20,6 +20,10 @@ model User {
   accounts      Account[]
   members       Member[]
   invitations   Invitation[]
+  boards        Board[]
+  workspace     workspace[]
+
+  lastLoginMethod String?
 
   @@unique([email])
   @@map("user")
@@ -79,10 +83,12 @@ model Organization {
   name        String
   slug        String
   logo        String?
-  createdAt   DateTime
+  createdAt   DateTime     @default(now())
   metadata    String?
   members     Member[]
   invitations Invitation[]
+  boards      Board[]
+  workspace   workspace[]
 
   @@unique([slug])
   @@map("organization")
@@ -95,8 +101,9 @@ model Member {
   userId         String
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   role           String       @default("member")
-  createdAt      DateTime
+  createdAt      DateTime     @default(now())
 
+  @@unique([organizationId, userId])
   @@index([organizationId])
   @@index([userId])
   @@map("member")
@@ -117,4 +124,76 @@ model Invitation {
   @@index([organizationId])
   @@index([email])
   @@map("invitation")
+}
+
+model Board {
+  id             String       @id @default(cuid())
+  title          String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdById    String?
+  createdBy      User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  lastAccessedAt DateTime     @default(now())
+  trashedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, trashedAt])
+  @@index([organizationId, lastAccessedAt])
+  @@map("board")
+}
+
+model scene {
+  workspaceId String    @id
+  elements    Json      @default("[]")
+  settings    Json      @default("{}")
+  version     Int       @default(1)
+  updatedAt   DateTime
+  workspace   workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model workspace {
+  id             String           @id
+  slug           String           @unique
+  name           String
+  organizationId String
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime
+  canvasTheme    CanvasTheme      @default(DOT)
+  createdById    String?
+  deletedAt      DateTime?
+  elementsCount  Int              @default(0)
+  sketchPreset   SketchPreset     @default(BLANK)
+  scene          scene?
+  user           User?            @relation(fields: [createdById], references: [id])
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workspace_file workspace_file[]
+
+  @@index([organizationId, deletedAt, updatedAt(sort: Desc)])
+}
+
+model workspace_file {
+  workspaceId String
+  fileId      String
+  mimeType    String
+  size        Int
+  createdAt   DateTime  @default(now())
+  workspace   workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, fileId])
+}
+
+enum CanvasTheme {
+  DOT
+  GRID
+  PLAIN
+  CHALKBOARD
+}
+
+enum SketchPreset {
+  BLANK
+  ARCHITECTURE
+  WIREFRAME
+  FLOWCHART
+  MINDMAP
 }

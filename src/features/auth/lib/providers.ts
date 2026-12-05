@@ -2,6 +2,7 @@ import { GithubIcon, GoogleIcon } from "@hugeicons/core-free-icons";
 
 import type { AuthSocialProvider } from "@/auth/lib/auth";
 import type { IconType } from "@/components/ui/icon";
+import type { SocialSignInInput } from "@/features/auth/lib/auth-client";
 
 export const DEFAULT_AUTH_CALLBACK_URL = "/";
 export const AUTH_ERROR_CALLBACK_URL = "/auth?error=oauth";
@@ -24,6 +25,14 @@ export const SOCIAL_PROVIDERS: readonly SocialProviderItem[] = [
     icon: GithubIcon,
   },
 ] as const;
+
+export type SocialSignInVariables = Omit<
+  SocialSignInInput,
+  "provider" | "callbackURL" | "errorCallbackURL"
+> & {
+  provider: AuthSocialProvider;
+  callbackURL?: string;
+};
 
 export function takeFirstQueryValue(
   value: string | string[] | undefined,

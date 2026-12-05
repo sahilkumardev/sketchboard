@@ -13,7 +13,7 @@
   --popover-foreground: #171717;
   --paper: #f4f4f4;
   --border: #e8e8e8;
-  --border-strong: #858585;
+  --border-strong: #9f9f9f;
   --primary: #171717;
   --primary-foreground: #ffffff;
   --secondary: #f4f4f4;
@@ -120,6 +120,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-in,
   .animate-out {
     --tw-animation-duration: 0.01ms;
@@ -128,7 +129,7 @@
 }
 
 ::selection {
-  background-color: var(--accent);
+  background-color: #f26e49;
   color: var(--accent-foreground);
 }
 

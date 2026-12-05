@@ -4,8 +4,8 @@ import { Suspense } from "react";
 
 import { AuthLayout } from "@/auth/components/auth-layout";
 import { AuthPanel, AuthPanelFallback } from "@/auth/components/auth-panel";
-import { getServerSession } from "@/auth/lib/get-server-session";
 import { sanitizeCallbackURL, takeFirstQueryValue } from "@/auth/lib/providers";
+import { getServerSession } from "@/auth/lib/server-session";
 
 export const metadata: Metadata = {
   title: "Sign in",

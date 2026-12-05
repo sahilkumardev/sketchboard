@@ -23,7 +23,7 @@ const baseButtonVariants = cva(
         accent:
           "border-transparent bg-accent text-accent-foreground shadow-xs forced-colors:border-[ButtonText] not-disabled:not-data-disabled:not-aria-disabled:hover:bg-accent-hover",
         secondary:
-          "border-border-strong bg-card text-foreground shadow-xs forced-colors:border-[ButtonText] not-disabled:not-data-disabled:not-aria-disabled:hover:border-foreground/70 not-disabled:not-data-disabled:not-aria-disabled:hover:bg-paper",
+          "border-border-strong/60 bg-card text-foreground shadow-xs forced-colors:border-[ButtonText] not-disabled:not-data-disabled:not-aria-disabled:hover:border-foreground/30 border-dashed not-disabled:not-data-disabled:not-aria-disabled:hover:bg-paper",
         outline:
           "border-border-strong bg-transparent text-foreground forced-colors:border-[ButtonText] not-disabled:not-data-disabled:not-aria-disabled:hover:border-foreground/70 not-disabled:not-data-disabled:not-aria-disabled:hover:bg-paper",
         ghost:

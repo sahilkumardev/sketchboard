@@ -1,5 +1,6 @@
 import {
   inferAdditionalFields,
+  lastLoginMethodClient,
   organizationClient,
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
@@ -7,7 +8,11 @@ import { createAuthClient } from "better-auth/react";
 import type { Auth } from "@/auth/lib/auth";
 
 export const authClient = createAuthClient({
-  plugins: [inferAdditionalFields<Auth>(), organizationClient()],
+  plugins: [
+    inferAdditionalFields<Auth>(),
+    lastLoginMethodClient(),
+    organizationClient(),
+  ],
 });
 
 export const { signIn, signOut, getSession, organization } = authClient;
