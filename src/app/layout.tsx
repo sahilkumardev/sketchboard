@@ -9,13 +9,8 @@ import {
   META_THEME_COLORS,
   ThemeProviderWrapper,
 } from "@/providers/theme-provider-wrapper";
-import { OfflineBanner } from "@/pwa/components/offline-banner";
-import { PwaProvider } from "@/pwa/components/pwa-provider";
-import { PwaUpdateBanner } from "@/pwa/components/pwa-update-banner";
-import { PWA_METADATA, PWA_VIEWPORT } from "@/pwa/lib/manifest";
 
 export const metadata: Metadata = {
-  ...PWA_METADATA,
   title: {
     default: "SketchBoard",
     template: "%s | SketchBoard",
@@ -28,7 +23,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  ...PWA_VIEWPORT,
   colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: META_THEME_COLORS.light },
@@ -45,13 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <ThemeProviderWrapper>
-          <QueryProvider>
-            <PwaProvider>
-              <OfflineBanner />
-              <PwaUpdateBanner />
-              {children}
-            </PwaProvider>
-          </QueryProvider>
+          {/* <QueryProvider>{}</QueryProvider> */}
+          {children}
         </ThemeProviderWrapper>
       </body>
     </html>

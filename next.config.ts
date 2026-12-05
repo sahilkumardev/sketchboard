@@ -2,16 +2,12 @@ import type { NextConfig } from "next";
 
 import "@env";
 
-import { getPwaHeaders } from "@/pwa/lib/headers";
-
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
-  typedRoutes: true,
   experimental: {
     optimizePackageImports: ["@hugeicons/core-free-icons", "@hugeicons/react"],
-    useOffline: true,
   },
   turbopack: {
     rules: {
@@ -21,9 +17,6 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
-  },
-  headers() {
-    return getPwaHeaders();
   },
 };
 

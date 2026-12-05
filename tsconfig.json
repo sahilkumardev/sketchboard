@@ -22,6 +22,7 @@
       "@/*": ["./src/*"],
       "@env": ["./env.ts"],
       "@/auth/*": ["./src/features/auth/*"],
+      "@/organization/*": ["./src/features/organization/*"],
       "@/pwa/*": ["./src/features/pwa/*"]
     }
   },

@@ -6,7 +6,6 @@ import {
 } from "@/components/home-auth-card";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Logo } from "@/components/ui/logo";
-import { PwaStatusCard } from "@/pwa/components/pwa-status-card";
 
 export default function Home() {
   return (
@@ -29,8 +28,6 @@ export default function Home() {
         <Suspense fallback={<HomeAuthCardFallback />}>
           <HomeAuthCard />
         </Suspense>
-
-        <PwaStatusCard />
       </div>
     </main>
   );
