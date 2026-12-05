@@ -10,10 +10,14 @@ export const authClient = createAuthClient({
   plugins: [inferAdditionalFields<Auth>(), organizationClient()],
 });
 
-export const { signIn, signOut, useSession, getSession } = authClient;
+export const { signIn, signOut, getSession, organization } = authClient;
 
 export type ClientSession = typeof authClient.$Infer.Session;
 export type ClientUser = ClientSession["user"];
+export type ClientOrganization = typeof authClient.$Infer.Organization;
+export type ClientActiveOrganization =
+  typeof authClient.$Infer.ActiveOrganization;
+export type ClientOrganizationMember = typeof authClient.$Infer.Member;
 export type SocialSignInInput = Parameters<typeof authClient.signIn.social>[0];
 export type SocialSignInResult = Awaited<
   ReturnType<typeof authClient.signIn.social>

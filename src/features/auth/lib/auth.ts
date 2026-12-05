@@ -43,12 +43,21 @@ export const auth = betterAuth({
       clientSecret: env.GOOGLE_CLIENT_SECRET,
     },
   },
-  plugins: [organization(), nextCookies()],
+  plugins: [
+    organization({
+      allowUserToCreateOrganization: true,
+      creatorRole: "owner",
+    }),
+    nextCookies(),
+  ],
 });
 
 export type Auth = typeof auth;
 export type AuthSession = typeof auth.$Infer.Session;
 export type AuthUser = AuthSession["user"];
+export type AuthOrganization = typeof auth.$Infer.Organization;
+export type AuthActiveOrganization = typeof auth.$Infer.ActiveOrganization;
+export type AuthOrganizationMember = typeof auth.$Infer.Member;
 export type AuthSocialProvider = Extract<
   SocialProvider,
   keyof typeof auth.options.socialProviders
