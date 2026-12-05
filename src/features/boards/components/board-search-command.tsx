@@ -21,7 +21,7 @@ import { Icon } from "@/components/ui/icon";
 import {
   type BoardItem,
   filterBoardsByQuery,
-} from "@/features/boards/lib/board-types";
+} from "@/boards/lib/board-types";
 
 interface BoardSearchTriggerProps {
   disabled?: boolean;

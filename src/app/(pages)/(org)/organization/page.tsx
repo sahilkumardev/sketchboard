@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { requireWorkspaceContext } from "@/auth/lib/server-session";
 import { BoneyardSuspense } from "@/components/boneyard";
-import { getOrganizationBoards } from "@/features/boards/lib/boards-server";
+import { getOrganizationBoards } from "@/boards/lib/boards-server";
 import { OrganizationWorkspace } from "@/organization/components/organization-workspace";
 
 export const metadata: Metadata = {

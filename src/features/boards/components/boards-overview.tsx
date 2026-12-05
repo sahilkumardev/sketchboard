@@ -37,7 +37,7 @@ import {
   type BoardItem,
   type BoardSortOption,
   formatBoardTimestamp,
-} from "@/features/boards/lib/board-types";
+} from "@/boards/lib/board-types";
 
 interface BoardsOverviewProps {
   organizationName: string;

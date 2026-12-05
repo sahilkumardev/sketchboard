@@ -20,15 +20,15 @@ import {
   BoardDetailDialog,
   CreateBoardDialog,
   TrashedBoardDialog,
-} from "@/features/boards/components/board-dialogs";
-import { BoardSearchDialog } from "@/features/boards/components/board-search-command";
-import { BoardsOverview } from "@/features/boards/components/boards-overview";
+} from "@/boards/components/board-dialogs";
+import { BoardSearchDialog } from "@/boards/components/board-search-command";
+import { BoardsOverview } from "@/boards/components/boards-overview";
 import {
   BoardsSidebarActions,
   BoardsSidebarNav,
-} from "@/features/boards/components/boards-sidebar-nav";
-import { useBoardsState } from "@/features/boards/hooks/use-boards-state";
-import type { OrganizationBoardsData } from "@/features/boards/lib/board-types";
+} from "@/boards/components/boards-sidebar-nav";
+import { useBoardsState } from "@/boards/hooks/use-boards-state";
+import type { OrganizationBoardsData } from "@/boards/lib/board-types";
 import { OrganizationSidebar } from "@/organization/components/organization-sidebar";
 import {
   useActiveOrganization,

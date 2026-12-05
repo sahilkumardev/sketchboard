@@ -14,8 +14,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { BoardSearchTrigger } from "@/features/boards/components/board-search-command";
-import type { BoardItem } from "@/features/boards/lib/board-types";
+import { BoardSearchTrigger } from "@/boards/components/board-search-command";
+import type { BoardItem } from "@/boards/lib/board-types";
 
 interface BoardsSidebarActionsProps {
   hasActiveOrganization: boolean;

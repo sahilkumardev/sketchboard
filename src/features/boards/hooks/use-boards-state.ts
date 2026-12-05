@@ -2,13 +2,13 @@
 
 import * as React from "react";
 
-import { touchBoardAccessAction } from "@/features/boards/lib/board-actions";
+import { touchBoardAccessAction } from "@/boards/lib/board-actions";
 import {
   type BoardItem,
   type BoardSortOption,
   type OrganizationBoardsData,
   sortBoards,
-} from "@/features/boards/lib/board-types";
+} from "@/boards/lib/board-types";
 
 interface UseBoardsStateOptions {
   initialBoards: OrganizationBoardsData;

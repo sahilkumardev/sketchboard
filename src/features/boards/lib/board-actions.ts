@@ -8,12 +8,12 @@ import {
   type BoardActionResult,
   normalizeBoardTitle,
   validateBoardTitle,
-} from "@/features/boards/lib/board-types";
+} from "@/boards/lib/board-types";
 import {
   authorizeOrganizationMembership,
   findAuthorizedBoardForUser,
   serializeBoard,
-} from "@/features/boards/lib/boards-server";
+} from "@/boards/lib/boards-server";
 import type { Board } from "@/generated/client";
 import { database } from "@/lib/database";
 

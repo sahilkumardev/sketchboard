@@ -31,13 +31,13 @@ import {
   renameBoardAction,
   restoreBoardAction,
   trashBoardAction,
-} from "@/features/boards/lib/board-actions";
+} from "@/boards/lib/board-actions";
 import {
   BOARD_TITLE_MAX_LENGTH,
   type BoardItem,
   formatBoardTimestamp,
   validateBoardTitle,
-} from "@/features/boards/lib/board-types";
+} from "@/boards/lib/board-types";
 
 interface CreateBoardDialogProps {
   open: boolean;

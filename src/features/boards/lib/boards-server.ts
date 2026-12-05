@@ -7,7 +7,7 @@ import { getServerSession } from "@/auth/lib/server-session";
 import type {
   BoardItem,
   OrganizationBoardsData,
-} from "@/features/boards/lib/board-types";
+} from "@/boards/lib/board-types";
 import type { Board } from "@/generated/client";
 import { database } from "@/lib/database";
 
