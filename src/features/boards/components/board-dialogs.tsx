@@ -9,6 +9,19 @@ import {
 } from "@hugeicons/core-free-icons";
 import * as React from "react";
 
+import {
+  createBoardAction,
+  deleteBoardAction,
+  renameBoardAction,
+  restoreBoardAction,
+  trashBoardAction,
+} from "@/boards/lib/board-actions";
+import {
+  BOARD_TITLE_MAX_LENGTH,
+  type BoardItem,
+  formatBoardTimestamp,
+  validateBoardTitle,
+} from "@/boards/lib/board-types";
 import { InlineAlert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,19 +38,6 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import {
-  createBoardAction,
-  deleteBoardAction,
-  renameBoardAction,
-  restoreBoardAction,
-  trashBoardAction,
-} from "@/boards/lib/board-actions";
-import {
-  BOARD_TITLE_MAX_LENGTH,
-  type BoardItem,
-  formatBoardTimestamp,
-  validateBoardTitle,
-} from "@/boards/lib/board-types";
 
 interface CreateBoardDialogProps {
   open: boolean;

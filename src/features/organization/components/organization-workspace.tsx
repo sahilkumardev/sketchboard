@@ -6,16 +6,6 @@ import Link from "next/link";
 import type * as React from "react";
 
 import type { ClientOrganization } from "@/auth/lib/auth-client";
-import { InlineAlert } from "@/components/ui/alert";
-import { EntityAvatar } from "@/components/ui/avatar";
-import { buttonVariants } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
-import { Spinner } from "@/components/ui/spinner";
 import {
   BoardDetailDialog,
   CreateBoardDialog,
@@ -29,6 +19,16 @@ import {
 } from "@/boards/components/boards-sidebar-nav";
 import { useBoardsState } from "@/boards/hooks/use-boards-state";
 import type { OrganizationBoardsData } from "@/boards/lib/board-types";
+import { InlineAlert } from "@/components/ui/alert";
+import { EntityAvatar } from "@/components/ui/avatar";
+import { buttonVariants } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { Spinner } from "@/components/ui/spinner";
 import { OrganizationSidebar } from "@/organization/components/organization-sidebar";
 import {
   useActiveOrganization,

@@ -10,6 +10,13 @@ import {
 } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 
+import {
+  BOARD_SORT_LABELS,
+  BOARD_SORT_OPTIONS,
+  type BoardItem,
+  type BoardSortOption,
+  formatBoardTimestamp,
+} from "@/boards/lib/board-types";
 import { BoneyardSkeleton } from "@/components/boneyard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -31,13 +38,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/icon";
-import {
-  BOARD_SORT_LABELS,
-  BOARD_SORT_OPTIONS,
-  type BoardItem,
-  type BoardSortOption,
-  formatBoardTimestamp,
-} from "@/boards/lib/board-types";
 
 interface BoardsOverviewProps {
   organizationName: string;

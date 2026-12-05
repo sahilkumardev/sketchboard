@@ -10,6 +10,7 @@ import {
 import { cn } from "cn";
 import * as React from "react";
 
+import { type BoardItem, filterBoardsByQuery } from "@/boards/lib/board-types";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,10 +19,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
-import {
-  type BoardItem,
-  filterBoardsByQuery,
-} from "@/boards/lib/board-types";
 
 interface BoardSearchTriggerProps {
   disabled?: boolean;

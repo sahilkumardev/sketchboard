@@ -2,6 +2,8 @@
 
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 
+import { BoardSearchTrigger } from "@/boards/components/board-search-command";
+import type { BoardItem } from "@/boards/lib/board-types";
 import { BoneyardSkeleton } from "@/components/boneyard";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -14,8 +16,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { BoardSearchTrigger } from "@/boards/components/board-search-command";
-import type { BoardItem } from "@/boards/lib/board-types";
 
 interface BoardsSidebarActionsProps {
   hasActiveOrganization: boolean;
