@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import {
   Sidebar,
   SidebarContent,
@@ -16,8 +17,9 @@ import type {
   OrganizationWorkspace,
 } from "@/organization/lib/organization-cache";
 
-interface OrganizationSidebarProps
-  extends React.ComponentProps<typeof Sidebar> {
+interface OrganizationSidebarProps extends React.ComponentProps<
+  typeof Sidebar
+> {
   user: OrganizationMemberUser;
   workspace: OrganizationWorkspace;
   headerActions?: React.ReactNode;
@@ -51,6 +53,7 @@ export function OrganizationSidebar({
       <SidebarSeparator />
 
       <SidebarFooter className="p-2.5">
+        <ThemeSwitcher />
         <OrganizationSidebarFooter user={user} />
       </SidebarFooter>
     </Sidebar>

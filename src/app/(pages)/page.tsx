@@ -1,30 +1,17 @@
-import { BoneyardSuspense } from "@/components/boneyard";
-import { HomeAuthCard } from "@/components/home-auth-card";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { Logo } from "@/components/ui/logo";
+import type { Metadata } from "next";
+
+import { HomeCanvasShell } from "@/boards/components/home-canvas-shell";
+
+export const metadata: Metadata = {
+  description:
+    "Open an infinite Excalidraw canvas on SketchBoard for diagrams, architecture, and rough ideas.",
+};
 
 export default function Home() {
   return (
-    <main className="flex min-h-dvh w-full flex-col items-center justify-center bg-background px-6 py-12">
-      <div className="w-full max-w-lg space-y-6">
-        <header className="space-y-3">
-          <Logo variant="boxed" />
-          <div className="space-y-1">
-            <h1 className="text-balance text-2xl font-semibold tracking-tight text-foreground">
-              Auth status preview
-            </h1>
-            <p className="text-pretty text-sm text-muted-foreground">
-              Temporary home view for verifying Better Auth session state.
-            </p>
-          </div>
-        </header>
-
-        <ThemeSwitcher />
-
-        <BoneyardSuspense name="home-auth-card">
-          <HomeAuthCard />
-        </BoneyardSuspense>
-      </div>
+    <main className="relative h-dvh w-full overflow-hidden bg-background">
+      <h1 className="sr-only">SketchBoard canvas</h1>
+      <HomeCanvasShell />
     </main>
   );
 }
