@@ -16,7 +16,8 @@
       "!.claude",
       "!.grok",
       "!.agents",
-      "!src/generated"
+      "!src/generated",
+      "!src/bones"
     ]
   },
   "formatter": {

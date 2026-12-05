@@ -2,14 +2,29 @@ import {
   AlertCircleIcon,
   CheckmarkCircle02Icon,
   LogInIcon,
+  PlusSignIcon,
 } from "@hugeicons/core-free-icons";
-import Image from "next/image";
 import Link from "next/link";
 
 import { SignOutButton } from "@/auth/components/sign-out-button";
-import { getServerSession } from "@/auth/lib/get-server-session";
+import { getWorkspaceContext } from "@/auth/lib/server-session";
+import { EntityAvatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  DetailItem,
+  DetailList,
+} from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
+import { Separator } from "@/components/ui/separator";
+import { OrganizationSwitcher } from "@/organization/components/organization-switcher";
 
 function formatExpiry(date: Date): string {
   return `${new Intl.DateTimeFormat("en-US", {
@@ -19,160 +34,153 @@ function formatExpiry(date: Date): string {
   }).format(new Date(date))} UTC`;
 }
 
-function getUserInitial(name: string, email: string): string {
-  const source = name.trim() || email.trim();
-  return source ? source[0].toUpperCase() : "?";
-}
-
 export async function HomeAuthCard() {
-  const session = await getServerSession();
+  const { session, workspace } = await getWorkspaceContext();
 
   if (!session) {
     return (
-      <article
-        aria-labelledby="home-auth-heading"
-        className="w-full rounded-2xl border border-border bg-card p-6"
-      >
-        <header className="space-y-1.5">
-          <h2
-            id="home-auth-heading"
-            className="text-balance text-lg font-semibold tracking-tight text-foreground"
-          >
-            Not signed in
-          </h2>
-          <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
+      <Card aria-labelledby="home-auth-heading" className="w-full">
+        <CardHeader>
+          <CardTitle>
+            <h2
+              id="home-auth-heading"
+              className="text-balance text-lg font-semibold tracking-tight text-foreground"
+            >
+              Not signed in
+            </h2>
+          </CardTitle>
+          <CardDescription>
             Sign in with Google or GitHub to preview your active session
             details.
-          </p>
-        </header>
+          </CardDescription>
+        </CardHeader>
 
-        <footer className="mt-5 flex flex-wrap items-center gap-3">
+        <CardFooter className="flex-wrap gap-3">
           <Link
             href="/auth"
-            className={buttonVariants({ variant: "primary", size: "md" })}
+            className={buttonVariants({ variant: "default", size: "default" })}
           >
             <Icon icon={LogInIcon} size={18} strokeWidth={2} />
             <span>Sign in</span>
           </Link>
-        </footer>
-      </article>
+        </CardFooter>
+      </Card>
     );
   }
 
   const { user, session: activeSession } = session;
+  const { activeOrganization } = workspace;
   const expiresLabel = formatExpiry(activeSession.expiresAt);
-  const initial = getUserInitial(user.name, user.email);
 
   return (
-    <article
-      aria-labelledby="home-auth-heading"
-      className="w-full rounded-2xl border border-border bg-card p-6"
-    >
-      <header className="flex flex-wrap items-start justify-between gap-4">
+    <Card aria-labelledby="home-auth-heading" className="w-full">
+      <CardHeader className="gap-4">
         <div className="flex min-w-0 items-center gap-3.5">
-          {user.image ? (
-            <Image
-              src={user.image}
-              alt=""
-              width={44}
-              height={44}
-              unoptimized
-              referrerPolicy="no-referrer"
-              className="size-11 shrink-0 rounded-full object-cover outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-            />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-paper text-sm font-semibold text-foreground"
-            >
-              {initial}
-            </span>
-          )}
+          <EntityAvatar
+            src={user.image}
+            name={user.name}
+            fallbackText={user.email}
+            shape="circle"
+            size="lg"
+          />
 
           <div className="min-w-0 space-y-0.5">
-            <h2
-              id="home-auth-heading"
-              className="wrap-break-word text-base font-semibold tracking-tight text-foreground"
-            >
-              {user.name}
-            </h2>
-            <p className="break-all text-sm text-muted-foreground">
+            <CardTitle>
+              <h2
+                id="home-auth-heading"
+                className="text-balance wrap-break-word text-base font-semibold tracking-tight text-foreground"
+              >
+                {user.name}
+              </h2>
+            </CardTitle>
+            <CardDescription className="break-all text-sm">
               <bdi>{user.email}</bdi>
-            </p>
+            </CardDescription>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-paper px-2.5 py-1 text-xs font-medium text-foreground">
-          <Icon
-            icon={user.emailVerified ? CheckmarkCircle02Icon : AlertCircleIcon}
-            size={14}
-            strokeWidth={2}
-            className={user.emailVerified ? "text-foreground" : "text-accent"}
+        <CardAction>
+          <Badge variant="secondary">
+            <Icon
+              icon={
+                user.emailVerified ? CheckmarkCircle02Icon : AlertCircleIcon
+              }
+              size={14}
+              strokeWidth={2}
+              className={user.emailVerified ? "text-foreground" : "text-accent"}
+            />
+            <span>{user.emailVerified ? "Verified" : "Unverified"}</span>
+          </Badge>
+        </CardAction>
+      </CardHeader>
+
+      <CardContent className="space-y-6">
+        <DetailList>
+          <DetailItem label="User ID">
+            <span className="break-all font-mono">
+              <bdi>{user.id}</bdi>
+            </span>
+          </DetailItem>
+
+          <DetailItem label="Session ID">
+            <span className="break-all font-mono">
+              <bdi>{activeSession.id}</bdi>
+            </span>
+          </DetailItem>
+
+          <DetailItem label="Expires">
+            <span className="tabular-nums">{expiresLabel}</span>
+          </DetailItem>
+
+          <DetailItem label="Active organization">
+            {activeOrganization ? (
+              <span className="flex flex-col gap-0.5">
+                <span className="truncate font-medium">
+                  {activeOrganization.name}
+                </span>
+                <span className="break-all font-mono text-[11px] text-muted-foreground">
+                  <bdi>{activeOrganization.id}</bdi>
+                </span>
+              </span>
+            ) : (
+              <span className="font-mono">None</span>
+            )}
+          </DetailItem>
+        </DetailList>
+
+        <Separator />
+
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground">
+              Switch organization
+            </p>
+            <Link
+              href="/organization"
+              className="text-xs font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            >
+              Manage workspace
+            </Link>
+          </div>
+
+          <OrganizationSwitcher
+            workspace={workspace}
+            surface="paper"
+            align="start"
           />
-          <span>{user.emailVerified ? "Verified" : "Unverified"}</span>
-        </span>
-      </header>
-
-      <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="min-w-0 space-y-1 rounded-xl border border-border bg-paper px-3.5 py-2.5">
-          <dt className="text-xs font-medium text-muted-foreground">User ID</dt>
-          <dd className="break-all font-mono text-xs text-foreground">
-            <bdi>{user.id}</bdi>
-          </dd>
         </div>
+      </CardContent>
 
-        <div className="min-w-0 space-y-1 rounded-xl border border-border bg-paper px-3.5 py-2.5">
-          <dt className="text-xs font-medium text-muted-foreground">
-            Session ID
-          </dt>
-          <dd className="break-all font-mono text-xs text-foreground">
-            <bdi>{activeSession.id}</bdi>
-          </dd>
-        </div>
-
-        <div className="min-w-0 space-y-1 rounded-xl border border-border bg-paper px-3.5 py-2.5">
-          <dt className="text-xs font-medium text-muted-foreground">Expires</dt>
-          <dd className="text-xs text-foreground tabular-nums">
-            {expiresLabel}
-          </dd>
-        </div>
-
-        <div className="min-w-0 space-y-1 rounded-xl border border-border bg-paper px-3.5 py-2.5">
-          <dt className="text-xs font-medium text-muted-foreground">
-            Active organization
-          </dt>
-          <dd className="break-all font-mono text-xs text-foreground">
-            <bdi>{activeSession.activeOrganizationId ?? "None"}</bdi>
-          </dd>
-        </div>
-      </dl>
-
-      <footer className="mt-6">
+      <CardFooter className="flex-wrap items-start justify-between gap-3">
         <SignOutButton />
-      </footer>
-    </article>
-  );
-}
-
-export function HomeAuthCardFallback() {
-  return (
-    <section
-      aria-busy="true"
-      aria-label="Loading session details"
-      className="w-full rounded-2xl border border-border bg-card p-6"
-    >
-      <div className="flex items-center gap-3.5">
-        <div className="size-11 shrink-0 rounded-full bg-paper" />
-        <div className="flex-1 space-y-2">
-          <div className="h-4 w-36 rounded-md bg-paper" />
-          <div className="h-3.5 w-48 max-w-full rounded-md bg-paper" />
-        </div>
-      </div>
-
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="h-14 rounded-xl bg-paper" />
-        <div className="h-14 rounded-xl bg-paper" />
-      </div>
-    </section>
+        <Link
+          href="/create-organization"
+          className={buttonVariants({ variant: "outline", size: "default" })}
+        >
+          <Icon icon={PlusSignIcon} size={16} strokeWidth={2} />
+          <span>New organization</span>
+        </Link>
+      </CardFooter>
+    </Card>
   );
 }

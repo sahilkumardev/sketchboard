@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 
 import { AuthLayout } from "@/auth/components/auth-layout";
-import { AuthPanel, AuthPanelFallback } from "@/auth/components/auth-panel";
+import { AuthPanel } from "@/auth/components/auth-panel";
 import { sanitizeCallbackURL, takeFirstQueryValue } from "@/auth/lib/providers";
 import { getServerSession } from "@/auth/lib/server-session";
+import { BoneyardSuspense } from "@/components/boneyard";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -32,9 +32,9 @@ async function AuthContent({
 export default function AuthPage(props: PageProps<"/auth">) {
   return (
     <AuthLayout>
-      <Suspense fallback={<AuthPanelFallback />}>
+      <BoneyardSuspense name="auth-panel">
         <AuthContent searchParams={props.searchParams} />
-      </Suspense>
+      </BoneyardSuspense>
     </AuthLayout>
   );
 }

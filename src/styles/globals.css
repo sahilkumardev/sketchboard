@@ -125,6 +125,12 @@
     --tw-animation-duration: 0.01ms;
     animation-duration: 0.01ms;
   }
+
+  [data-boneyard-bone="true"],
+  [data-boneyard-overlay="true"] {
+    animation: none;
+    transition: none;
+  }
 }
 
 ::selection {

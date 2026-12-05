@@ -1,8 +1,8 @@
 "use client";
 
+import { cn } from "cn";
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
 import { useThemeToggle } from "@/providers/theme-provider-wrapper";
 
 export function ThemeSwitcher({
@@ -31,7 +31,7 @@ export function ThemeSwitcher({
         }
       }}
       className={cn(
-        "flex w-full cursor-pointer items-center gap-3 rounded-md border border-border bg-card px-3 py-2.5 text-start [-webkit-tap-highlight-color:transparent] transition-colors duration-150 ease-out hover:border-border-strong hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-50",
+        "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-start [-webkit-tap-highlight-color:transparent] transition-colors duration-150 ease-out hover:border-border-strong hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}

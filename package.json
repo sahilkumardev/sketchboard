@@ -16,7 +16,9 @@
     "script:clean:modules": "tsx scripts/clean-modules.mts",
     "g:docs": "repomix",
     "db:migrate": "prisma migrate dev",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "bones:build": "boneyard-js build",
+    "bones:watch": "boneyard-js build --watch"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -25,9 +27,11 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@t3-oss/env-nextjs": "0.13.11",
+    "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-query": "^5.108.4",
     "axis-logger": "1.0.0",
     "better-auth": "^1.7.29",
+    "boneyard-js": "^1.10.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "dotenv": "18.0.10",

@@ -1,0 +1,49 @@
+{
+  "breakpoints": {
+    "375": {
+      "name": "org-header-controls",
+      "viewportWidth": 327,
+      "width": 327,
+      "height": 40,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          40,
+          12
+        ]
+      ]
+    },
+    "768": {
+      "name": "org-header-controls",
+      "viewportWidth": 256,
+      "width": 256,
+      "height": 40,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          40,
+          12
+        ]
+      ]
+    },
+    "1280": {
+      "name": "org-header-controls",
+      "viewportWidth": 256,
+      "width": 256,
+      "height": 40,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          40,
+          12
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "breakpoints": [375, 768, 1280],
+  "out": "./src/bones",
+  "wait": 800,
+  "color": "#f4f4f4",
+  "darkColor": "#171717",
+  "animate": "shimmer",
+  "shimmerColor": "#fafafa",
+  "darkShimmerColor": "#232323",
+  "speed": "1.8s",
+  "shimmerAngle": 110,
+  "transition": 200,
+  "routes": ["/", "/auth", "/create-organization", "/organization"]
+}

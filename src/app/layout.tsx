@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
+import "@/bones/registry";
 import "@/styles/globals.css";
 
 import { FONT_CLASS_NAME } from "@/lib/fonts";
