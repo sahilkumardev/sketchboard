@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Geist, Geist_Mono } from "next/font/google";
 
 const geistSans = Geist({
@@ -10,5 +11,11 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+export const FONT_CLASS_NAME = cn(
+  "font-sans antialiased",
+  geistSans.variable,
+  geistMono.variable,
+);
 
 export { geistSans, geistMono };
