@@ -13,7 +13,6 @@ import { InlineAlert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useSocialSignIn } from "@/features/auth/hooks/use-social-sign-in";
 
 export function AuthPanel() {
@@ -92,26 +91,6 @@ export function AuthPanel() {
       </output>
 
       <InlineAlert message={errorMessage} surface="card" />
-    </section>
-  );
-}
-
-export function AuthPanelFallback() {
-  return (
-    <section
-      aria-busy="true"
-      aria-label="Loading sign-in options"
-      className="w-full space-y-6"
-    >
-      <div className="space-y-2">
-        <Skeleton className="h-8 w-56 rounded-md" />
-        <Skeleton className="h-5 w-72 max-w-full rounded-md" />
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-11 w-full border border-border bg-card" />
-        <Skeleton className="h-11 w-full border border-border bg-card" />
-      </div>
     </section>
   );
 }

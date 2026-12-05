@@ -1,9 +1,5 @@
-import { Suspense } from "react";
-
-import {
-  HomeAuthCard,
-  HomeAuthCardFallback,
-} from "@/components/home-auth-card";
+import { BoneyardSuspense } from "@/components/boneyard";
+import { HomeAuthCard } from "@/components/home-auth-card";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Logo } from "@/components/ui/logo";
 
@@ -25,9 +21,9 @@ export default function Home() {
 
         <ThemeSwitcher />
 
-        <Suspense fallback={<HomeAuthCardFallback />}>
+        <BoneyardSuspense name="home-auth-card">
           <HomeAuthCard />
-        </Suspense>
+        </BoneyardSuspense>
       </div>
     </main>
   );
