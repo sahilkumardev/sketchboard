@@ -1,17 +1,37 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { HomeCanvasShell } from "@/boards/components/home-canvas-shell";
+import { getServerSession } from "@/auth/lib/server-session";
+import {
+  GuestEditorLoadingFallback,
+  GuestEditorShell,
+} from "@/boards/components/guest-editor-shell";
 
 export const metadata: Metadata = {
   description:
     "Open an infinite Excalidraw canvas on SketchBoard for diagrams, architecture, and rough ideas.",
 };
 
-export default function Home() {
+async function HomeContent({
+  searchParams,
+}: Pick<PageProps<"/">, "searchParams">) {
+  const [session, resolvedSearchParams] = await Promise.all([
+    getServerSession(),
+    searchParams,
+  ]);
+
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-background">
-      <h1 className="sr-only">SketchBoard canvas</h1>
-      <HomeCanvasShell />
-    </main>
+    <GuestEditorShell
+      isAuthenticated={session !== null}
+      shouldPromptImport={resolvedSearchParams.importGuest === "1"}
+    />
+  );
+}
+
+export default function Home(props: PageProps<"/">) {
+  return (
+    <Suspense fallback={<GuestEditorLoadingFallback />}>
+      <HomeContent searchParams={props.searchParams} />
+    </Suspense>
   );
 }

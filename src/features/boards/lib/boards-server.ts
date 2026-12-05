@@ -5,6 +5,7 @@ import { cache } from "react";
 import type { AuthSession } from "@/auth/lib/auth";
 import { getServerSession } from "@/auth/lib/server-session";
 import type {
+  BoardEditorData,
   BoardItem,
   OrganizationBoardsData,
 } from "@/boards/lib/board-types";
@@ -24,6 +25,9 @@ export function serializeBoard(record: BoardRecord): BoardItem {
     organizationId: record.organizationId,
     createdById: record.createdById,
     createdByName: record.createdBy?.name ?? null,
+    canvasTheme: record.canvasTheme,
+    sketchPreset: record.sketchPreset,
+    elementsCount: record.elementsCount,
     lastAccessedAt: record.lastAccessedAt.toISOString(),
     trashedAt: record.trashedAt ? record.trashedAt.toISOString() : null,
     createdAt: record.createdAt.toISOString(),
@@ -119,6 +123,76 @@ export async function findAuthorizedBoardForUser(
 
   return board;
 }
+
+export const getAuthorizedBoardForCanvas = cache(
+  async (userId: string, boardId: string): Promise<BoardEditorData | null> => {
+    const cleanId = boardId.trim();
+    if (!cleanId) {
+      return null;
+    }
+
+    const board = await database.board.findUnique({
+      where: { id: cleanId },
+      include: {
+        organization: {
+          select: {
+            name: true,
+          },
+        },
+        boardFiles: {
+          select: {
+            fileId: true,
+          },
+        },
+        scene: {
+          select: {
+            elements: true,
+            settings: true,
+            version: true,
+            updatedAt: true,
+          },
+        },
+      },
+    });
+
+    if (!board) {
+      return null;
+    }
+
+    const membership = await database.member.findFirst({
+      where: {
+        organizationId: board.organizationId,
+        userId,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (!membership) {
+      return null;
+    }
+
+    return {
+      id: board.id,
+      title: board.title,
+      organizationId: board.organizationId,
+      organizationName: board.organization.name,
+      canvasTheme: board.canvasTheme,
+      sketchPreset: board.sketchPreset,
+      elementsCount: board.elementsCount,
+      trashedAt: board.trashedAt ? board.trashedAt.toISOString() : null,
+      updatedAt: board.updatedAt.toISOString(),
+      cloudFileIds: board.boardFiles.map((file) => file.fileId),
+      scene: {
+        elements: board.scene?.elements ?? [],
+        settings: board.scene?.settings ?? {},
+        version: board.scene?.version ?? 1,
+        updatedAt: (board.scene?.updatedAt ?? board.updatedAt).toISOString(),
+      },
+    };
+  },
+);
 
 export const getOrganizationBoards = cache(
   async (

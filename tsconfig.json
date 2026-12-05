@@ -23,6 +23,8 @@
       "@env": ["./env.ts"],
       "@/auth/*": ["./src/features/auth/*"],
       "@/boards/*": ["./src/features/boards/*"],
+      "@/cloudinary/*": ["./src/features/cloudinary/*"],
+      "@/icons/*": ["./src/features/icons/*"],
       "@/organization/*": ["./src/features/organization/*"],
       "@/pwa/*": ["./src/features/pwa/*"]
     }

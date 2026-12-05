@@ -17,9 +17,8 @@ import type {
   OrganizationWorkspace,
 } from "@/organization/lib/organization-cache";
 
-interface OrganizationSidebarProps extends React.ComponentProps<
-  typeof Sidebar
-> {
+interface OrganizationSidebarProps
+  extends React.ComponentProps<typeof Sidebar> {
   user: OrganizationMemberUser;
   workspace: OrganizationWorkspace;
   headerActions?: React.ReactNode;

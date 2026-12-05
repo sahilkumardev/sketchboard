@@ -1,9 +1,10 @@
 "use client";
 
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
+import Link from "next/link";
 
 import { BoardSearchTrigger } from "@/boards/components/board-search-command";
-import type { BoardItem } from "@/boards/lib/board-types";
+import { type BoardItem, buildBoardHref } from "@/boards/lib/board-types";
 import { BoneyardSkeleton } from "@/components/boneyard";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -101,6 +102,7 @@ export function BoardsSidebarNav({
                   <SidebarMenuItem key={board.id}>
                     <SidebarMenuButton
                       isActive={board.id === selectedBoardId}
+                      render={<Link href={buildBoardHref(board.id)} />}
                       onClick={() => {
                         setOpenMobile(false);
                         onSelectBoard(board);

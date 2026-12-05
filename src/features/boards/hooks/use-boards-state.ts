@@ -1,14 +1,17 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { touchBoardAccessAction } from "@/boards/lib/board-actions";
 import {
   type BoardItem,
   type BoardSortOption,
+  buildBoardHref,
   type OrganizationBoardsData,
   sortBoards,
 } from "@/boards/lib/board-types";
+import type { SketchPreset } from "@/generated/client";
 
 interface UseBoardsStateOptions {
   initialBoards: OrganizationBoardsData;
@@ -19,6 +22,7 @@ export function useBoardsState({
   initialBoards,
   activeOrganizationId,
 }: UseBoardsStateOptions) {
+  const router = useRouter();
   const [boardsState, setBoardsState] =
     React.useState<OrganizationBoardsData>(initialBoards);
   const [sortBy, setSortBy] = React.useState<BoardSortOption>("recent");
@@ -26,6 +30,7 @@ export function useBoardsState({
     null,
   );
   const [createDialogOpen, setCreateDialogOpen] = React.useState(false);
+  const [createPreset, setCreatePreset] = React.useState<SketchPreset>("BLANK");
   const [searchDialogOpen, setSearchDialogOpen] = React.useState(false);
   const [inspectedBoard, setInspectedBoard] = React.useState<{
     board: BoardItem;
@@ -124,6 +129,17 @@ export function useBoardsState({
     }));
   }
 
+  function openCreateDialogWithPreset(preset: SketchPreset = "BLANK") {
+    setCreatePreset(preset);
+    setCreateDialogOpen(true);
+  }
+
+  function inspectBoard(board: BoardItem, focusRename = false) {
+    setActionError(null);
+    setSelectedBoardId(board.id);
+    setInspectedBoard({ board, focusRename });
+  }
+
   function openBoard(board: BoardItem, focusRename = false) {
     setActionError(null);
     setSelectedBoardId(board.id);
@@ -139,8 +155,8 @@ export function useBoardsState({
     };
 
     patchActiveBoard(optimisticBoard);
-    setInspectedBoard({ board: optimisticBoard, focusRename: false });
-    setStatusMessage(`Opened "${board.title}".`);
+    setStatusMessage(`Opening "${board.title}"…`);
+    router.push(buildBoardHref(board.id));
 
     startTouchTransition(async () => {
       const result = await touchBoardAccessAction({ boardId: board.id });
@@ -150,13 +166,7 @@ export function useBoardsState({
       }
 
       if (result.board) {
-        const syncedBoard = result.board;
-        patchActiveBoard(syncedBoard);
-        setInspectedBoard((current) =>
-          current && current.board.id === syncedBoard.id
-            ? { ...current, board: syncedBoard }
-            : current,
-        );
+        patchActiveBoard(result.board);
       }
     });
   }
@@ -172,6 +182,8 @@ export function useBoardsState({
     setSelectedBoardId,
     createDialogOpen,
     setCreateDialogOpen,
+    createPreset,
+    openCreateDialogWithPreset,
     searchDialogOpen,
     setSearchDialogOpen,
     inspectedBoard,
@@ -182,6 +194,7 @@ export function useBoardsState({
     setStatusMessage,
     actionError,
     setActionError,
+    inspectBoard,
     openBoard,
     patchActiveBoard,
     patchTrashedBoard,

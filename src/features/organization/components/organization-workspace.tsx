@@ -3,6 +3,7 @@
 import { Building02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type * as React from "react";
 
 import type { ClientOrganization } from "@/auth/lib/auth-client";
@@ -18,7 +19,10 @@ import {
   BoardsSidebarNav,
 } from "@/boards/components/boards-sidebar-nav";
 import { useBoardsState } from "@/boards/hooks/use-boards-state";
-import type { OrganizationBoardsData } from "@/boards/lib/board-types";
+import {
+  buildBoardHref,
+  type OrganizationBoardsData,
+} from "@/boards/lib/board-types";
 import { InlineAlert } from "@/components/ui/alert";
 import { EntityAvatar } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
@@ -51,6 +55,7 @@ export function OrganizationWorkspace({
   workspace,
   initialBoards,
 }: OrganizationWorkspaceProps) {
+  const router = useRouter();
   const { data: organizations = [] } = useOrganizations(
     workspace.organizations,
   );
@@ -111,7 +116,7 @@ export function OrganizationWorkspace({
           <BoardsSidebarActions
             hasActiveOrganization={Boolean(activeOrganization)}
             onOpenSearch={() => boards.setSearchDialogOpen(true)}
-            onCreateBoard={() => boards.setCreateDialogOpen(true)}
+            onCreateBoard={() => boards.openCreateDialogWithPreset("BLANK")}
           />
         }
       >
@@ -152,10 +157,10 @@ export function OrganizationWorkspace({
               sortBy={boards.sortBy}
               onSortChange={boards.setSortBy}
               onOpenBoard={boards.openBoard}
-              onInspectForTrash={(board) =>
-                boards.setInspectedBoard({ board, focusRename: false })
+              onInspectBoard={boards.inspectBoard}
+              onCreateBoard={(preset = "BLANK") =>
+                boards.openCreateDialogWithPreset(preset)
               }
-              onCreateBoard={() => boards.setCreateDialogOpen(true)}
             />
           ) : organizations.length > 0 ? (
             <div className="space-y-4">
@@ -242,7 +247,7 @@ export function OrganizationWorkspace({
         boards={boards.sortedActiveBoards}
         hasActiveOrganization={Boolean(activeOrganization)}
         onSelectBoard={(board) => boards.openBoard(board, false)}
-        onCreateBoard={() => boards.setCreateDialogOpen(true)}
+        onCreateBoard={() => boards.openCreateDialogWithPreset("BLANK")}
       />
 
       {activeOrganization ? (
@@ -251,10 +256,12 @@ export function OrganizationWorkspace({
           onOpenChange={boards.setCreateDialogOpen}
           organizationId={activeOrganization.id}
           organizationName={activeOrganization.name}
+          initialPreset={boards.createPreset}
           onCreated={(board, message) => {
             boards.patchActiveBoard(board);
             boards.setSelectedBoardId(board.id);
             boards.setStatusMessage(message);
+            router.push(buildBoardHref(board.id));
           }}
         />
       ) : null}

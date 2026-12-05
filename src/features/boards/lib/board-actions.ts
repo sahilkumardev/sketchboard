@@ -2,6 +2,7 @@
 
 import { refresh, revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
+import { after } from "next/server";
 
 import { getServerSession } from "@/auth/lib/server-session";
 import {
@@ -14,7 +15,8 @@ import {
   findAuthorizedBoardForUser,
   serializeBoard,
 } from "@/boards/lib/boards-server";
-import type { Board } from "@/generated/client";
+import { deleteBoardAssetsFromCloudinary } from "@/cloudinary/server/board-asset-storage";
+import type { Board, CanvasTheme, SketchPreset } from "@/generated/client";
 import { database } from "@/lib/database";
 
 const ORGANIZATION_WORKSPACE_PATH = "/organization";
@@ -62,6 +64,8 @@ async function runAuthorizedBoardAction(
 export async function createBoardAction(input: {
   title: string;
   organizationId?: string | null;
+  canvasTheme?: CanvasTheme;
+  sketchPreset?: SketchPreset;
 }): Promise<BoardActionResult> {
   const titleError = validateBoardTitle(input?.title ?? "");
   if (titleError) {
@@ -89,6 +93,10 @@ export async function createBoardAction(input: {
     }
 
     const title = normalizeBoardTitle(input.title);
+    const canvasTheme: CanvasTheme = input.canvasTheme ?? "DOT";
+    const sketchPreset: SketchPreset = input.sketchPreset ?? "BLANK";
+    const initialSurface = canvasTheme === "CHALKBOARD" ? "DOT" : canvasTheme;
+    const initialMode = canvasTheme === "CHALKBOARD" ? "GREEN" : "LIGHT";
     const now = new Date();
 
     const created = await database.board.create({
@@ -96,7 +104,19 @@ export async function createBoardAction(input: {
         title,
         organizationId: authResult.organizationId,
         createdById: authResult.session.user.id,
+        canvasTheme,
+        sketchPreset,
         lastAccessedAt: now,
+        scene: {
+          create: {
+            elements: [],
+            settings: {
+              theme: initialSurface,
+              boardMode: initialMode,
+            },
+            version: 1,
+          },
+        },
       },
       include: {
         createdBy: {
@@ -306,9 +326,33 @@ export async function deleteBoardAction(input: {
         };
       }
 
+      const existingFiles = await database.boardFile.findMany({
+        where: { boardId: board.id },
+        select: { fileId: true },
+      });
+
       await database.board.delete({
         where: { id: board.id },
       });
+
+      const fileIdsToPurge = existingFiles.map((file) => file.fileId);
+      if (fileIdsToPurge.length > 0) {
+        after(async () => {
+          try {
+            await deleteBoardAssetsFromCloudinary({
+              organizationId: board.organizationId,
+              boardId: board.id,
+              fileIds: fileIdsToPurge,
+              removeEmptyFolder: true,
+            });
+          } catch (error: unknown) {
+            console.error(
+              "[cloudinary] failed to purge deleted board assets",
+              error,
+            );
+          }
+        });
+      }
 
       revalidateWorkspace();
 

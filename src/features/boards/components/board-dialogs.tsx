@@ -1,12 +1,15 @@
 "use client";
 
 import {
+  ArrowUpRight01Icon,
   Clock01Icon,
   Delete02Icon,
   PencilEdit01Icon,
   PlusSignIcon,
   RotateLeft01Icon,
 } from "@hugeicons/core-free-icons";
+import { cn } from "cn";
+import Link from "next/link";
 import * as React from "react";
 
 import {
@@ -19,12 +22,14 @@ import {
 import {
   BOARD_TITLE_MAX_LENGTH,
   type BoardItem,
+  buildBoardHref,
   formatBoardTimestamp,
+  STARTER_LAYOUT_OPTIONS,
   validateBoardTitle,
 } from "@/boards/lib/board-types";
 import { InlineAlert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { DetailItem, DetailList } from "@/components/ui/card";
 import {
   Dialog,
@@ -38,12 +43,21 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import type { CanvasTheme, SketchPreset } from "@/generated/client";
+
+const CANVAS_THEME_OPTIONS: readonly { value: CanvasTheme; label: string }[] = [
+  { value: "DOT", label: "Dot" },
+  { value: "GRID", label: "Grid" },
+  { value: "PLAIN", label: "Plain" },
+  { value: "CHALKBOARD", label: "Chalkboard" },
+];
 
 interface CreateBoardDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   organizationId: string;
   organizationName: string;
+  initialPreset?: SketchPreset;
   onCreated: (board: BoardItem, message: string) => void;
 }
 
@@ -52,14 +66,24 @@ export function CreateBoardDialog({
   onOpenChange,
   organizationId,
   organizationName,
+  initialPreset = "BLANK",
   onCreated,
 }: CreateBoardDialogProps) {
   const inputId = React.useId();
   const errorId = React.useId();
   const [title, setTitle] = React.useState("");
+  const [sketchPreset, setSketchPreset] =
+    React.useState<SketchPreset>(initialPreset);
+  const [canvasTheme, setCanvasTheme] = React.useState<CanvasTheme>("DOT");
   const [hasInteracted, setHasInteracted] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
+
+  React.useEffect(() => {
+    if (open) {
+      setSketchPreset(initialPreset);
+    }
+  }, [initialPreset, open]);
 
   function handleOpenChange(nextOpen: boolean) {
     if (isPending && !nextOpen) {
@@ -67,6 +91,8 @@ export function CreateBoardDialog({
     }
     if (nextOpen) {
       setTitle("");
+      setSketchPreset(initialPreset);
+      setCanvasTheme("DOT");
       setHasInteracted(false);
       setServerError(null);
     }
@@ -94,6 +120,8 @@ export function CreateBoardDialog({
       const result = await createBoardAction({
         title,
         organizationId,
+        canvasTheme,
+        sketchPreset,
       });
 
       if (!result.ok || !result.board) {
@@ -112,11 +140,11 @@ export function CreateBoardDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Create board</DialogTitle>
           <DialogDescription>
-            Add a new board inside{" "}
+            Add a new Excalidraw board inside{" "}
             <span className="font-medium text-foreground">
               {organizationName}
             </span>
@@ -148,6 +176,64 @@ export function CreateBoardDialog({
             <FieldError id={errorId}>{displayedError}</FieldError>
           </Field>
 
+          <fieldset className="space-y-2">
+            <legend className="text-xs font-medium text-foreground">
+              Starter layout
+            </legend>
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+              {STARTER_LAYOUT_OPTIONS.map((option) => {
+                const isSelected = sketchPreset === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    disabled={isPending}
+                    aria-pressed={isSelected}
+                    onClick={() => setSketchPreset(option.value)}
+                    className={cn(
+                      "cursor-pointer rounded-xl border px-3 py-2 text-start text-xs font-medium transition-colors duration-150",
+                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+                      isSelected
+                        ? "border-accent bg-accent/10 text-foreground"
+                        : "border-border bg-paper text-muted-foreground hover:border-border-strong hover:text-foreground",
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-2">
+            <legend className="text-xs font-medium text-foreground">
+              Canvas surface
+            </legend>
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+              {CANVAS_THEME_OPTIONS.map((option) => {
+                const isSelected = canvasTheme === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    disabled={isPending}
+                    aria-pressed={isSelected}
+                    onClick={() => setCanvasTheme(option.value)}
+                    className={cn(
+                      "cursor-pointer rounded-xl border px-3 py-2 text-center text-xs font-medium transition-colors duration-150",
+                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+                      isSelected
+                        ? "border-accent bg-accent/10 text-foreground"
+                        : "border-border bg-paper text-muted-foreground hover:border-border-strong hover:text-foreground",
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
           <DialogFooter>
             <Button
               type="button"
@@ -166,7 +252,7 @@ export function CreateBoardDialog({
               {!isPending ? (
                 <Icon icon={PlusSignIcon} size={16} strokeWidth={2} />
               ) : null}
-              <span>Create board</span>
+              <span>Create & open</span>
             </Button>
           </DialogFooter>
         </form>
@@ -297,8 +383,8 @@ export function BoardDetailDialog({
               </div>
               <DialogTitle className="pt-1">{board.title}</DialogTitle>
               <DialogDescription>
-                Access history and organization metadata are synced with
-                PostgreSQL. Interactive canvas editing is coming soon.
+                Board metadata, canvas surface, and scene revisions are synced
+                with PostgreSQL.
               </DialogDescription>
             </DialogHeader>
 
@@ -314,10 +400,13 @@ export function BoardDetailDialog({
                   {formatBoardTimestamp(board.updatedAt)}
                 </span>
               </DetailItem>
-              <DetailItem label="Created">
-                <span className="tabular-nums">
-                  {formatBoardTimestamp(board.createdAt)}
+              <DetailItem label="Elements">
+                <span className="font-mono tabular-nums">
+                  {board.elementsCount}
                 </span>
+              </DetailItem>
+              <DetailItem label="Surface">
+                <span className="font-mono uppercase">{board.canvasTheme}</span>
               </DetailItem>
               <DetailItem label="Created by">
                 <span>{board.createdByName ?? "Workspace member"}</span>
@@ -384,14 +473,24 @@ export function BoardDetailDialog({
                 <span>Move to trash</span>
               </Button>
 
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={isBusy}
-                onClick={() => onOpenChange(false)}
-              >
-                Done
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isBusy}
+                  onClick={() => onOpenChange(false)}
+                >
+                  Done
+                </Button>
+                <Link
+                  href={buildBoardHref(board.id)}
+                  onClick={() => onOpenChange(false)}
+                  className={buttonVariants({ variant: "accent" })}
+                >
+                  <span>Open canvas</span>
+                  <Icon icon={ArrowUpRight01Icon} size={16} strokeWidth={2} />
+                </Link>
+              </div>
             </DialogFooter>
           </>
         ) : null}

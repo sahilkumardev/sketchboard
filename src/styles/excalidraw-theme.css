@@ -1,0 +1,427 @@
+.sketchboard-canvas .excalidraw .layer-ui__wrapper__footer-left {
+  position: fixed;
+  top: 1rem;
+  left: 4.5rem;
+}
+
+.sketchboard-canvas .excalidraw,
+.sketchboard-canvas .excalidraw-wysiwyg {
+  letter-spacing: normal;
+  background-color: transparent;
+}
+
+.sketchboard-canvas .excalidraw {
+  --color-surface-canvas: transparent;
+  --color-primary: #d43b12;
+  --color-primary-darker: #b8320e;
+  --color-primary-darkest: #99290b;
+  --color-primary-light: #fdf0ec;
+  --color-primary-light-darker: #fbe2db;
+  --color-primary-hover: #df4d24;
+  --color-surface-primary-container: #fde8e1;
+  --color-on-primary-container: #7c1f08;
+  --color-brand-hover: #df4d24;
+  --color-brand-active: #b8320e;
+}
+
+.sketchboard-canvas .excalidraw.theme--dark {
+  --color-primary: #f45b30;
+  --color-primary-darker: #ff6e45;
+  --color-primary-darkest: #ff8664;
+  --color-primary-light: #3d1d14;
+  --color-primary-light-darker: #301710;
+  --color-primary-hover: #ff6e45;
+  --color-surface-primary-container: #4a2115;
+  --color-on-primary-container: #ffd8cc;
+  --color-brand-hover: #ff6e45;
+  --color-brand-active: #ff8664;
+}
+
+.sketchboard-canvas[data-board-mode="GREEN"] .excalidraw.theme--dark {
+  --island-bg-color: #172d26;
+  --color-surface-lowest: #13251f;
+  --color-surface-low: #172d26;
+  --color-surface-mid: #1d3830;
+  --color-surface-high: #24463c;
+  --color-surface-primary-container: #2e594c;
+  --button-hover-bg: #24463c;
+  --button-active-bg: #2e594c;
+  --default-border-color: rgba(230, 239, 234, 0.16);
+  --color-on-surface: #e6efea;
+  --color-primary: #8bd3b6;
+  --color-primary-darker: #6ec4a1;
+  --color-primary-darkest: #56b38e;
+  --color-primary-light: #2e594c;
+  --color-on-primary-container: #e6efea;
+  --color-brand-hover: #6ec4a1;
+  --color-brand-active: #56b38e;
+}
+
+.sketchboard-canvas .excalidraw .default-sidebar-trigger {
+  display: none;
+}
+
+.sketchboard-excalidraw-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lg-button-size, 2.25rem);
+  height: var(--lg-button-size, 2.25rem);
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--default-border-color);
+  background-color: var(--island-bg-color);
+  color: var(--color-on-surface);
+  box-shadow: var(--shadow-island);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .sketchboard-excalidraw-trigger {
+    width: 2.5rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketchboard-excalidraw-trigger {
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      scale 150ms ease-out;
+  }
+
+  .sketchboard-excalidraw-trigger:active {
+    scale: 0.96;
+  }
+}
+
+.sketchboard-excalidraw-trigger:hover {
+  background-color: var(--button-hover-bg);
+}
+
+.sketchboard-excalidraw-trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.sketchboard-excalidraw-popover {
+  position: absolute;
+  top: calc(var(--lg-button-size, 2.25rem) + 0.5rem);
+  right: 0;
+  z-index: 40;
+  width: 17.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--default-border-color);
+  background-color: var(--island-bg-color);
+  color: var(--color-on-surface);
+  box-shadow: var(--shadow-island);
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+.sketchboard-excalidraw-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.68;
+}
+
+.sketchboard-excalidraw-input {
+  width: 100%;
+  height: 2rem;
+  padding: 0 0.625rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--default-border-color);
+  background-color: var(--color-surface-low);
+  color: var(--color-on-surface);
+  font-size: 0.75rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+
+.sketchboard-excalidraw-input:focus {
+  border-color: var(--color-primary);
+}
+
+.sketchboard-excalidraw-option {
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--default-border-color);
+  background-color: var(--color-surface-low);
+  color: var(--color-on-surface);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.sketchboard-excalidraw-option:hover {
+  background-color: var(--button-hover-bg);
+}
+
+.sketchboard-excalidraw-option:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.sketchboard-excalidraw-option[data-active="true"] {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.sketchboard-excalidraw-divider {
+  border-top: 1px solid var(--default-border-color);
+}
+
+.sketchboard-excalidraw-sync-btn {
+  flex-shrink: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--default-border-color);
+  background-color: var(--color-surface-low);
+  color: var(--color-on-surface);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.sketchboard-excalidraw-sync-btn:hover:not(:disabled) {
+  background-color: var(--button-hover-bg);
+}
+
+.sketchboard-excalidraw-sync-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sketchboard-excalidraw-footer {
+  border-top: 1px solid var(--default-border-color);
+  background-color: var(--color-surface-low);
+  padding: 0.625rem 0.75rem;
+}
+
+.sketchboard-excalidraw-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-on-surface);
+  opacity: 0.85;
+  text-decoration: none;
+  transition: opacity 150ms ease;
+}
+
+.sketchboard-canvas .excalidraw a.sketchboard-excalidraw-link {
+  color: var(--color-on-surface);
+  text-decoration: none;
+}
+
+.sketchboard-excalidraw-link:hover,
+.sketchboard-canvas .excalidraw a.sketchboard-excalidraw-link:hover {
+  opacity: 1;
+  text-decoration: none;
+}
+
+.sketchboard-excalidraw-primary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  height: 2.125rem;
+  padding: 0 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 150ms ease;
+}
+
+.sketchboard-excalidraw-primary-btn:hover {
+  opacity: 0.92;
+}
+
+.sketchboard-excalidraw-primary-btn:focus-visible {
+  outline: 2px solid var(--color-on-surface);
+  outline-offset: 2px;
+}
+
+.sketchboard-canvas[data-board-mode="GREEN"]
+  .excalidraw.theme--dark
+  .sketchboard-excalidraw-primary-btn {
+  color: #13251f;
+}
+
+.sketchboard-icon-library-popover {
+  width: 17.5rem;
+}
+
+.sketchboard-icon-search-input {
+  width: 100%;
+  height: 2rem;
+  padding: 0 0.625rem 0 1.875rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--default-border-color);
+  background-color: var(--island-bg-color);
+  color: inherit;
+  font-size: 0.75rem;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+
+.sketchboard-icon-search-input:focus {
+  border-color: var(--color-primary);
+}
+
+.sketchboard-icon-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--default-border-color);
+  background-color: transparent;
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.sketchboard-icon-swatch-btn[data-active="true"] {
+  border-color: var(--color-primary);
+  background-color: var(--button-hover-bg);
+}
+
+.sketchboard-icon-grid-scroll {
+  max-height: 13.5rem;
+  overflow-y: auto;
+  padding-right: 0.125rem;
+  scrollbar-width: thin;
+}
+
+.sketchboard-icon-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background-color: transparent;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.sketchboard-icon-tile:hover,
+.sketchboard-icon-tile:focus-visible {
+  border-color: var(--default-border-color);
+  background-color: var(--button-hover-bg);
+}
+
+@media (min-width: 768px) {
+  .sketchboard-canvas .excalidraw .App-menu_left {
+    position: fixed;
+    top: auto;
+    bottom: 1rem;
+    left: 50%;
+    right: auto;
+    z-index: 6;
+    width: auto;
+    max-width: calc(100vw - 20rem);
+    max-height: none;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .sketchboard-canvas .excalidraw .App-menu_left .selected-shape-actions {
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+    padding: 0.5rem 0.625rem;
+    overflow-x: auto;
+    overflow-y: visible;
+    pointer-events: auto;
+    scrollbar-width: thin;
+  }
+
+  .sketchboard-canvas .excalidraw .App-menu_left .panelColumn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    width: max-content;
+  }
+
+  .sketchboard-canvas .excalidraw .App-menu_left .panelColumn > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding-right: 0.75rem;
+    border-right: 1px solid var(--default-border-color);
+  }
+
+  .sketchboard-canvas .excalidraw .App-menu_left .panelColumn > div:last-child {
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .sketchboard-canvas .excalidraw .App-menu_left .panelColumn h3 {
+    margin: 0 0 0.375rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0.72;
+  }
+
+  .sketchboard-canvas .excalidraw .App-menu_left .popover {
+    top: auto;
+    bottom: calc(100% + 0.625rem);
+  }
+
+  .sketchboard-canvas .excalidraw .App-menu_left .range-wrapper {
+    min-width: 6.5rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1180px) {
+  .sketchboard-canvas .excalidraw .App-menu_left {
+    bottom: 4.25rem;
+    max-width: calc(100vw - 2rem);
+  }
+}

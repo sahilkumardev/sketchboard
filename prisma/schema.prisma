@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated"
@@ -21,7 +20,6 @@ model User {
   members       Member[]
   invitations   Invitation[]
   boards        Board[]
-  workspace     workspace[]
 
   lastLoginMethod String?
 
@@ -88,7 +86,6 @@ model Organization {
   members     Member[]
   invitations Invitation[]
   boards      Board[]
-  workspace   workspace[]
 
   @@unique([slug])
   @@map("organization")
@@ -133,54 +130,42 @@ model Board {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdById    String?
   createdBy      User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  canvasTheme    CanvasTheme  @default(DOT)
+  sketchPreset   SketchPreset @default(BLANK)
+  elementsCount  Int          @default(0)
   lastAccessedAt DateTime     @default(now())
   trashedAt      DateTime?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
+  scene          BoardScene?
+  boardFiles     BoardFile[]
 
   @@index([organizationId, trashedAt])
   @@index([organizationId, lastAccessedAt])
   @@map("board")
 }
 
-model scene {
-  workspaceId String    @id
-  elements    Json      @default("[]")
-  settings    Json      @default("{}")
-  version     Int       @default(1)
-  updatedAt   DateTime
-  workspace   workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+model BoardScene {
+  boardId   String   @id
+  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  elements  Json     @default("[]")
+  settings  Json     @default("{}")
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@map("board_scene")
 }
 
-model workspace {
-  id             String           @id
-  slug           String           @unique
-  name           String
-  organizationId String
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime
-  canvasTheme    CanvasTheme      @default(DOT)
-  createdById    String?
-  deletedAt      DateTime?
-  elementsCount  Int              @default(0)
-  sketchPreset   SketchPreset     @default(BLANK)
-  scene          scene?
-  user           User?            @relation(fields: [createdById], references: [id])
-  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  workspace_file workspace_file[]
+model BoardFile {
+  boardId   String
+  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  fileId    String
+  mimeType  String
+  size      Int
+  createdAt DateTime @default(now())
 
-  @@index([organizationId, deletedAt, updatedAt(sort: Desc)])
-}
-
-model workspace_file {
-  workspaceId String
-  fileId      String
-  mimeType    String
-  size        Int
-  createdAt   DateTime  @default(now())
-  workspace   workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-
-  @@id([workspaceId, fileId])
+  @@id([boardId, fileId])
+  @@map("board_file")
 }
 
 enum CanvasTheme {
