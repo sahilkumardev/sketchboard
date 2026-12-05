@@ -17,6 +17,14 @@ export const authClient = createAuthClient({
 
 export const { signIn, signOut, getSession, organization } = authClient;
 
+export const workspaceQueryKeys = {
+  all: ["workspace"] as const,
+  session: () => [...workspaceQueryKeys.all, "session"] as const,
+  organizations: () => [...workspaceQueryKeys.all, "organizations"] as const,
+  activeOrganization: () =>
+    [...workspaceQueryKeys.all, "active-organization"] as const,
+};
+
 export type ClientSession = typeof authClient.$Infer.Session;
 export type ClientUser = ClientSession["user"];
 export type ClientOrganization = typeof authClient.$Infer.Organization;

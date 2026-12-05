@@ -4,8 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
-import { signOut } from "@/auth/lib/auth-client";
-import { workspaceKeys } from "@/features/auth/lib/workspace-client";
+import { signOut, workspaceQueryKeys } from "@/auth/lib/auth-client";
 
 export function useSignOut() {
   const queryClient = useQueryClient();
@@ -22,12 +21,14 @@ export function useSignOut() {
       return response.data;
     },
     onSuccess: async () => {
-      queryClient.setQueryData(workspaceKeys.session(), null);
-      queryClient.removeQueries({ queryKey: workspaceKeys.organizations() });
+      queryClient.setQueryData(workspaceQueryKeys.session(), null);
       queryClient.removeQueries({
-        queryKey: workspaceKeys.activeOrganization(),
+        queryKey: workspaceQueryKeys.organizations(),
       });
-      await queryClient.invalidateQueries({ queryKey: workspaceKeys.all });
+      queryClient.removeQueries({
+        queryKey: workspaceQueryKeys.activeOrganization(),
+      });
+      await queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.all });
 
       startTransition(() => {
         router.refresh();

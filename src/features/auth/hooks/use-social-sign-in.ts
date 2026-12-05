@@ -3,12 +3,12 @@
 import { useMutation } from "@tanstack/react-query";
 import * as React from "react";
 
+import { signIn } from "@/auth/lib/auth-client";
 import {
   AUTH_ERROR_CALLBACK_URL,
+  type SocialSignInVariables,
   sanitizeCallbackURL,
-  SocialSignInVariables,
 } from "@/auth/lib/providers";
-import { signIn } from "@/auth/lib/auth-client";
 
 export function useSocialSignIn() {
   const mutation = useMutation({
