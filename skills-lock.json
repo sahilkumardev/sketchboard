@@ -77,6 +77,20 @@
       "source": "jakubkrehel/skills",
       "sourceType": "github"
     },
+    "code-review": {
+      "commit": "4536c43243015826ff5a107fa6379f3f2419ae6c",
+      "computedHash": "0754aabfc90c431bd4c6136283c4f950deaec881673747d2e4ea01c5d6081e39",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "codebase-design": {
+      "commit": "4536c43243015826ff5a107fa6379f3f2419ae6c",
+      "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
+      "skillPath": "skills/engineering/codebase-design/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "create-auth": {
       "commit": "20c9e88a5c007461a703f1c213572b073196113e",
       "computedHash": "6f68253a5ab812aa8c9b70c57609aca763093a594e3b07163142e0fa7d64904a",
@@ -89,6 +103,13 @@
       "computedHash": "474160c9cdb36fa6e4a330ce6a97071cc890542a6d10edb8054d66f3a540f125",
       "skillPath": ".agents/skills/docs/SKILL.md",
       "source": "TanStack/ai",
+      "sourceType": "github"
+    },
+    "improve-codebase-architecture": {
+      "commit": "4536c43243015826ff5a107fa6379f3f2419ae6c",
+      "computedHash": "5d69191136d3a0d622ff3a4a07dfa96ec286326380946b8a5e335d5cb6f6b8bc",
+      "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "modern-web-guidance": {
