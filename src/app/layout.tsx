@@ -4,10 +4,7 @@ import "@/styles/globals.css";
 
 import { FONT_CLASS_NAME } from "@/lib/fonts";
 import { QueryProvider } from "@/providers/query-provider";
-import {
-  META_THEME_COLORS,
-  ThemeProviderWrapper,
-} from "@/providers/theme-provider-wrapper";
+import { META_THEME_COLORS } from "@/providers/theme-provider-wrapper";
 
 export const metadata: Metadata = {
   title: {
@@ -33,9 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={FONT_CLASS_NAME} suppressHydrationWarning>
       <body>
-        <ThemeProviderWrapper>
-          <QueryProvider>{children}</QueryProvider>
-        </ThemeProviderWrapper>
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );
