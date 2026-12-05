@@ -1,10 +1,11 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "cn";
 import type { ComponentProps } from "react";
 
-import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
-export const buttonVariants = cva(
+const baseButtonVariants = cva(
   [
     "inline-flex max-w-full cursor-pointer items-center justify-center border text-center font-medium tracking-[-0.01em]",
     "[-webkit-tap-highlight-color:transparent]",
@@ -17,7 +18,7 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary:
+        default:
           "border-transparent bg-primary text-primary-foreground shadow-xs forced-colors:border-[ButtonText] not-disabled:not-data-disabled:not-aria-disabled:hover:bg-primary/90",
         accent:
           "border-transparent bg-accent text-accent-foreground shadow-xs forced-colors:border-[ButtonText] not-disabled:not-data-disabled:not-aria-disabled:hover:bg-accent-hover",
@@ -27,14 +28,21 @@ export const buttonVariants = cva(
           "border-border-strong bg-transparent text-foreground forced-colors:border-[ButtonText] not-disabled:not-data-disabled:not-aria-disabled:hover:border-foreground/70 not-disabled:not-data-disabled:not-aria-disabled:hover:bg-paper",
         ghost:
           "border-transparent bg-transparent text-foreground not-disabled:not-data-disabled:not-aria-disabled:hover:bg-paper forced-colors:not-disabled:not-data-disabled:not-aria-disabled:hover:border-[ButtonText]",
+        destructive:
+          "border-accent/40 bg-accent/10 text-accent shadow-xs forced-colors:border-[ButtonText] not-disabled:not-data-disabled:not-aria-disabled:hover:bg-accent/15",
+        link: "border-transparent bg-transparent text-foreground underline decoration-border-strong underline-offset-4 not-disabled:not-data-disabled:not-aria-disabled:hover:text-accent not-disabled:not-data-disabled:not-aria-disabled:hover:decoration-accent",
       },
       size: {
-        sm: "min-h-9 gap-1.5 rounded-lg px-3.5 py-1.5 text-sm",
-        md: "min-h-10 gap-2 rounded-xl px-5 py-2 text-sm",
+        sm: "min-h-10 gap-1.5 rounded-lg px-3.5 py-2 text-sm",
+        default: "min-h-10 gap-2 rounded-xl px-5 py-2 text-sm",
         lg: "min-h-11 gap-2 rounded-xl px-6 py-2.5 text-base",
-        "icon-sm": "size-9 shrink-0 rounded-lg p-0 text-sm",
+        "icon-sm": "size-10 shrink-0 rounded-lg p-0 text-sm",
         icon: "size-10 shrink-0 rounded-xl p-0 text-sm",
         "icon-lg": "size-11 shrink-0 rounded-xl p-0 text-base",
+      },
+      pill: {
+        false: "",
+        true: "rounded-full px-7 py-3",
       },
       static: {
         false:
@@ -43,31 +51,46 @@ export const buttonVariants = cva(
       },
     },
     defaultVariants: {
-      variant: "primary",
-      size: "md",
+      variant: "default",
+      size: "default",
+      pill: false,
       static: false,
     },
   },
 );
 
-type ButtonVariantProps = VariantProps<typeof buttonVariants>;
+type ButtonVariantProps = VariantProps<typeof baseButtonVariants>;
 
 export type ButtonVariant = NonNullable<ButtonVariantProps["variant"]>;
 export type ButtonSize = NonNullable<ButtonVariantProps["size"]>;
 
+export function buttonVariants({
+  className,
+  ...props
+}: ButtonVariantProps & { className?: string } = {}) {
+  return cn(baseButtonVariants(props), className);
+}
+
 export type ButtonProps = ComponentProps<typeof ButtonPrimitive> &
-  ButtonVariantProps;
+  ButtonVariantProps & {
+    loading?: boolean;
+  };
 
 export function Button({
   className,
   variant,
   size,
+  pill,
   static: isStatic,
+  loading = false,
+  disabled,
+  children,
   ...props
 }: ButtonProps) {
   const variantClasses = buttonVariants({
     variant,
     size,
+    pill,
     static: isStatic,
   });
 
@@ -80,7 +103,11 @@ export function Button({
     <ButtonPrimitive
       data-slot="button"
       className={resolvedClassName}
+      disabled={disabled || loading}
       {...props}
-    />
+    >
+      {loading ? <Spinner /> : null}
+      {children}
+    </ButtonPrimitive>
   );
 }

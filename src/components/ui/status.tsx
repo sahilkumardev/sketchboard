@@ -1,6 +1,7 @@
+import { cn } from "cn";
 import type { ComponentProps, CSSProperties } from "react";
 
-import { cn } from "@/lib/utils";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 const SPLIT_MASK_STYLE: CSSProperties = {
   maskImage:
@@ -38,17 +39,12 @@ export function statusActionClass(
   variant: StatusActionVariant = "primary",
   className?: string,
 ) {
-  const base =
-    "inline-flex cursor-pointer items-center justify-center rounded-full px-7 py-3 text-sm font-medium [-webkit-tap-highlight-color:transparent] transition-[color,background-color,border-color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground not-disabled:active:scale-[0.96] motion-reduce:transition-colors motion-reduce:not-disabled:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50";
-
-  const variants: Record<StatusActionVariant, string> = {
-    primary:
-      "bg-accent text-accent-foreground hover:bg-accent-hover focus-visible:bg-accent-hover",
-    secondary:
-      "border border-border bg-card text-foreground hover:border-border-strong hover:bg-paper focus-visible:border-border-strong focus-visible:bg-paper",
-  };
-
-  return cn(base, variants[variant], className);
+  return buttonVariants({
+    variant: variant === "primary" ? "accent" : "secondary",
+    size: "lg",
+    pill: true,
+    className,
+  });
 }
 
 export function Status({ className, ...props }: ComponentProps<"main">) {
@@ -197,9 +193,9 @@ export function StatusActions({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-interface StatusButtonProps extends ComponentProps<"button"> {
+type StatusButtonProps = Omit<ComponentProps<typeof Button>, "variant"> & {
   variant?: StatusActionVariant;
-}
+};
 
 export function StatusButton({
   variant = "primary",
@@ -208,10 +204,13 @@ export function StatusButton({
   ...props
 }: StatusButtonProps) {
   return (
-    <button
+    <Button
       data-slot="status-button"
       type={type}
-      className={statusActionClass(variant, className)}
+      variant={variant === "primary" ? "accent" : "secondary"}
+      size="lg"
+      pill
+      className={className}
       {...props}
     />
   );
