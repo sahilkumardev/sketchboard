@@ -118,6 +118,13 @@
       "skillPath": "skills/tanstack-ai-migration/SKILL.md",
       "source": "TanStack/ai",
       "sourceType": "github"
+    },
+    "zustand-state-management": {
+      "commit": "14966c3024f48eea0386eb970b230ea0f4bebd33",
+      "computedHash": "5e4f472d17c95cf7e91614167c891a679386bde48014c20a83994685fc355918",
+      "skillPath": "plugins/zustand-state-management/skills/zustand-state-management/SKILL.md",
+      "source": "secondsky/claude-skills",
+      "sourceType": "github"
     }
   },
   "version": 2
