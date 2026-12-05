@@ -42,7 +42,6 @@ export function CreateOrganizationForm() {
   } = useCreateOrganization();
 
   const nameInputId = React.useId();
-  const nameHintId = React.useId();
   const nameErrorId = React.useId();
   const nameInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -138,9 +137,7 @@ export function CreateOrganizationForm() {
                   onChange={(event) => field.handleChange(event.target.value)}
                   onBlur={field.handleBlur}
                   aria-invalid={isInvalid ? "true" : "false"}
-                  aria-describedby={
-                    isInvalid ? `${nameHintId} ${nameErrorId}` : nameHintId
-                  }
+                  aria-describedby={isInvalid ? nameErrorId : undefined}
                 />
                 {isInvalid ? (
                   <FieldError

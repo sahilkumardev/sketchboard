@@ -16,6 +16,13 @@ import {
   workspaceQueryKeys,
 } from "@/auth/lib/auth-client";
 
+export interface OrganizationMemberUser {
+  id: string;
+  name: string;
+  email: string;
+  image?: string | null;
+}
+
 export interface OrganizationWorkspace {
   organizations: ClientOrganization[];
   activeOrganization: ClientActiveOrganization | null;

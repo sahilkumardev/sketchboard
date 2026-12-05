@@ -14,8 +14,8 @@ async function CreateOrganizationContent() {
   await requireServerSession("/create-organization");
 
   return (
-    <div>
-      <header className="space-y-1.5 mb-4">
+    <div className="w-full">
+      <header className="space-y-1.5">
         <h1 className="text-balance text-2xl font-semibold tracking-tight text-foreground">
           Create organization
         </h1>
@@ -23,7 +23,7 @@ async function CreateOrganizationContent() {
           Create a workspace and switch into it immediately across SketchBoard.
         </p>
       </header>
-      <Separator />
+      <Separator className="my-5" />
       <CreateOrganizationForm />
     </div>
   );
@@ -35,12 +35,11 @@ export default function CreateOrganizationPage() {
       id="main-content"
       className="mx-auto flex min-h-dvh w-full items-center justify-center px-6 py-10"
     >
-      <BoneyardSuspense
-        name="create-organization-form"
-        className="mx-auto w-full max-w-md"
-      >
-        <CreateOrganizationContent />
-      </BoneyardSuspense>
+      <div className="mx-auto w-full max-w-md">
+        <BoneyardSuspense name="create-organization-form" className="w-full">
+          <CreateOrganizationContent />
+        </BoneyardSuspense>
+      </div>
     </main>
   );
 }
