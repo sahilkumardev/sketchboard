@@ -1,31 +1,27 @@
-import {
-  SplitLoadingMark,
-  Status,
-  StatusContent,
-  StatusDots,
-  StatusHighlight,
-  StatusPrefix,
-  StatusTitle,
-  StatusVisual,
-} from "@/components/ui/status";
+import { LogoMark } from "@/components/ui/logo";
 
 export default function Loading() {
   return (
-    <Status>
-      <StatusDots />
+    <main className="flex min-h-dvh w-full flex-col items-center justify-center bg-background px-6 text-foreground">
+      <h1 className="sr-only">Loading SketchBoard</h1>
 
-      <StatusContent>
-        <progress aria-label="Loading workspace" className="sr-only" />
+      <div className="status-enter flex flex-col items-center gap-4">
+        <div className="flex size-11 items-center justify-center rounded-xl border border-border bg-card shadow-xs">
+          <LogoMark className="size-5 text-foreground" />
+        </div>
 
-        <StatusVisual>
-          <SplitLoadingMark />
-        </StatusVisual>
+        <progress
+          aria-label="Loading workspace"
+          className="sketchboard-loading-bar"
+        />
 
-        <StatusTitle>
-          <StatusPrefix>Preparing</StatusPrefix>{" "}
-          <StatusHighlight>your workspace</StatusHighlight>
-        </StatusTitle>
-      </StatusContent>
-    </Status>
+        <p
+          aria-hidden="true"
+          className="font-mono text-xs tracking-wide text-muted-foreground"
+        >
+          Loading…
+        </p>
+      </div>
+    </main>
   );
 }

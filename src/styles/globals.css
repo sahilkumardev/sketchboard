@@ -203,3 +203,71 @@ dialog::backdrop {
     background: var(--scrollbar-track);
   }
 }
+
+@keyframes loading-bar-indeterminate {
+  from {
+    inline-size: 36%;
+    margin-right: auto;
+    translate: -100%;
+  }
+
+  to {
+    inline-size: 36%;
+    margin-right: auto;
+    translate: 100cqi;
+  }
+}
+
+progress.sketchboard-loading-bar {
+  appearance: none;
+  border: 0 solid;
+  border-radius: 9999px;
+  overflow: clip;
+  container-type: inline-size;
+  inline-size: 7rem;
+  block-size: 3px;
+  background-color: var(--border);
+  --progress-bar-fill: var(--accent);
+  --progress-bar-duration: 1.4s;
+}
+
+progress.sketchboard-loading-bar:indeterminate {
+  --progress-bar-animation: loading-bar-indeterminate
+    var(--progress-bar-duration) infinite ease-in-out;
+}
+
+progress.sketchboard-loading-bar:dir(rtl):indeterminate {
+  --progress-bar-animation: loading-bar-indeterminate
+    var(--progress-bar-duration) infinite ease-in-out reverse;
+}
+
+progress.sketchboard-loading-bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.sketchboard-loading-bar::-webkit-progress-value {
+  background: var(--progress-bar-fill);
+  border-radius: 9999px;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+progress.sketchboard-loading-bar::-moz-progress-bar {
+  background: var(--progress-bar-fill);
+  border-radius: 9999px;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.sketchboard-loading-bar {
+    --progress-bar-duration: 8s;
+  }
+}
+
+@media (forced-colors: active) {
+  progress.sketchboard-loading-bar {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    outline: 1px solid CanvasText;
+    --progress-bar-fill: Highlight;
+  }
+}
