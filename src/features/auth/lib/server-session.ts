@@ -1,5 +1,6 @@
 import "server-only";
 
+import { env } from "@env";
 import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
@@ -11,7 +12,6 @@ import {
   type AuthSession,
   auth,
 } from "@/auth/lib/auth";
-import { MAX_REGISTERED_USERS } from "@/auth/lib/providers";
 import { database } from "@/lib/database";
 
 export interface WorkspaceOrganizationsData {
@@ -60,17 +60,26 @@ export const getServerSession = cache(
 
 export interface RegistrationLimitStatus {
   userCount: number;
-  maxUsers: number;
+  maxUsers: number | null;
   isRegistrationClosed: boolean;
 }
 
 export const getRegistrationLimitStatus = cache(
   async (): Promise<RegistrationLimitStatus> => {
+    const maxUsers = env.MAX_REGISTERED_USERS ?? null;
+    if (maxUsers === null) {
+      return {
+        userCount: 0,
+        maxUsers: null,
+        isRegistrationClosed: false,
+      };
+    }
+
     const userCount = await database.user.count();
     return {
       userCount,
-      maxUsers: MAX_REGISTERED_USERS,
-      isRegistrationClosed: userCount >= MAX_REGISTERED_USERS,
+      maxUsers,
+      isRegistrationClosed: userCount >= maxUsers,
     };
   },
 );

@@ -29,7 +29,10 @@ async function AuthContent({
   }
 
   return (
-    <AuthPanel isRegistrationClosed={registrationStatus.isRegistrationClosed} />
+    <AuthPanel
+      isRegistrationClosed={registrationStatus.isRegistrationClosed}
+      maxRegisteredUsers={registrationStatus.maxUsers}
+    />
   );
 }
 

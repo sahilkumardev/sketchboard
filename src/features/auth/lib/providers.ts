@@ -6,7 +6,6 @@ import type { SocialSignInInput } from "@/features/auth/lib/auth-client";
 
 export const DEFAULT_AUTH_CALLBACK_URL = "/";
 export const AUTH_ERROR_CALLBACK_URL = "/auth";
-export const MAX_REGISTERED_USERS = 2;
 export const USER_LIMIT_ERROR_CODE = "user_limit_reached";
 
 export interface SocialProviderItem {
@@ -88,7 +87,7 @@ export function getAuthErrorMessage(
     case "unable_to_create_user":
       return "Unable to finish setting up your account. Try again.";
     case USER_LIMIT_ERROR_CODE:
-      return `New registrations are closed (${MAX_REGISTERED_USERS}-user limit reached). Existing members can still sign in.`;
+      return "New registrations are currently closed. Existing members can still sign in.";
     default:
       return "Unable to sign in. Choose a provider to try again.";
   }

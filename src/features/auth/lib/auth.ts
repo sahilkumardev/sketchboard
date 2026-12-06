@@ -6,10 +6,7 @@ import { nextCookies } from "better-auth/next-js";
 import { lastLoginMethod, organization } from "better-auth/plugins";
 import type { SocialProvider } from "better-auth/social-providers";
 
-import {
-  MAX_REGISTERED_USERS,
-  USER_LIMIT_ERROR_CODE,
-} from "@/auth/lib/providers";
+import { USER_LIMIT_ERROR_CODE } from "@/auth/lib/providers";
 import { database } from "@/lib/database";
 
 const trustedOrigins = Array.from(
@@ -42,11 +39,16 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async () => {
+          const maxUsers = env.MAX_REGISTERED_USERS;
+          if (maxUsers === undefined) {
+            return;
+          }
+
           const userCount = await database.user.count();
-          if (userCount >= MAX_REGISTERED_USERS) {
+          if (userCount >= maxUsers) {
             throw new APIError("FORBIDDEN", {
               code: USER_LIMIT_ERROR_CODE,
-              message: `Registration is closed because the ${MAX_REGISTERED_USERS}-user limit has been reached.`,
+              message: `Registration is closed because the ${maxUsers}-user limit has been reached.`,
             });
           }
         },

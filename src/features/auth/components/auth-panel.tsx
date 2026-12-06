@@ -6,7 +6,6 @@ import * as React from "react";
 import { authClient } from "@/auth/lib/auth-client";
 import {
   getAuthErrorMessage,
-  MAX_REGISTERED_USERS,
   SOCIAL_PROVIDERS,
   sanitizeCallbackURL,
 } from "@/auth/lib/providers";
@@ -18,8 +17,10 @@ import { useSocialSignIn } from "@/features/auth/hooks/use-social-sign-in";
 
 export function AuthPanel({
   isRegistrationClosed = false,
+  maxRegisteredUsers = null,
 }: {
   isRegistrationClosed?: boolean;
+  maxRegisteredUsers?: number | null;
 }) {
   const searchParams = useSearchParams();
   const {
@@ -56,9 +57,9 @@ export function AuthPanel({
 
       {isRegistrationClosed ? (
         <output className="mt-4 block rounded-xl border border-black/10 bg-black/[0.03] px-3.5 py-2.5 text-xs leading-relaxed text-black/75">
-          New registrations are closed ({MAX_REGISTERED_USERS}/
-          {MAX_REGISTERED_USERS} users registered). Existing workspace members
-          can still sign in.
+          {maxRegisteredUsers !== null
+            ? `New registrations are closed (${maxRegisteredUsers}/${maxRegisteredUsers} users registered). Existing workspace members can still sign in.`
+            : "New registrations are currently closed. Existing workspace members can still sign in."}
         </output>
       ) : null}
 
