@@ -4,9 +4,9 @@ import {
   PWA_CACHE_PREFIX,
   PWA_NOTIFICATION_BADGE_PATH,
   PWA_NOTIFICATION_ICON_PATH,
-  PWA_OFFLINE_PATH,
   PWA_PRECACHE_URLS,
   PWA_SHELL_CACHE,
+  PWA_START_URL,
   PWA_SW_MESSAGE_TYPES,
   PWA_SW_PATH_PREFIX,
 } from "@/pwa/lib/constants";
@@ -114,6 +114,35 @@ function resolveSameOriginUrl(rawUrl: unknown): string {
   }
 }
 
+async function warmShellStaticAssets(html: string): Promise<void> {
+  const matches = html.matchAll(/\/_next\/static\/[^\s"'<>\\]+?\.(?:js|css)/g);
+  const assetPaths = new Set<string>();
+  for (const match of matches) {
+    if (match[0]) {
+      assetPaths.add(match[0]);
+    }
+  }
+
+  if (assetPaths.size === 0) {
+    return;
+  }
+
+  const assetCache = await caches.open(PWA_ASSET_CACHE);
+  await Promise.allSettled(
+    Array.from(assetPaths, async (assetPath) => {
+      const existing = await assetCache.match(assetPath);
+      if (existing) {
+        return;
+      }
+
+      const response = await fetch(assetPath);
+      if (isSafeCacheableResponse(response)) {
+        await assetCache.put(assetPath, response);
+      }
+    }),
+  );
+}
+
 async function precacheShell(): Promise<void> {
   const cache = await caches.open(PWA_SHELL_CACHE);
 
@@ -122,7 +151,11 @@ async function precacheShell(): Promise<void> {
       const request = new Request(url, { cache: "reload" });
       const response = await fetch(request);
       if (isSafeCacheableResponse(response)) {
-        await cache.put(url, response);
+        await cache.put(url, response.clone());
+        if (url === PWA_START_URL) {
+          const html = await response.text();
+          await warmShellStaticAssets(html);
+        }
       }
     }),
   );
@@ -145,16 +178,17 @@ async function handleNavigationRequest(request: Request): Promise<Response> {
   try {
     const response = await fetch(request);
     if (
-      requestUrl.pathname === PWA_OFFLINE_PATH &&
+      requestUrl.pathname === PWA_START_URL &&
       isSafeCacheableResponse(response)
     ) {
       const shellCache = await caches.open(PWA_SHELL_CACHE);
-      await shellCache.put(PWA_OFFLINE_PATH, response.clone());
+      await shellCache.put(PWA_START_URL, response.clone());
     }
     return response;
   } catch {
-    const cachedOffline = await caches.match(PWA_OFFLINE_PATH);
-    return cachedOffline ?? Response.error();
+    const shellCache = await caches.open(PWA_SHELL_CACHE);
+    const cachedRoot = await shellCache.match(PWA_START_URL);
+    return cachedRoot ?? Response.error();
   }
 }
 

@@ -53,7 +53,7 @@ Thanks for helping improve SketchBoard ([sketchboard.axisbuddy.com](https://sket
 
 ## Project Structure
 
-- `src/app/`: App Router pages (`/`, `/auth`, `/organization`, `/boards/[boardId]`, `/create-organization`, `/offline`, `/privacy`) and API routes (`/api/auth/[...all]`, `/api/boards/...`, `/api/icons/search`).
+- `src/app/`: App Router pages (`/`, `/auth`, `/organization`, `/boards/[boardId]`, `/create-organization`, `/privacy`) and API routes (`/api/auth/[...all]`, `/api/boards/...`, `/api/icons/search`).
 - `src/features/`: Feature modules (`auth`, `boards`, `cloudinary`, `icons`, `organization`, `pwa`).
 - `src/components/`: Shared UI primitives (Base UI wrappers, Boneyard skeletons, status views, theme switcher).
 - `src/lib/` and `src/providers/`: Prisma database singleton, font loading, React Query, and theme providers.

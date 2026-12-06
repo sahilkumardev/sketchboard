@@ -2,7 +2,11 @@
 
 import { MainMenu, WelcomeScreen } from "@excalidraw/excalidraw";
 import {
+  FlowConnectionIcon,
+  Flowchart01Icon,
+  HierarchySquare01Icon,
   Layers01Icon,
+  LayoutTemplateIcon,
   LogInIcon,
   Shield01Icon,
 } from "@hugeicons/core-free-icons";
@@ -18,9 +22,25 @@ import { useCanvasShortcuts } from "@/boards/hooks/use-canvas-shortcuts";
 import { useGuestCanvasEngine } from "@/boards/hooks/use-guest-canvas-engine";
 import { WORKSPACE_ROOT_PATH } from "@/boards/lib/board-types";
 import { createGuestEditorStore } from "@/boards/store/guest-editor-store";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconType } from "@/components/ui/icon";
 import { SplitLoadingMark } from "@/components/ui/status";
+import type { SketchPreset } from "@/generated/client";
 import { HugeiconsLibraryMenu } from "@/icons/components/hugeicons-library-menu";
+
+const STARTER_TEMPLATE_ITEMS: readonly {
+  preset: Exclude<SketchPreset, "BLANK">;
+  label: string;
+  icon: IconType;
+}[] = [
+  { preset: "WIREFRAME", label: "Wireframe", icon: LayoutTemplateIcon },
+  {
+    preset: "ARCHITECTURE",
+    label: "Architecture",
+    icon: HierarchySquare01Icon,
+  },
+  { preset: "FLOWCHART", label: "Flowchart", icon: Flowchart01Icon },
+  { preset: "MINDMAP", label: "Mind map", icon: FlowConnectionIcon },
+] as const;
 
 interface GuestEditorClientProps {
   isAuthenticated: boolean;
@@ -44,6 +64,7 @@ export default function GuestEditorClient({
     getExcalidrawApi,
     changeGuestBoardMode,
     clearGuestCanvas,
+    insertStarterPreset,
     startSignInFlow,
     promoteGuestBoardToWorkspace,
   } = useGuestCanvasEngine({
@@ -110,8 +131,75 @@ export default function GuestEditorClient({
             onSceneChange={handleExcalidrawSceneChange}
             renderTopRightUI={renderTopRightMenu}
             menuItems={
-              <MainMenu.Group title="SketchBoard">
-                <MainMenu.Item
+              <>
+                <MainMenu.Group title="Templates">
+                  {STARTER_TEMPLATE_ITEMS.map((template) => (
+                    <MainMenu.Item
+                      key={template.preset}
+                      icon={
+                        <Icon
+                          icon={template.icon}
+                          size={16}
+                          strokeWidth={1.75}
+                        />
+                      }
+                      onSelect={() => {
+                        insertStarterPreset(template.preset);
+                      }}
+                    >
+                      {template.label}
+                    </MainMenu.Item>
+                  ))}
+                </MainMenu.Group>
+                <MainMenu.Group title="SketchBoard">
+                  <MainMenu.Item
+                    icon={
+                      <Icon
+                        icon={isAuthenticated ? Layers01Icon : LogInIcon}
+                        size={16}
+                        strokeWidth={1.75}
+                      />
+                    }
+                    onSelect={() => {
+                      if (isAuthenticated) {
+                        router.push(WORKSPACE_ROOT_PATH);
+                      } else {
+                        void startSignInFlow();
+                      }
+                    }}
+                  >
+                    {isAuthenticated ? "Workspace boards" : "Sign in"}
+                  </MainMenu.Item>
+                  <MainMenu.Item
+                    icon={
+                      <Icon icon={Shield01Icon} size={16} strokeWidth={1.75} />
+                    }
+                    onSelect={() => {
+                      router.push("/privacy");
+                    }}
+                  >
+                    Privacy
+                  </MainMenu.Item>
+                </MainMenu.Group>
+              </>
+            }
+            welcomeActions={
+              <>
+                <WelcomeScreen.Center.MenuItem
+                  icon={
+                    <Icon
+                      icon={LayoutTemplateIcon}
+                      size={16}
+                      strokeWidth={1.75}
+                    />
+                  }
+                  onSelect={() => {
+                    insertStarterPreset("WIREFRAME");
+                  }}
+                >
+                  Create wireframe
+                </WelcomeScreen.Center.MenuItem>
+                <WelcomeScreen.Center.MenuItem
                   icon={
                     <Icon
                       icon={isAuthenticated ? Layers01Icon : LogInIcon}
@@ -127,41 +215,11 @@ export default function GuestEditorClient({
                     }
                   }}
                 >
-                  {isAuthenticated ? "Workspace boards" : "Sign in"}
-                </MainMenu.Item>
-                <MainMenu.Item
-                  icon={
-                    <Icon icon={Shield01Icon} size={16} strokeWidth={1.75} />
-                  }
-                  onSelect={() => {
-                    router.push("/privacy");
-                  }}
-                >
-                  Privacy
-                </MainMenu.Item>
-              </MainMenu.Group>
-            }
-            welcomeActions={
-              <WelcomeScreen.Center.MenuItem
-                icon={
-                  <Icon
-                    icon={isAuthenticated ? Layers01Icon : LogInIcon}
-                    size={16}
-                    strokeWidth={1.75}
-                  />
-                }
-                onSelect={() => {
-                  if (isAuthenticated) {
-                    router.push(WORKSPACE_ROOT_PATH);
-                  } else {
-                    void startSignInFlow();
-                  }
-                }}
-              >
-                {isAuthenticated
-                  ? "Open workspace boards"
-                  : "Sign in to SketchBoard"}
-              </WelcomeScreen.Center.MenuItem>
+                  {isAuthenticated
+                    ? "Open workspace boards"
+                    : "Sign in to SketchBoard"}
+                </WelcomeScreen.Center.MenuItem>
+              </>
             }
           />
         ) : (

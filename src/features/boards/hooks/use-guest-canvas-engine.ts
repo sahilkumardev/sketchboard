@@ -35,6 +35,7 @@ import {
   type ExcalidrawSceneElements,
   type ExcalidrawSceneFiles,
   extractPersistableSceneSettings,
+  insertStarterPresetIntoExcalidraw,
   restorePersistedElementsForExcalidraw,
   serializeActiveElementsForStorage,
   toCachedBoardFile,
@@ -60,6 +61,7 @@ import {
   readMultipleLocalBoardFiles,
   writeLocalBoardFile,
 } from "@/cloudinary/lib/local-file-cache";
+import type { SketchPreset } from "@/generated/client";
 
 const GUEST_BOARD_ID = "guest-local";
 const GUEST_IMPORT_RETURN_URL = "/?importGuest=1";
@@ -514,6 +516,18 @@ export function useGuestCanvasEngine(params: {
     );
   }, [clearScheduledLocalSave, persistGuestSnapshot, router]);
 
+  const insertStarterPreset = useCallback(
+    (preset: Exclude<SketchPreset, "BLANK">) => {
+      const api = excalidrawApiRef.current;
+      if (!api) {
+        return;
+      }
+
+      insertStarterPresetIntoExcalidraw({ api, preset });
+    },
+    [],
+  );
+
   const promoteGuestBoardToWorkspace = useCallback(
     async (rawBoardTitle: string) => {
       const snapshot = latestSnapshotRef.current;
@@ -684,6 +698,7 @@ export function useGuestCanvasEngine(params: {
     changeGuestCanvasTheme,
     changeGuestBoardMode,
     clearGuestCanvas,
+    insertStarterPreset,
     startSignInFlow,
     promoteGuestBoardToWorkspace,
   };

@@ -6,7 +6,6 @@ export const PWA_DESCRIPTION =
 export const PWA_MANIFEST_ID = "/";
 export const PWA_START_URL = "/";
 export const PWA_SCOPE = "/";
-export const PWA_OFFLINE_PATH = "/offline";
 
 export const PWA_BACKGROUND_COLOR = "#0a0a0a";
 export const PWA_THEME_COLOR = "#0a0a0a";
@@ -42,13 +41,13 @@ export const PWA_ICONS = [
   },
 ];
 
-export const PWA_CACHE_VERSION = "v1";
+export const PWA_CACHE_VERSION = "v2";
 export const PWA_CACHE_PREFIX = "sketchboard-";
 export const PWA_SHELL_CACHE = `${PWA_CACHE_PREFIX}shell-${PWA_CACHE_VERSION}`;
 export const PWA_ASSET_CACHE = `${PWA_CACHE_PREFIX}assets-${PWA_CACHE_VERSION}`;
 
 export const PWA_PRECACHE_URLS = [
-  PWA_OFFLINE_PATH,
+  PWA_START_URL,
   "/icons/icon-192x192.png",
   "/icons/icon-512x512.png",
   "/icons/icon-maskable-192x192.png",

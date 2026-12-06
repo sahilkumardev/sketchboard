@@ -15,7 +15,7 @@ export function OfflineBanner() {
     if (isOffline) {
       wasOfflineRef.current = true;
       setLiveAnnouncement(
-        "You are offline. Pending requests will retry automatically when you reconnect.",
+        "You are offline. You can keep creating wireframes locally; cloud sync will resume when you reconnect.",
       );
       return;
     }
@@ -46,7 +46,7 @@ export function OfflineBanner() {
               <span className="font-semibold">Offline</span>
               <span className="text-muted-foreground">
                 {" "}
-                — pending requests will retry when reconnected.
+                — drawing locally; sync resumes when reconnected.
               </span>
             </p>
           </div>

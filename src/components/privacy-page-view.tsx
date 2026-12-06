@@ -98,15 +98,16 @@ const STORAGE_ROWS: StorageRow[] = [
   },
   {
     mechanism: "Service worker cache",
-    purpose: "Stores icons, static assets, and the /offline fallback page.",
-    scope: "Local cache (sketchboard-shell-v1, sketchboard-assets-v1)",
-    control: "Use Reset offline cache or browser storage settings",
+    purpose:
+      "Stores the app shell (/), icons, and static assets for offline drawing.",
+    scope: "Local cache (sketchboard-shell-v2, sketchboard-assets-v2)",
+    control: "Clear site data in your browser storage settings",
   },
   {
     mechanism: "Connectivity HEAD check",
-    purpose: "Detects reconnection while offline so pending navigations retry.",
+    purpose: "Detects reconnection while offline so pending requests retry.",
     scope: "Same-origin request only; stops when online",
-    control: "Automatic while /offline or offline state is active",
+    control: "Automatic while offline",
   },
 ];
 
@@ -131,12 +132,6 @@ export function PrivacyPageView() {
           <Logo variant="boxed" size="sm" />
 
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/offline"
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
-            >
-              Offline status
-            </Link>
             <Link
               href="/"
               className={buttonVariants({ variant: "secondary", size: "sm" })}
@@ -420,14 +415,8 @@ export function PrivacyPageView() {
                     <strong className="font-semibold text-foreground">
                       Clear offline cache:
                     </strong>{" "}
-                    Refresh or wipe locally cached app-shell files from the{" "}
-                    <Link
-                      href="/offline"
-                      className="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-                    >
-                      offline status page
-                    </Link>{" "}
-                    or your browser’s site storage controls.
+                    Clear locally cached app-shell files anytime from your
+                    browser’s site storage controls.
                   </li>
                 </ul>
               </section>
@@ -466,12 +455,6 @@ export function PrivacyPageView() {
               className="underline decoration-border-strong underline-offset-4 transition-colors duration-150 hover:text-foreground hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               Sign in
-            </Link>
-            <Link
-              href="/offline"
-              className="underline decoration-border-strong underline-offset-4 transition-colors duration-150 hover:text-foreground hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-            >
-              Offline status
             </Link>
           </nav>
         </div>

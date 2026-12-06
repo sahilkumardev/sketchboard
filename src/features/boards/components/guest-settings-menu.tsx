@@ -9,9 +9,11 @@ import {
   Loading03Icon,
   Menu01Icon,
   Tick02Icon,
+  WifiOff01Icon,
 } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import Link from "next/link";
+import { useOffline } from "next/offline";
 import { useCallback, useId, useRef, useState } from "react";
 import { useStore } from "zustand";
 
@@ -39,7 +41,10 @@ interface GuestSettingsMenuProps {
   onOpenSaveDialog: () => void;
 }
 
-function getGuestStatusPresentation(saveStatus: GuestSaveStatus) {
+function getGuestStatusPresentation(
+  saveStatus: GuestSaveStatus,
+  isOffline: boolean,
+) {
   switch (saveStatus) {
     case "hydrating":
       return {
@@ -57,16 +62,16 @@ function getGuestStatusPresentation(saveStatus: GuestSaveStatus) {
       };
     case "saved-local":
       return {
-        label: "Saved locally",
+        label: isOffline ? "Saved offline" : "Saved locally",
         dotClass: "bg-emerald-500",
         icon: Tick02Icon,
         spin: false,
       };
     case "empty":
       return {
-        label: "Guest canvas",
+        label: isOffline ? "Offline canvas" : "Guest canvas",
         dotClass: "bg-muted-foreground",
-        icon: CloudUploadIcon,
+        icon: isOffline ? WifiOff01Icon : CloudUploadIcon,
         spin: false,
       };
   }
@@ -86,6 +91,7 @@ export function GuestSettingsMenu({
   const hasElements = useStore(editorStore, (state) => state.hasElements);
   const saveStatus = useStore(editorStore, (state) => state.saveStatus);
 
+  const isOffline = useOffline();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const popoverId = useId();
@@ -96,7 +102,7 @@ export function GuestSettingsMenu({
 
   useDismissOnOutsideInteraction(containerRef, isOpen, closeMenu);
 
-  const statusPresentation = getGuestStatusPresentation(saveStatus);
+  const statusPresentation = getGuestStatusPresentation(saveStatus, isOffline);
 
   return (
     <div ref={containerRef} className="relative">
@@ -217,7 +223,12 @@ export function GuestSettingsMenu({
               </div>
 
               <div className="mt-3">
-                {isAuthenticated ? (
+                {isOffline ? (
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                    You are offline. Draw and create wireframes freely — your
+                    work is saved on this device until you reconnect.
+                  </p>
+                ) : isAuthenticated ? (
                   hasElements ? (
                     <button
                       type="button"

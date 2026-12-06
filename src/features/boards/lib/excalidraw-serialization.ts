@@ -1,11 +1,17 @@
-import { restoreElements } from "@excalidraw/excalidraw";
+import {
+  CaptureUpdateAction,
+  convertToExcalidrawElements,
+  restoreElements,
+} from "@excalidraw/excalidraw";
 import type {
   AppState,
   BinaryFileData,
+  ExcalidrawImperativeAPI,
   ExcalidrawProps,
 } from "@excalidraw/excalidraw/types";
 
 import type { BoardMode, CanvasSurface } from "@/boards/lib/board-types";
+import { buildStarterPresetSkeletons } from "@/boards/lib/canvas-presets";
 import {
   type CanvasSceneSettings,
   type PersistedCanvasElement,
@@ -17,6 +23,7 @@ import {
   type CachedBoardFile,
   isAllowedBoardFileMimeType,
 } from "@/cloudinary/lib/constants";
+import type { SketchPreset } from "@/generated/client";
 
 export type ExcalidrawSceneElements = Parameters<
   NonNullable<ExcalidrawProps["onChange"]>
@@ -120,4 +127,61 @@ export function toCachedBoardFile(
     dataURL: fileData.dataURL,
     created: fileData.created,
   };
+}
+
+export function insertStarterPresetIntoExcalidraw(params: {
+  api: ExcalidrawImperativeAPI;
+  preset: Exclude<SketchPreset, "BLANK">;
+}): void {
+  const { api, preset } = params;
+  const createdElements = convertToExcalidrawElements(
+    buildStarterPresetSkeletons(preset),
+  );
+  if (createdElements.length === 0) {
+    return;
+  }
+
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+
+  for (const element of createdElements) {
+    const x1 = Math.min(element.x, element.x + element.width);
+    const x2 = Math.max(element.x, element.x + element.width);
+    const y1 = Math.min(element.y, element.y + element.height);
+    const y2 = Math.max(element.y, element.y + element.height);
+    if (x1 < minX) minX = x1;
+    if (x2 > maxX) maxX = x2;
+    if (y1 < minY) minY = y1;
+    if (y2 > maxY) maxY = y2;
+  }
+
+  const appState = api.getAppState();
+  const zoomValue =
+    Number.isFinite(appState.zoom.value) && appState.zoom.value > 0
+      ? appState.zoom.value
+      : 1;
+  const viewportCenterX = -appState.scrollX + appState.width / (2 * zoomValue);
+  const viewportCenterY = -appState.scrollY + appState.height / (2 * zoomValue);
+  const offsetX = Math.round(viewportCenterX - (minX + maxX) / 2);
+  const offsetY = Math.round(viewportCenterY - (minY + maxY) / 2);
+
+  const selectedElementIds: Record<string, true> = {};
+  const placedElements = createdElements.map((element) => {
+    selectedElementIds[element.id] = true;
+    return {
+      ...element,
+      x: element.x + offsetX,
+      y: element.y + offsetY,
+    };
+  });
+
+  api.updateScene({
+    elements: [...api.getSceneElements(), ...placedElements],
+    appState: {
+      selectedElementIds,
+    },
+    captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+  });
 }

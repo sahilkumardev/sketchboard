@@ -9,10 +9,9 @@ import {
   WifiConnected01Icon,
   WifiDisconnected01Icon,
 } from "@hugeicons/core-free-icons";
-import Link from "next/link";
 import * as React from "react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PwaInstallPrompt } from "@/pwa/components/pwa-install-prompt";
 import { usePwa } from "@/pwa/lib/use-pwa";
@@ -33,11 +32,7 @@ const NOTIFICATION_LABELS = {
   unsupported: "Unsupported",
 } as const;
 
-export function PwaStatusCard({
-  showOfflineLink = true,
-}: {
-  showOfflineLink?: boolean;
-} = {}) {
+export function PwaStatusCard() {
   const {
     isOffline,
     isStandalone,
@@ -259,15 +254,6 @@ export function PwaStatusCard({
             <Icon icon={Delete02Icon} size={16} strokeWidth={2} />
             <span>Reset cache</span>
           </Button>
-
-          {showOfflineLink ? (
-            <Link
-              href="/offline"
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
-            >
-              Offline fallback
-            </Link>
-          ) : null}
         </div>
 
         <output className="block text-xs text-muted-foreground empty:hidden">

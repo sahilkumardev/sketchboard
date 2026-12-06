@@ -11,7 +11,7 @@ Live app: [sketchboard.axisbuddy.com](https://sketchboard.axisbuddy.com)
 - **Cloud boards and templates:** Start from Blank, Architecture, Wireframe, Flowchart, or Mind map presets, with search, sorting, rename, trash, restore, and permanent delete.
 - **Offline-first sync and conflict handling:** Edits save locally right away, sync to PostgreSQL with version checks, and surface a conflict banner when cloud and local versions diverge.
 - **Board media and icon library:** Upload images (up to 5 MB each, 50 per board) to authenticated Cloudinary storage and search/insert Hugeicons directly onto the canvas.
-- **PWA and theme support:** Installable Progressive Web App with offline fallback (`/offline`), update prompts, and Light, Dark, and Chalkboard canvas modes (`Alt+Shift+T` for mode, `Alt+Shift+G` for surface).
+- **PWA and offline drawing:** Installable Progressive Web App that opens the local wireframe canvas at `/` even without internet, saves work to IndexedDB, and supports Light, Dark, and Chalkboard modes (`Alt+Shift+T` for mode, `Alt+Shift+G` for surface).
 
 ## Tech Stack
 
