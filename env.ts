@@ -25,6 +25,7 @@ export const env = createEnv({
       .max(64)
       .regex(/^[a-zA-Z0-9/_-]+$/)
       .default("sketchboard"),
+    MAX_REGISTERED_USERS: z.coerce.number().int().positive().optional(),
   },
 
   client: {

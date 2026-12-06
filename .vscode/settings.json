@@ -28,6 +28,7 @@
   },
   "cSpell.words": [
     "appinstalled",
+    "axisbuddy",
     "beforeinstallprompt",
     "Checkmark",
     "cuid",
@@ -43,12 +44,15 @@
     "navigations",
     "Persistable",
     "repomix",
+    "sahilkumardev",
     "Serwist",
+    "signups",
     "sketchboard",
     "Sketchboard",
     "SUPABASE",
     "turbopack",
-    "vercel"
+    "vercel",
+    "wireframes"
   ],
   "[prisma]": {
     "editor.defaultFormatter": "Prisma.prisma"

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability
+    url: https://github.com/sahilkumardev/sketchboard/security/advisories/new
+    about: Please report security issues privately using GitHub Security Advisories.
+  - name: Live SketchBoard App
+    url: https://sketchboard.axisbuddy.com
+    about: Try the hosted SketchBoard workspace.

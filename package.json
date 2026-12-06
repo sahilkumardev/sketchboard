@@ -1,7 +1,18 @@
 {
   "name": "sketchboard",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "Infinite-canvas workspace for diagrams, architecture, and rough ideas.",
   "private": true,
+  "license": "MIT",
+  "author": "Sahil Kumar <sahilkumardev.com@gmail.com> (https://github.com/sahilkumardev)",
+  "homepage": "https://sketchboard.axisbuddy.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sahilkumardev/sketchboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sahilkumardev/sketchboard/issues"
+  },
   "scripts": {
     "preinstall": "npx only-allow pnpm",
     "postinstall": "prisma generate",
