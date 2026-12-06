@@ -1,4 +1,5 @@
 import { LogoMark } from "@/components/ui/logo";
+import { OfflineLoadingDescription } from "@/pwa/components/offline-loading-description";
 
 export default function Loading() {
   return (
@@ -19,7 +20,7 @@ export default function Loading() {
           aria-hidden="true"
           className="font-mono text-xs tracking-wide text-muted-foreground"
         >
-          Loading…
+          <OfflineLoadingDescription />
         </p>
       </div>
     </main>

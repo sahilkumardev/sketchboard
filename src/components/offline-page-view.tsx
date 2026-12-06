@@ -25,6 +25,7 @@ import {
   StatusVisual,
   statusActionClass,
 } from "@/components/ui/status";
+import { PwaStatusCard } from "@/pwa/components/pwa-status-card";
 
 export function OfflinePageView() {
   const isOffline = useOffline();
@@ -86,6 +87,10 @@ export function OfflinePageView() {
             <span>Back to workspace</span>
           </Link>
         </StatusActions>
+
+        <div className="status-enter [animation-delay:350ms] mt-10 w-full text-start">
+          <PwaStatusCard showOfflineLink={false} />
+        </div>
       </StatusContent>
     </Status>
   );
