@@ -70,7 +70,7 @@
     "cross-spawn": "8.0.0",
     "prisma": "7.10.1",
     "repomix": "1.19.0",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "tsx": "^4.23.15",
     "typescript": "5"
   },
