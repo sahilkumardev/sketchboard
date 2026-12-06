@@ -1,10 +1,9 @@
-import "server-only"
+import "server-only";
 
-import { v2 as cloudinary } from "cloudinary"
+import { env } from "@env";
+import { v2 as cloudinary } from "cloudinary";
 
-import { env } from "@/env.config"
-
-let isCloudinaryConfigured = false
+let isCloudinaryConfigured = false;
 
 export function getCloudinaryClient() {
   if (!isCloudinaryConfigured) {
@@ -13,9 +12,9 @@ export function getCloudinaryClient() {
       api_key: env.CLOUDINARY_API_KEY,
       api_secret: env.CLOUDINARY_API_SECRET,
       secure: true,
-    })
-    isCloudinaryConfigured = true
+    });
+    isCloudinaryConfigured = true;
   }
 
-  return cloudinary
+  return cloudinary;
 }

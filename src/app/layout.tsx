@@ -1,67 +1,54 @@
-import type { Metadata, Viewport } from "next"
+import type { Metadata, Viewport } from "next";
 
-import "@/styles/globals.css"
+import "@/styles/globals.css";
 
-import { PwaRegistrar } from "@/components/pwa-registrar"
-import { fontVariables } from "@/lib/fonts"
-import { cn } from "@/lib/utils"
-
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+import { FONT_CLASS_NAME } from "@/lib/fonts";
+import { QueryProvider } from "@/providers/query-provider";
+import {
+  META_THEME_COLORS,
+  ThemeProviderWrapper,
+} from "@/providers/theme-provider-wrapper";
+import { OfflineBanner } from "@/pwa/components/offline-banner";
+import { PwaProvider } from "@/pwa/components/pwa-provider";
+import { PwaUpdateBanner } from "@/pwa/components/pwa-update-banner";
+import { PWA_METADATA, PWA_VIEWPORT } from "@/pwa/lib/manifest";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(APP_URL),
+  ...PWA_METADATA,
   title: {
-    default: "SketchSpace",
-    template: "%s | SketchSpace",
+    default: "SketchBoard",
+    template: "%s | SketchBoard",
   },
   description:
-    "Local-first infinite whiteboard with cloud workspaces that sync across devices.",
-  openGraph: {
-    type: "website",
-    siteName: "SketchSpace",
-    title: "SketchSpace — Local-First Infinite Whiteboard",
-    description:
-      "Sketch instantly in your browser or sync boards and images privately across devices.",
-    images: [{ url: "/icons/icon-512.png", width: 512, height: 512 }],
+    "Infinite-canvas workspace for diagrams, architecture, and rough ideas.",
+  other: {
+    "text-scale": "scale",
   },
-  twitter: {
-    card: "summary",
-    title: "SketchSpace",
-    description:
-      "Local-first infinite whiteboard with cloud workspaces that sync across devices.",
-    images: ["/icons/icon-512.png"],
-  },
-  icons: {
-    icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-    ],
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "SketchSpace",
-  },
-}
+};
 
 export const viewport: Viewport = {
-  themeColor: "#FAF9F6",
-}
+  ...PWA_VIEWPORT,
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: META_THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: META_THEME_COLORS.dark },
+  ],
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("leading-normal font-normal antialiased", fontVariables)}
-    >
+    <html lang="en" className={FONT_CLASS_NAME} suppressHydrationWarning>
       <body>
-        {children}
-        <PwaRegistrar />
+        <QueryProvider>
+          <ThemeProviderWrapper>
+            <PwaProvider>
+              {children}
+              <OfflineBanner />
+              <PwaUpdateBanner />
+            </PwaProvider>
+          </ThemeProviderWrapper>
+        </QueryProvider>
       </body>
     </html>
-  )
+  );
 }

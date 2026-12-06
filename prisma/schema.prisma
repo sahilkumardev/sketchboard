@@ -7,34 +7,21 @@ datasource db {
   provider = "postgresql"
 }
 
-enum CanvasTheme {
-  DOT
-  GRID
-  PLAIN
-  CHALKBOARD
-}
-
-enum SketchPreset {
-  BLANK
-  ARCHITECTURE
-  WIREFRAME
-  FLOWCHART
-  MINDMAP
-}
-
 model User {
-  id                String       @id
-  name              String
-  email             String
-  emailVerified     Boolean      @default(false)
-  image             String?
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
-  sessions          Session[]
-  accounts          Account[]
-  members           Member[]
-  invitations       Invitation[]
-  createdWorkspaces Workspace[]  @relation("WorkspaceCreator")
+  id            String       @id
+  name          String
+  email         String
+  emailVerified Boolean      @default(false)
+  image         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  members       Member[]
+  invitations   Invitation[]
+  boards        Board[]
+
+  lastLoginMethod String?
 
   @@unique([email])
   @@map("user")
@@ -98,7 +85,7 @@ model Organization {
   metadata    String?
   members     Member[]
   invitations Invitation[]
-  workspaces  Workspace[]
+  boards      Board[]
 
   @@unique([slug])
   @@map("organization")
@@ -136,46 +123,62 @@ model Invitation {
   @@map("invitation")
 }
 
-model Workspace {
-  id             String          @id @default(cuid())
-  slug           String          @unique
-  name           String
+model Board {
+  id             String       @id @default(cuid())
+  title          String
   organizationId String
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdById    String?
-  createdBy      User?           @relation("WorkspaceCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  canvasTheme    CanvasTheme     @default(DOT)
-  sketchPreset   SketchPreset    @default(BLANK)
-  elementsCount  Int             @default(0)
-  deletedAt      DateTime?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  scene          Scene?
-  workspaceFiles WorkspaceFile[]
+  createdBy      User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  canvasTheme    CanvasTheme  @default(DOT)
+  sketchPreset   SketchPreset @default(BLANK)
+  elementsCount  Int          @default(0)
+  lastAccessedAt DateTime     @default(now())
+  trashedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  scene          BoardScene?
+  boardFiles     BoardFile[]
 
-  @@index([organizationId, deletedAt, updatedAt(sort: Desc)])
-  @@map("workspace")
+  @@index([organizationId, trashedAt])
+  @@index([organizationId, lastAccessedAt])
+  @@map("board")
 }
 
-model Scene {
-  workspaceId String    @id
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  elements    Json      @default("[]")
-  settings    Json      @default("{}")
-  version     Int       @default(1)
-  updatedAt   DateTime  @updatedAt
+model BoardScene {
+  boardId   String   @id
+  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  elements  Json     @default("[]")
+  settings  Json     @default("{}")
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
 
-  @@map("scene")
+  @@map("board_scene")
 }
 
-model WorkspaceFile {
-  workspaceId String
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  fileId      String
-  mimeType    String
-  size        Int
-  createdAt   DateTime  @default(now())
+model BoardFile {
+  boardId   String
+  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  fileId    String
+  mimeType  String
+  size      Int
+  createdAt DateTime @default(now())
 
-  @@id([workspaceId, fileId])
-  @@map("workspace_file")
+  @@id([boardId, fileId])
+  @@map("board_file")
+}
+
+enum CanvasTheme {
+  DOT
+  GRID
+  PLAIN
+  CHALKBOARD
+}
+
+enum SketchPreset {
+  BLANK
+  ARCHITECTURE
+  WIREFRAME
+  FLOWCHART
+  MINDMAP
 }

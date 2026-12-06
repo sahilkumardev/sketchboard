@@ -1,7 +1,7 @@
 {
   "$schema": "https://repomix.com/schemas/latest/schema.json",
   "output": {
-    "filePath": ".context/sketch-space.md",
+    "filePath": ".context/sketch-board.md",
     "style": "markdown",
     "filePathStyle": "target-relative",
     "fileSummary": true,
@@ -11,7 +11,17 @@
     "showLineNumbers": true
   },
   "ignore": {
-    "patterns": ["context/**", "dump/**", "docs/**", "todo.md"]
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      ".agents/**",
+      ".claude/**",
+      ".context/**",
+      "dump/**",
+      "docs/**",
+      "todo.md",
+      "skills-lock.json"
+    ]
   },
   "security": {
     "enableSecurityCheck": true

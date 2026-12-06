@@ -1,32 +1,21 @@
-import localFont from "next/font/local"
+import { cn } from "cn";
+import { Geist, Geist_Mono } from "next/font/google";
 
-const inter = localFont({
-  src: [
-    {
-      path: "../fonts/inter.woff2",
-      weight: "100 900",
-      style: "normal",
-    },
-  ],
-  variable: "--font-inter",
-  display: "swap",
-})
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+});
 
-const mono = localFont({
-  src: [
-    {
-      path: "../fonts/mono-light.woff2",
-      weight: "300",
-      style: "normal",
-    },
-    {
-      path: "../fonts/mono-regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-  ],
-  variable: "--font-mono-local",
-  display: "swap",
-})
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
 
-export const fontVariables = `${inter.variable} ${mono.variable}`
+export const FONT_CLASS_NAME = cn(
+  "font-sans antialiased",
+  geistSans.variable,
+  geistMono.variable,
+);
+
+export { geistSans, geistMono };

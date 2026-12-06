@@ -1,57 +1,57 @@
-"use client"
+"use client";
 
 import {
   CaptureUpdateAction,
   convertToExcalidrawElements,
-} from "@excalidraw/excalidraw"
+} from "@excalidraw/excalidraw";
 import type {
   BinaryFileData,
   ExcalidrawImperativeAPI,
-} from "@excalidraw/excalidraw/types"
+} from "@excalidraw/excalidraw/types";
 
 import {
   buildDeterministicIconFileId,
   type CatalogIconItem,
   type IconNodeTuple,
   serializeIconNodesToSvgDataUrl,
-} from "@/features/icons/lib/types"
+} from "@/icons/lib/types";
 
-const DEFAULT_INSERTED_ICON_SIZE_PX = 64
-const CASCADE_STEP_PX = 16
-const CASCADE_CYCLE = 5
+const DEFAULT_INSERTED_ICON_SIZE_PX = 64;
+const CASCADE_STEP_PX = 16;
+const CASCADE_CYCLE = 5;
 
-let consecutiveInsertOffset = 0
+let consecutiveInsertOffset = 0;
 
 interface StoredHugeiconMetadata {
-  id: string
-  nodes: readonly IconNodeTuple[]
+  id: string;
+  nodes: readonly IconNodeTuple[];
 }
 
 function extractHugeiconMetadata(
-  customData: unknown
+  customData: unknown,
 ): StoredHugeiconMetadata | null {
   if (typeof customData !== "object" || customData === null) {
-    return null
+    return null;
   }
-  const maybeHugeicon = (customData as Record<string, unknown>).hugeicon
+  const maybeHugeicon = (customData as Record<string, unknown>).hugeicon;
   if (typeof maybeHugeicon !== "object" || maybeHugeicon === null) {
-    return null
+    return null;
   }
-  const candidate = maybeHugeicon as Record<string, unknown>
+  const candidate = maybeHugeicon as Record<string, unknown>;
   if (typeof candidate.id !== "string" || !Array.isArray(candidate.nodes)) {
-    return null
+    return null;
   }
 
   return {
     id: candidate.id,
     nodes: candidate.nodes as readonly IconNodeTuple[],
-  }
+  };
 }
 
 function createIconBinaryFile(
   iconId: string,
   nodes: readonly IconNodeTuple[],
-  hexColor: string
+  hexColor: string,
 ): BinaryFileData {
   return {
     id: buildDeterministicIconFileId(iconId, hexColor) as BinaryFileData["id"],
@@ -59,40 +59,40 @@ function createIconBinaryFile(
     dataURL: serializeIconNodesToSvgDataUrl(
       nodes,
       hexColor,
-      DEFAULT_INSERTED_ICON_SIZE_PX
+      DEFAULT_INSERTED_ICON_SIZE_PX,
     ) as BinaryFileData["dataURL"],
     created: Date.now(),
-  }
+  };
 }
 
 export function insertHugeiconIntoExcalidraw(params: {
-  api: ExcalidrawImperativeAPI
-  icon: CatalogIconItem
-  hexColor: string
+  api: ExcalidrawImperativeAPI;
+  icon: CatalogIconItem;
+  hexColor: string;
 }): void {
-  const { api, icon, hexColor } = params
-  const binaryFile = createIconBinaryFile(icon.id, icon.nodes, hexColor)
+  const { api, icon, hexColor } = params;
+  const binaryFile = createIconBinaryFile(icon.id, icon.nodes, hexColor);
 
-  api.addFiles([binaryFile])
+  api.addFiles([binaryFile]);
 
-  const appState = api.getAppState()
+  const appState = api.getAppState();
   const zoomValue =
     Number.isFinite(appState.zoom.value) && appState.zoom.value > 0
       ? appState.zoom.value
-      : 1
+      : 1;
 
-  const viewportCenterX = -appState.scrollX + appState.width / (2 * zoomValue)
-  const viewportCenterY = -appState.scrollY + appState.height / (2 * zoomValue)
+  const viewportCenterX = -appState.scrollX + appState.width / (2 * zoomValue);
+  const viewportCenterY = -appState.scrollY + appState.height / (2 * zoomValue);
   const cascadeDelta =
-    (consecutiveInsertOffset % CASCADE_CYCLE) * CASCADE_STEP_PX
-  consecutiveInsertOffset += 1
+    (consecutiveInsertOffset % CASCADE_CYCLE) * CASCADE_STEP_PX;
+  consecutiveInsertOffset += 1;
 
   const x = Math.round(
-    viewportCenterX - DEFAULT_INSERTED_ICON_SIZE_PX / 2 + cascadeDelta
-  )
+    viewportCenterX - DEFAULT_INSERTED_ICON_SIZE_PX / 2 + cascadeDelta,
+  );
   const y = Math.round(
-    viewportCenterY - DEFAULT_INSERTED_ICON_SIZE_PX / 2 + cascadeDelta
-  )
+    viewportCenterY - DEFAULT_INSERTED_ICON_SIZE_PX / 2 + cascadeDelta,
+  );
 
   const [createdElement] = convertToExcalidrawElements([
     {
@@ -104,10 +104,10 @@ export function insertHugeiconIntoExcalidraw(params: {
       fileId: binaryFile.id,
       status: "saved",
     },
-  ])
+  ]);
 
   if (!createdElement) {
-    return
+    return;
   }
 
   const elementWithMetadata = {
@@ -119,7 +119,7 @@ export function insertHugeiconIntoExcalidraw(params: {
         nodes: icon.nodes,
       } satisfies StoredHugeiconMetadata,
     },
-  }
+  };
 
   api.updateScene({
     elements: [...api.getSceneElements(), elementWithMetadata],
@@ -129,19 +129,19 @@ export function insertHugeiconIntoExcalidraw(params: {
       },
     },
     captureUpdate: CaptureUpdateAction.IMMEDIATELY,
-  })
+  });
 }
 
 export function recolorSelectedHugeicons(params: {
-  api: ExcalidrawImperativeAPI
-  hexColor: string
+  api: ExcalidrawImperativeAPI;
+  hexColor: string;
 }): number {
-  const { api, hexColor } = params
-  const selectedIds = api.getAppState().selectedElementIds
-  const currentElements = api.getSceneElements()
+  const { api, hexColor } = params;
+  const selectedIds = api.getAppState().selectedElementIds;
+  const currentElements = api.getSceneElements();
 
-  const filesToAdd: BinaryFileData[] = []
-  let recoloredCount = 0
+  const filesToAdd: BinaryFileData[] = [];
+  let recoloredCount = 0;
 
   const nextElements = currentElements.map((element) => {
     if (
@@ -149,25 +149,25 @@ export function recolorSelectedHugeicons(params: {
       element.type !== "image" ||
       !selectedIds[element.id]
     ) {
-      return element
+      return element;
     }
 
-    const hugeicon = extractHugeiconMetadata(element.customData)
+    const hugeicon = extractHugeiconMetadata(element.customData);
     if (!hugeicon) {
-      return element
+      return element;
     }
 
     const nextBinaryFile = createIconBinaryFile(
       hugeicon.id,
       hugeicon.nodes,
-      hexColor
-    )
+      hexColor,
+    );
     if (element.fileId === nextBinaryFile.id) {
-      return element
+      return element;
     }
 
-    filesToAdd.push(nextBinaryFile)
-    recoloredCount += 1
+    filesToAdd.push(nextBinaryFile);
+    recoloredCount += 1;
 
     return {
       ...element,
@@ -175,18 +175,18 @@ export function recolorSelectedHugeicons(params: {
       version: element.version + 1,
       versionNonce: Math.floor(Math.random() * 2_147_483_647),
       updated: Date.now(),
-    }
-  })
+    };
+  });
 
   if (recoloredCount === 0) {
-    return 0
+    return 0;
   }
 
-  api.addFiles(filesToAdd)
+  api.addFiles(filesToAdd);
   api.updateScene({
     elements: nextElements,
     captureUpdate: CaptureUpdateAction.IMMEDIATELY,
-  })
+  });
 
-  return recoloredCount
+  return recoloredCount;
 }

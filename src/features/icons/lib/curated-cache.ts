@@ -1,42 +1,42 @@
-import { get, set } from "idb-keyval"
+import { get, set } from "idb-keyval";
 
-import type { CatalogIconItem } from "@/features/icons/lib/types"
+import type { CatalogIconItem } from "@/icons/lib/types";
 
-const CURATED_ICONS_CACHE_KEY = "sketchspace:hugeicons-curated:v1"
+const CURATED_ICONS_CACHE_KEY = "sketchboard:hugeicons-curated:v1";
 
 interface CachedCuratedIconsRecord {
-  totalCatalogCount: number
-  icons: CatalogIconItem[]
-  cachedAt: number
+  totalCatalogCount: number;
+  icons: CatalogIconItem[];
+  cachedAt: number;
 }
 
 export async function readCachedCuratedIcons(): Promise<CachedCuratedIconsRecord | null> {
   if (typeof window === "undefined") {
-    return null
+    return null;
   }
 
   try {
-    const stored = await get<unknown>(CURATED_ICONS_CACHE_KEY)
+    const stored = await get<unknown>(CURATED_ICONS_CACHE_KEY);
     if (
       typeof stored !== "object" ||
       stored === null ||
       !("icons" in stored) ||
       !Array.isArray(stored.icons)
     ) {
-      return null
+      return null;
     }
-    return stored as CachedCuratedIconsRecord
+    return stored as CachedCuratedIconsRecord;
   } catch {
-    return null
+    return null;
   }
 }
 
 export async function writeCachedCuratedIcons(params: {
-  totalCatalogCount: number
-  icons: CatalogIconItem[]
+  totalCatalogCount: number;
+  icons: CatalogIconItem[];
 }): Promise<void> {
   if (typeof window === "undefined") {
-    return
+    return;
   }
 
   try {
@@ -44,8 +44,8 @@ export async function writeCachedCuratedIcons(params: {
       totalCatalogCount: params.totalCatalogCount,
       icons: params.icons,
       cachedAt: Date.now(),
-    }
-    await set(CURATED_ICONS_CACHE_KEY, record)
+    };
+    await set(CURATED_ICONS_CACHE_KEY, record);
   } catch {
     // Ignore restricted browser storage contexts.
   }

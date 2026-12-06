@@ -1,48 +1,44 @@
-import { redirect } from "next/navigation"
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { MaxWidthWrapper } from "@/components/max-width-wrapper"
-import { AuthContainer } from "@/features/auth/components/auth-container"
-import { SocialAuthButtons } from "@/features/auth/components/social-auth-buttons"
-import { sanitizeRelativeRedirectPath } from "@/features/auth/lib/redirect-path"
-import { getServerSession } from "@/features/auth/server/get-server-session"
-import { WORKSPACE_ROOT_PATH } from "@/features/workspace/lib/constants"
+import { AuthLayout } from "@/auth/components/auth-layout";
+import { AuthPanel } from "@/auth/components/auth-panel";
+import { sanitizeCallbackURL, takeFirstQueryValue } from "@/auth/lib/providers";
+import {
+  getRegistrationLimitStatus,
+  getServerSession,
+} from "@/auth/lib/server-session";
+import { BoneyardSuspense } from "@/components/boneyard";
 
-interface AuthPageProps {
-  searchParams: Promise<{
-    error?: string | string[]
-    callbackURL?: string | string[]
-  }>
-}
+export const metadata: Metadata = {
+  title: "Sign in",
+};
 
-function takeFirstQueryValue(
-  value: string | string[] | undefined
-): string | undefined {
-  return Array.isArray(value) ? value[0] : value
-}
-
-export default async function AuthPage({ searchParams }: AuthPageProps) {
-  const [session, resolvedSearchParams] = await Promise.all([
-    getServerSession(),
-    searchParams,
-  ])
-
-  const safeCallbackURL = sanitizeRelativeRedirectPath(
-    takeFirstQueryValue(resolvedSearchParams.callbackURL),
-    WORKSPACE_ROOT_PATH
-  )
+async function AuthContent({
+  searchParams,
+}: Pick<PageProps<"/auth">, "searchParams">) {
+  const [session, resolvedSearchParams, registrationStatus] = await Promise.all(
+    [getServerSession(), searchParams, getRegistrationLimitStatus()],
+  );
 
   if (session) {
-    redirect(safeCallbackURL)
+    const callbackURL = sanitizeCallbackURL(
+      takeFirstQueryValue(resolvedSearchParams.callbackURL),
+    );
+    redirect(callbackURL);
   }
 
   return (
-    <MaxWidthWrapper>
-      <AuthContainer>
-        <SocialAuthButtons
-          callbackURL={safeCallbackURL}
-          hasError={Boolean(resolvedSearchParams.error)}
-        />
-      </AuthContainer>
-    </MaxWidthWrapper>
-  )
+    <AuthPanel isRegistrationClosed={registrationStatus.isRegistrationClosed} />
+  );
+}
+
+export default function AuthPage(props: PageProps<"/auth">) {
+  return (
+    <AuthLayout>
+      <BoneyardSuspense name="auth-panel">
+        <AuthContent searchParams={props.searchParams} />
+      </BoneyardSuspense>
+    </AuthLayout>
+  );
 }

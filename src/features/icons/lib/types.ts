@@ -1,84 +1,48 @@
-import type { BoardMode } from "@/features/workspace/lib/types"
+import type { BoardMode } from "@/boards/lib/board-types";
 
 export type IconNodeTuple = readonly [
   tag: string,
   attrs: Record<string, string | number>,
-]
+];
 
 export interface CatalogIconItem {
-  id: string
-  label: string
-  category: string
-  nodes: readonly IconNodeTuple[]
+  id: string;
+  label: string;
+  category: string;
+  nodes: readonly IconNodeTuple[];
 }
 
 export interface IconSearchResponse {
-  ok: true
-  query: string
-  totalCatalogCount: number
-  icons: CatalogIconItem[]
+  ok: true;
+  query: string;
+  totalCatalogCount: number;
+  icons: CatalogIconItem[];
 }
 
 export type IconColorOptionId =
   | "auto"
   | "ink"
-  | "terracotta"
+  | "vermilion"
   | "forest"
   | "slate"
   | "amber"
-  | "chalk"
+  | "chalk";
 
 export interface IconColorSwatch {
-  id: IconColorOptionId
-  label: string
-  hex: string | null
-  previewClass: string
+  id: IconColorOptionId;
+  label: string;
+  hex: string | null;
 }
 
 export const ICON_COLOR_SWATCHES: readonly IconColorSwatch[] = [
-  {
-    id: "auto",
-    label: "Auto ink",
-    hex: null,
-    previewClass: "bg-foreground",
-  },
-  {
-    id: "ink",
-    label: "Ink",
-    hex: "#18181B",
-    previewClass: "bg-[#18181B]",
-  },
-  {
-    id: "terracotta",
-    label: "Terracotta",
-    hex: "#B84A39",
-    previewClass: "bg-[#B84A39]",
-  },
-  {
-    id: "forest",
-    label: "Forest",
-    hex: "#2D5A4C",
-    previewClass: "bg-[#2D5A4C]",
-  },
-  {
-    id: "slate",
-    label: "Slate",
-    hex: "#434E6B",
-    previewClass: "bg-[#434E6B]",
-  },
-  {
-    id: "amber",
-    label: "Amber",
-    hex: "#B45309",
-    previewClass: "bg-[#B45309]",
-  },
-  {
-    id: "chalk",
-    label: "Chalk",
-    hex: "#F5F5F4",
-    previewClass: "bg-[#F5F5F4]",
-  },
-]
+  { id: "auto", label: "Auto ink", hex: null },
+  { id: "ink", label: "Ink", hex: "#171717" },
+  { id: "vermilion", label: "Vermilion", hex: "#d43b12" },
+  { id: "forest", label: "Forest", hex: "#2d5a4c" },
+  { id: "slate", label: "Slate", hex: "#434e6b" },
+  { id: "amber", label: "Amber", hex: "#b45309" },
+  { id: "chalk", label: "Chalk", hex: "#ededed" },
+];
 
 const SVG_ATTR_NAME_MAP: Record<string, string> = {
   strokeWidth: "stroke-width",
@@ -91,7 +55,7 @@ const SVG_ATTR_NAME_MAP: Record<string, string> = {
   fillRule: "fill-rule",
   clipRule: "clip-rule",
   fillOpacity: "fill-opacity",
-}
+};
 
 const ALLOWED_SVG_CHILD_TAGS = new Set([
   "path",
@@ -101,100 +65,129 @@ const ALLOWED_SVG_CHILD_TAGS = new Set([
   "polyline",
   "polygon",
   "ellipse",
-])
+]);
 
 function escapeXmlAttribute(value: string): string {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
+    .replaceAll(">", "&gt;");
 }
 
 export function resolveIconStrokeColor(
   swatchId: IconColorOptionId,
-  boardMode: BoardMode
+  boardMode: BoardMode,
 ): string {
-  const matched = ICON_COLOR_SWATCHES.find((swatch) => swatch.id === swatchId)
+  const matched = ICON_COLOR_SWATCHES.find((swatch) => swatch.id === swatchId);
   if (matched?.hex) {
-    return matched.hex
+    return matched.hex;
   }
 
   switch (boardMode) {
     case "DARK":
-      return "#F5F5F4"
+      return "#ededed";
     case "GREEN":
-      return "#E8F3EC"
+      return "#e8f3ec";
     case "LIGHT":
-      return "#18181B"
+      return "#171717";
   }
+}
+
+/**
+ * Resolves the SVG stroke color passed into Excalidraw's image element data.
+ * Excalidraw's dark canvas theme (`DARK` and `GREEN`) applies an automatic
+ * luminance invert filter (`invert(100%) hue-rotate(180deg)`) to images, so
+ * dark `#171717` renders as bright chalk in dark modes while remaining dark ink
+ * in light mode.
+ */
+export function resolveIconCanvasStrokeColor(
+  swatchId: IconColorOptionId,
+  boardMode: BoardMode,
+): string {
+  if (swatchId === "auto") {
+    return "#171717";
+  }
+
+  const isExcalidrawDarkTheme = boardMode === "DARK" || boardMode === "GREEN";
+  if (isExcalidrawDarkTheme) {
+    if (swatchId === "ink") {
+      return "#e8e8e8";
+    }
+    if (swatchId === "chalk") {
+      return "#121212";
+    }
+  }
+
+  return resolveIconStrokeColor(swatchId, boardMode);
 }
 
 export function buildDeterministicIconFileId(
   iconId: string,
-  hexColor: string
+  hexColor: string,
 ): string {
-  const safeName = iconId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 96)
+  const safeName = iconId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 96);
   const safeHex =
-    hexColor.replace(/[^a-fA-F0-9]/g, "").toLowerCase() || "18181b"
-  return `hi_${safeName}_${safeHex}`.slice(0, 128)
+    hexColor.replace(/[^a-fA-F0-9]/g, "").toLowerCase() || "171717";
+  return `hi_${safeName}_${safeHex}`.slice(0, 128);
 }
+
 export function serializeIconNodesToSvgDataUrl(
   nodes: readonly IconNodeTuple[],
   hexColor: string,
-  sizePx = 64
+  sizePx = 64,
 ): string {
   const childElements = nodes
     .filter(([tag]) => ALLOWED_SVG_CHILD_TAGS.has(tag))
     .map(([tag, attrs]) => {
-      const serializedAttrs: string[] = []
-      let hasExplicitStroke = false
-      let hasVisibleFill = false
+      const serializedAttrs: string[] = [];
+      let hasExplicitStroke = false;
+      let hasVisibleFill = false;
 
       for (const [rawKey, rawValue] of Object.entries(attrs)) {
         if (rawKey === "key") {
-          continue
+          continue;
         }
 
-        const attrName = SVG_ATTR_NAME_MAP[rawKey] ?? rawKey
-        let attrValue = String(rawValue)
+        const attrName = SVG_ATTR_NAME_MAP[rawKey] ?? rawKey;
+        let attrValue = String(rawValue);
 
         if (attrName === "stroke") {
-          hasExplicitStroke = true
+          hasExplicitStroke = true;
           if (attrValue !== "none") {
-            attrValue = hexColor
+            attrValue = hexColor;
           }
         } else if (attrName === "fill") {
           if (attrValue !== "none") {
-            hasVisibleFill = true
-            attrValue = hexColor
+            hasVisibleFill = true;
+            attrValue = hexColor;
           }
         } else if (attrName === "stroke-width") {
-          attrValue = "1.75"
+          attrValue = "1.75";
         }
 
-        serializedAttrs.push(`${attrName}="${escapeXmlAttribute(attrValue)}"`)
+        serializedAttrs.push(`${attrName}="${escapeXmlAttribute(attrValue)}"`);
       }
 
       if (!hasExplicitStroke && !hasVisibleFill) {
-        serializedAttrs.push(`stroke="${escapeXmlAttribute(hexColor)}"`)
+        serializedAttrs.push(`stroke="${escapeXmlAttribute(hexColor)}"`);
       }
 
-      return `<${tag} ${serializedAttrs.join(" ")} />`
+      return `<${tag} ${serializedAttrs.join(" ")} />`;
     })
-    .join("")
+    .join("");
 
   const svgMarkup = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${sizePx}" height="${sizePx}" fill="none" stroke="${escapeXmlAttribute(hexColor)}" color="${escapeXmlAttribute(hexColor)}">`,
     childElements,
     "</svg>",
-  ].join("")
+  ].join("");
 
-  const bytes = new TextEncoder().encode(svgMarkup)
-  let binary = ""
+  const bytes = new TextEncoder().encode(svgMarkup);
+  let binary = "";
   for (const byte of bytes) {
-    binary += String.fromCharCode(byte)
+    binary += String.fromCharCode(byte);
   }
 
-  return `data:image/svg+xml;base64,${btoa(binary)}`
+  return `data:image/svg+xml;base64,${btoa(binary)}`;
 }

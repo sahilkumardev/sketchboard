@@ -1,83 +1,55 @@
-"use client"
+"use client";
 
-import { Loading03Icon, Logout01Icon } from "@hugeicons/core-free-icons"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { Logout01Icon } from "@hugeicons/core-free-icons";
+import { cn } from "cn";
 
-import { clearAuthenticatedPwaCache } from "@/components/pwa-registrar"
-import { Icon } from "@/components/ui/icons"
-import { cn } from "@/lib/utils"
+import { useSignOut } from "@/auth/hooks/use-sign-out";
+import { InlineAlert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 interface SignOutButtonProps {
-  className?: string
+  className?: string;
+  buttonClassName?: string;
 }
 
-export function SignOutButton({ className }: SignOutButtonProps) {
-  const router = useRouter()
-  const [isSigningOut, setIsSigningOut] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-
-  async function handleSignOut() {
-    if (isSigningOut) {
-      return
-    }
-
-    setIsSigningOut(true)
-    setErrorMessage(null)
-
-    try {
-      clearAuthenticatedPwaCache()
-
-      const response = await fetch("/api/auth/sign-out", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-      })
-
-      if (!response.ok) {
-        setErrorMessage("Could not sign out. Try again.")
-        setIsSigningOut(false)
-        return
-      }
-
-      router.replace("/auth")
-      router.refresh()
-    } catch {
-      setErrorMessage("Network error while signing out.")
-      setIsSigningOut(false)
-    }
-  }
+export function SignOutButton({
+  className,
+  buttonClassName,
+}: SignOutButtonProps = {}) {
+  const { mutate: signOutUser, isSigningOut, error, reset } = useSignOut();
 
   return (
-    <div className="space-y-1.5">
-      <button
+    <div className={cn("flex flex-col items-start gap-2.5", className)}>
+      <Button
         type="button"
-        disabled={isSigningOut}
+        variant="secondary"
+        size="default"
+        loading={isSigningOut}
+        focusableWhenDisabled
+        className={buttonClassName}
         onClick={() => {
-          void handleSignOut()
+          if (isSigningOut) {
+            return;
+          }
+          reset();
+          signOutUser();
         }}
-        className={cn(
-          "flex w-full items-center justify-between border border-border bg-paper px-3 py-2 text-xs font-medium text-foreground outline-none transition-colors hover:border-foreground hover:bg-card focus-visible:border-foreground disabled:opacity-60",
-          className
-        )}
       >
-        <span>{isSigningOut ? "Signing out..." : "Sign out"}</span>
-        <Icon
-          icon={isSigningOut ? Loading03Icon : Logout01Icon}
-          size={14}
-          strokeWidth={1.75}
-          className={cn(
-            "text-muted-foreground",
-            isSigningOut && "animate-spin"
-          )}
-        />
-      </button>
+        {!isSigningOut ? (
+          <Icon icon={Logout01Icon} size={18} strokeWidth={2} />
+        ) : null}
+        <span>Sign out</span>
+      </Button>
 
-      {errorMessage ? (
-        <output className="block text-[11px] font-medium text-destructive">
-          {errorMessage}
-        </output>
-      ) : null}
+      <output className="sr-only">
+        {isSigningOut ? "Signing out of SketchBoard…" : ""}
+      </output>
+
+      <InlineAlert
+        message={error ? "Unable to sign out. Try again." : null}
+        compact
+      />
     </div>
-  )
+  );
 }

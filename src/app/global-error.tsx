@@ -1,31 +1,77 @@
-"use client"
+"use client";
 
-export default function GlobalError({
-  reset,
-}: {
-  error: Error & { digest?: string }
-  reset: () => void
-}) {
+import { useEffect } from "react";
+import "@/styles/globals.css";
+
+import {
+  getErrorDigest,
+  SplitCrashMark,
+  Status,
+  StatusActions,
+  StatusButton,
+  StatusContent,
+  StatusDescription,
+  StatusDots,
+  StatusHighlight,
+  StatusMeta,
+  StatusPrefix,
+  StatusTitle,
+  StatusVisual,
+  statusActionClass,
+} from "@/components/ui/status";
+import { FONT_CLASS_NAME } from "@/lib/fonts";
+import { ThemeProviderWrapper } from "@/providers/theme-provider-wrapper";
+
+interface GlobalErrorProps {
+  error: unknown;
+  retry: () => void;
+}
+
+export default function GlobalError({ error, retry }: GlobalErrorProps) {
+  const digest = getErrorDigest(error);
+
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
-    <html lang="en">
-      <body className="flex min-h-dvh items-center justify-center bg-[#F7F6F3] p-6 font-sans text-[#18181B]">
-        <section className="w-full max-w-sm border border-[#E5E5E5] bg-white p-6">
-          <h1 className="text-sm font-semibold tracking-tight">
-            Application error
-          </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">
-            SketchSpace encountered an unexpected error. Reload to restore your
-            workspace.
-          </p>
-          <button
-            type="button"
-            onClick={reset}
-            className="mt-5 bg-[#B84A39] px-3.5 py-2 text-xs font-medium text-white outline-none hover:bg-[#9E3C2D]"
-          >
-            Reload Application
-          </button>
-        </section>
+    <html lang="en" className={FONT_CLASS_NAME} suppressHydrationWarning>
+      <body className="m-0 bg-background font-sans text-foreground antialiased">
+        <title>Critical error | SketchBoard</title>
+        <ThemeProviderWrapper>
+          <Status>
+            <StatusDots />
+            <StatusContent>
+              <StatusVisual>
+                <SplitCrashMark />
+              </StatusVisual>
+
+              <div role="alert" className="flex flex-col items-center">
+                <StatusTitle>
+                  <StatusPrefix>SketchBoard</StatusPrefix>{" "}
+                  <StatusHighlight>couldn’t load</StatusHighlight>
+                </StatusTitle>
+
+                <StatusDescription>
+                  An unexpected error interrupted SketchBoard. Reload the page
+                  or return to your workspace.
+                </StatusDescription>
+              </div>
+
+              {digest ? <StatusMeta>Ref: {digest}</StatusMeta> : null}
+
+              <StatusActions>
+                <StatusButton variant="primary" onClick={() => retry()}>
+                  Reload SketchBoard
+                </StatusButton>
+                <a href="/" className={statusActionClass("secondary")}>
+                  Back to workspace
+                </a>
+              </StatusActions>
+            </StatusContent>
+          </Status>
+        </ThemeProviderWrapper>
       </body>
     </html>
-  )
+  );
 }

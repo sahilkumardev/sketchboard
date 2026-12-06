@@ -1,23 +1,22 @@
-import "server-only"
+import "server-only";
 
-import * as HugeiconsCore from "@hugeicons/core-free-icons"
+import * as HugeiconsCore from "@hugeicons/core-free-icons";
 
-import type { CatalogIconItem, IconNodeTuple } from "@/features/icons/lib/types"
+import type { CatalogIconItem, IconNodeTuple } from "@/icons/lib/types";
 
 interface IndexedCatalogEntry {
-  item: CatalogIconItem
-  searchTokens: string
-  normalizedName: string
+  item: CatalogIconItem;
+  searchTokens: string;
+  normalizedName: string;
 }
 
 interface CuratedIconSpec {
-  preferredExports: readonly string[]
-  fallbackTerms: readonly string[]
-  label: string
-  category: string
+  preferredExports: readonly string[];
+  fallbackTerms: readonly string[];
+  label: string;
+  category: string;
 }
 
-// 36 daily-used diagram, workflow, and product icons loaded by default
 const CURATED_DAILY_ICON_SPECS: readonly CuratedIconSpec[] = [
   {
     preferredExports: ["Home01Icon", "Home02Icon"],
@@ -235,25 +234,25 @@ const CURATED_DAILY_ICON_SPECS: readonly CuratedIconSpec[] = [
     label: "Launch",
     category: "Work",
   },
-]
+];
 
 let cachedIndex: {
-  allEntries: IndexedCatalogEntry[]
-  curatedIcons: CatalogIconItem[]
-} | null = null
+  allEntries: IndexedCatalogEntry[];
+  curatedIcons: CatalogIconItem[];
+} | null = null;
 
 function isIconNodeList(value: unknown): value is readonly IconNodeTuple[] {
   if (!Array.isArray(value) || value.length === 0) {
-    return false
+    return false;
   }
-  const first = value[0]
+  const first = value[0];
   return (
     Array.isArray(first) &&
     first.length === 2 &&
     typeof first[0] === "string" &&
     typeof first[1] === "object" &&
     first[1] !== null
-  )
+  );
 }
 
 function formatExportNameToLabel(exportName: string): string {
@@ -262,24 +261,24 @@ function formatExportNameToLabel(exportName: string): string {
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/([a-zA-Z])(\d+)/g, "$1 $2")
     .replace(/\s+0?\d+$/, "")
-    .trim()
+    .trim();
 }
 
 function buildCatalogIndex() {
   if (cachedIndex) {
-    return cachedIndex
+    return cachedIndex;
   }
 
-  const allEntries: IndexedCatalogEntry[] = []
-  const byExportName = new Map<string, IndexedCatalogEntry>()
+  const allEntries: IndexedCatalogEntry[] = [];
+  const byExportName = new Map<string, IndexedCatalogEntry>();
 
   for (const [exportName, exportValue] of Object.entries(HugeiconsCore)) {
     if (!exportName.endsWith("Icon") || !isIconNodeList(exportValue)) {
-      continue
+      continue;
     }
 
-    const readableLabel = formatExportNameToLabel(exportName)
-    const normalizedName = readableLabel.toLowerCase()
+    const readableLabel = formatExportNameToLabel(exportName);
+    const normalizedName = readableLabel.toLowerCase();
     const entry: IndexedCatalogEntry = {
       item: {
         id: exportName,
@@ -289,23 +288,23 @@ function buildCatalogIndex() {
       },
       normalizedName,
       searchTokens: `${normalizedName} ${exportName.toLowerCase()}`,
-    }
+    };
 
-    allEntries.push(entry)
-    byExportName.set(exportName, entry)
+    allEntries.push(entry);
+    byExportName.set(exportName, entry);
   }
 
-  const curatedIcons: CatalogIconItem[] = []
-  const usedIds = new Set<string>()
+  const curatedIcons: CatalogIconItem[] = [];
+  const usedIds = new Set<string>();
 
   for (const spec of CURATED_DAILY_ICON_SPECS) {
-    let matchedEntry: IndexedCatalogEntry | undefined
+    let matchedEntry: IndexedCatalogEntry | undefined;
 
     for (const candidateName of spec.preferredExports) {
-      const exact = byExportName.get(candidateName)
+      const exact = byExportName.get(candidateName);
       if (exact && !usedIds.has(exact.item.id)) {
-        matchedEntry = exact
-        break
+        matchedEntry = exact;
+        break;
       }
     }
 
@@ -313,77 +312,77 @@ function buildCatalogIndex() {
       for (const term of spec.fallbackTerms) {
         const fallback = allEntries.find(
           (entry) =>
-            !usedIds.has(entry.item.id) && entry.normalizedName.includes(term)
-        )
+            !usedIds.has(entry.item.id) && entry.normalizedName.includes(term),
+        );
         if (fallback) {
-          matchedEntry = fallback
-          break
+          matchedEntry = fallback;
+          break;
         }
       }
     }
 
     if (matchedEntry) {
-      usedIds.add(matchedEntry.item.id)
+      usedIds.add(matchedEntry.item.id);
       curatedIcons.push({
         id: matchedEntry.item.id,
         label: spec.label,
         category: spec.category,
         nodes: matchedEntry.item.nodes,
-      })
+      });
     }
   }
 
-  cachedIndex = { allEntries, curatedIcons }
-  return cachedIndex
+  cachedIndex = { allEntries, curatedIcons };
+  return cachedIndex;
 }
 
 export function getCuratedDailyIcons(): {
-  totalCatalogCount: number
-  icons: CatalogIconItem[]
+  totalCatalogCount: number;
+  icons: CatalogIconItem[];
 } {
-  const { allEntries, curatedIcons } = buildCatalogIndex()
+  const { allEntries, curatedIcons } = buildCatalogIndex();
   return {
     totalCatalogCount: allEntries.length,
     icons: curatedIcons,
-  }
+  };
 }
 
 export function searchHugeiconsCatalog(params: {
-  query: string
-  limit: number
+  query: string;
+  limit: number;
 }): {
-  totalCatalogCount: number
-  icons: CatalogIconItem[]
+  totalCatalogCount: number;
+  icons: CatalogIconItem[];
 } {
-  const { allEntries, curatedIcons } = buildCatalogIndex()
-  const normalizedQuery = params.query.trim().toLowerCase()
+  const { allEntries, curatedIcons } = buildCatalogIndex();
+  const normalizedQuery = params.query.trim().toLowerCase();
 
   if (!normalizedQuery) {
     return {
       totalCatalogCount: allEntries.length,
       icons: curatedIcons,
-    }
+    };
   }
 
-  const queryTerms = normalizedQuery.split(/\s+/).filter(Boolean)
-  const exactMatches: CatalogIconItem[] = []
-  const prefixMatches: CatalogIconItem[] = []
-  const substringMatches: CatalogIconItem[] = []
+  const queryTerms = normalizedQuery.split(/\s+/).filter(Boolean);
+  const exactMatches: CatalogIconItem[] = [];
+  const prefixMatches: CatalogIconItem[] = [];
+  const substringMatches: CatalogIconItem[] = [];
 
   for (const entry of allEntries) {
     const matchesAllTerms = queryTerms.every((term) =>
-      entry.searchTokens.includes(term)
-    )
+      entry.searchTokens.includes(term),
+    );
     if (!matchesAllTerms) {
-      continue
+      continue;
     }
 
     if (entry.normalizedName === normalizedQuery) {
-      exactMatches.push(entry.item)
+      exactMatches.push(entry.item);
     } else if (entry.normalizedName.startsWith(normalizedQuery)) {
-      prefixMatches.push(entry.item)
+      prefixMatches.push(entry.item);
     } else {
-      substringMatches.push(entry.item)
+      substringMatches.push(entry.item);
     }
   }
 
@@ -391,7 +390,7 @@ export function searchHugeiconsCatalog(params: {
     totalCatalogCount: allEntries.length,
     icons: [...exactMatches, ...prefixMatches, ...substringMatches].slice(
       0,
-      params.limit
+      params.limit,
     ),
-  }
+  };
 }
