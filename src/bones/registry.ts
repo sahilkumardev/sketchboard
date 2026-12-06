@@ -5,7 +5,6 @@ import { configureBoneyard } from "boneyard-js/react";
 
 import _auth_panel from "./auth-panel.bones.json";
 import _create_organization_form from "./create-organization-form.bones.json";
-import _home_auth_card from "./home-auth-card.bones.json";
 import _org_header_controls from "./org-header-controls.bones.json";
 import _organization_boards_main from "./organization-boards-main.bones.json";
 import _organization_workspace from "./organization-workspace.bones.json";
@@ -24,7 +23,6 @@ configureBoneyard({
 });
 
 registerBones({
-  "home-auth-card": _home_auth_card,
   "auth-panel": _auth_panel,
   "create-organization-form": _create_organization_form,
   "org-header-controls": _org_header_controls,

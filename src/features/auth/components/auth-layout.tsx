@@ -5,7 +5,7 @@ import { Logo } from "@/components/ui/logo";
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="relative min-h-dvh w-full overflow-hidden bg-white dark:bg-white">
+    <main className="sketchboard-light-surface relative min-h-dvh w-full overflow-hidden bg-white dark:bg-white">
       <Image
         src="/assets/auth.avif"
         alt=""

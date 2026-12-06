@@ -76,6 +76,33 @@
   --grid-line: rgba(237, 237, 237, 0.06);
 }
 
+.sketchboard-light-surface,
+.dark .sketchboard-light-surface {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #171717;
+  --card: #fafafa;
+  --card-foreground: #171717;
+  --popover: #fafafa;
+  --popover-foreground: #171717;
+  --paper: #f4f4f4;
+  --border: #e8e8e8;
+  --border-strong: #9f9f9f;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f4;
+  --secondary-foreground: #171717;
+  --muted: #f4f4f4;
+  --muted-foreground: #6b6b6b;
+  --accent: #d43b12;
+  --accent-hover: #b8320e;
+  --accent-foreground: #ffffff;
+  --destructive: #d43b12;
+  --destructive-foreground: #ffffff;
+  --input: #858585;
+  --ring: #171717;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

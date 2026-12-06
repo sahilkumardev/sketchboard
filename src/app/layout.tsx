@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 
-import "@/bones/registry";
 import "@/styles/globals.css";
 
 import { FONT_CLASS_NAME } from "@/lib/fonts";
 import { QueryProvider } from "@/providers/query-provider";
-import { META_THEME_COLORS } from "@/providers/theme-provider-wrapper";
+import {
+  META_THEME_COLORS,
+  ThemeProviderWrapper,
+} from "@/providers/theme-provider-wrapper";
 import { OfflineBanner } from "@/pwa/components/offline-banner";
 import { PwaProvider } from "@/pwa/components/pwa-provider";
 import { PwaUpdateBanner } from "@/pwa/components/pwa-update-banner";
@@ -38,11 +40,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={FONT_CLASS_NAME} suppressHydrationWarning>
       <body>
         <QueryProvider>
-          <PwaProvider>
-            {children}
-            <OfflineBanner />
-            <PwaUpdateBanner />
-          </PwaProvider>
+          <ThemeProviderWrapper>
+            <PwaProvider>
+              {children}
+              <OfflineBanner />
+              <PwaUpdateBanner />
+            </PwaProvider>
+          </ThemeProviderWrapper>
         </QueryProvider>
       </body>
     </html>
