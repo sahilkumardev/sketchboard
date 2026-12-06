@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import { AuthLayout } from "@/auth/components/auth-layout";
 import { AuthPanel } from "@/auth/components/auth-panel";
 import { sanitizeCallbackURL, takeFirstQueryValue } from "@/auth/lib/providers";
-import { getServerSession } from "@/auth/lib/server-session";
+import {
+  getRegistrationLimitStatus,
+  getServerSession,
+} from "@/auth/lib/server-session";
 import { BoneyardSuspense } from "@/components/boneyard";
 
 export const metadata: Metadata = {
@@ -14,10 +17,9 @@ export const metadata: Metadata = {
 async function AuthContent({
   searchParams,
 }: Pick<PageProps<"/auth">, "searchParams">) {
-  const [session, resolvedSearchParams] = await Promise.all([
-    getServerSession(),
-    searchParams,
-  ]);
+  const [session, resolvedSearchParams, registrationStatus] = await Promise.all(
+    [getServerSession(), searchParams, getRegistrationLimitStatus()],
+  );
 
   if (session) {
     const callbackURL = sanitizeCallbackURL(
@@ -26,7 +28,9 @@ async function AuthContent({
     redirect(callbackURL);
   }
 
-  return <AuthPanel />;
+  return (
+    <AuthPanel isRegistrationClosed={registrationStatus.isRegistrationClosed} />
+  );
 }
 
 export default function AuthPage(props: PageProps<"/auth">) {

@@ -111,6 +111,12 @@
   outline-offset: 2px;
 }
 
+.sketchboard-canvas .excalidraw a.sketchboard-excalidraw-trigger,
+.sketchboard-canvas .excalidraw a.sketchboard-excalidraw-trigger:hover {
+  color: var(--color-on-surface);
+  text-decoration: none;
+}
+
 .sketchboard-excalidraw-popover {
   position: absolute;
   top: calc(var(--lg-button-size, 2.25rem) + 0.5rem);

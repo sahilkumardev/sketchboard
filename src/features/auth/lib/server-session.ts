@@ -11,6 +11,8 @@ import {
   type AuthSession,
   auth,
 } from "@/auth/lib/auth";
+import { MAX_REGISTERED_USERS } from "@/auth/lib/providers";
+import { database } from "@/lib/database";
 
 export interface WorkspaceOrganizationsData {
   organizations: AuthOrganization[];
@@ -54,6 +56,23 @@ async function callAuthApi<T>(
 export const getServerSession = cache(
   async (): Promise<AuthSession | null> =>
     auth.api.getSession({ headers: await headers() }),
+);
+
+export interface RegistrationLimitStatus {
+  userCount: number;
+  maxUsers: number;
+  isRegistrationClosed: boolean;
+}
+
+export const getRegistrationLimitStatus = cache(
+  async (): Promise<RegistrationLimitStatus> => {
+    const userCount = await database.user.count();
+    return {
+      userCount,
+      maxUsers: MAX_REGISTERED_USERS,
+      isRegistrationClosed: userCount >= MAX_REGISTERED_USERS,
+    };
+  },
 );
 
 export async function requireServerSession(

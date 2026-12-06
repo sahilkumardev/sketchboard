@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 
+import { SignOutButton } from "@/auth/components/sign-out-button";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import {
   Sidebar,
@@ -54,6 +55,7 @@ export function OrganizationSidebar({
       <SidebarFooter className="p-2.5">
         <ThemeSwitcher />
         <OrganizationSidebarFooter user={user} />
+        <SignOutButton className="w-full" buttonClassName="w-full" />
       </SidebarFooter>
     </Sidebar>
   );

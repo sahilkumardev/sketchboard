@@ -6,6 +6,7 @@ import * as React from "react";
 import { authClient } from "@/auth/lib/auth-client";
 import {
   getAuthErrorMessage,
+  MAX_REGISTERED_USERS,
   SOCIAL_PROVIDERS,
   sanitizeCallbackURL,
 } from "@/auth/lib/providers";
@@ -15,7 +16,11 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useSocialSignIn } from "@/features/auth/hooks/use-social-sign-in";
 
-export function AuthPanel() {
+export function AuthPanel({
+  isRegistrationClosed = false,
+}: {
+  isRegistrationClosed?: boolean;
+}) {
   const searchParams = useSearchParams();
   const {
     mutate: signInWithProvider,
@@ -31,8 +36,9 @@ export function AuthPanel() {
   }, []);
 
   const callbackURL = sanitizeCallbackURL(searchParams.get("callbackURL"));
+  const errorCodes = searchParams.getAll("error");
   const errorMessage = getAuthErrorMessage(
-    searchParams.get("error"),
+    errorCodes.at(-1) ?? null,
     mutationError,
   );
   const activeProvider = isRedirecting ? variables?.provider : undefined;
@@ -47,6 +53,14 @@ export function AuthPanel() {
           Sign in with Google or GitHub to open your workspace.
         </p>
       </header>
+
+      {isRegistrationClosed ? (
+        <output className="mt-4 block rounded-xl border border-black/10 bg-black/[0.03] px-3.5 py-2.5 text-xs leading-relaxed text-black/75">
+          New registrations are closed ({MAX_REGISTERED_USERS}/
+          {MAX_REGISTERED_USERS} users registered). Existing workspace members
+          can still sign in.
+        </output>
+      ) : null}
 
       <div className="flex flex-col gap-4 mt-8">
         {SOCIAL_PROVIDERS.map(({ id, label, icon }) => {
@@ -90,7 +104,7 @@ export function AuthPanel() {
           : ""}
       </output>
 
-      <InlineAlert message={errorMessage} surface="card" />
+      <InlineAlert message={errorMessage} surface="card" className="mt-4" />
     </section>
   );
 }

@@ -8,6 +8,7 @@ import { useStore } from "zustand";
 
 import { BoardConflictBanner } from "@/boards/components/board-conflict-banner";
 import { BoardSettingsMenu } from "@/boards/components/board-settings-menu";
+import { CanvasGithubLink } from "@/boards/components/canvas-github-link";
 import ExcalidrawStage from "@/boards/components/excalidraw-stage";
 import { useBoardSyncEngine } from "@/boards/hooks/use-board-sync-engine";
 import { useCanvasShortcuts } from "@/boards/hooks/use-canvas-shortcuts";
@@ -47,6 +48,7 @@ export default function BoardEditorClient({
   const renderTopRightSettingsMenu = useCallback(
     () => (
       <div className="flex items-center gap-2">
+        <CanvasGithubLink />
         <HugeiconsLibraryMenu
           boardMode={boardMode}
           getExcalidrawApi={getExcalidrawApi}

@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useStore } from "zustand";
 
+import { CanvasGithubLink } from "@/boards/components/canvas-github-link";
 import ExcalidrawStage from "@/boards/components/excalidraw-stage";
 import { GuestSettingsMenu } from "@/boards/components/guest-settings-menu";
 import { SaveGuestBoardDialog } from "@/boards/components/save-guest-board-dialog";
@@ -54,6 +55,7 @@ export default function GuestEditorClient({
   const renderTopRightMenu = useCallback(
     () => (
       <div className="flex items-center gap-2">
+        <CanvasGithubLink />
         <HugeiconsLibraryMenu
           boardMode={boardMode}
           getExcalidrawApi={getExcalidrawApi}

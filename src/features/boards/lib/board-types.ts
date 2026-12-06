@@ -4,6 +4,8 @@ export const BOARD_TITLE_MIN_LENGTH = 1;
 export const BOARD_TITLE_MAX_LENGTH = 80;
 export const DEFAULT_BOARD_TITLE = "Untitled board";
 export const WORKSPACE_ROOT_PATH = "/organization";
+export const SKETCHBOARD_GITHUB_URL =
+  "https://github.com/sahilkumardev/sketchboard";
 
 export type CanvasSurface = "DOT" | "GRID" | "PLAIN";
 export type BoardMode = "LIGHT" | "DARK" | "GREEN";

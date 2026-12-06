@@ -1,10 +1,15 @@
 import { env } from "@env";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { lastLoginMethod, organization } from "better-auth/plugins";
 import type { SocialProvider } from "better-auth/social-providers";
 
+import {
+  MAX_REGISTERED_USERS,
+  USER_LIMIT_ERROR_CODE,
+} from "@/auth/lib/providers";
 import { database } from "@/lib/database";
 
 const trustedOrigins = Array.from(
@@ -32,6 +37,21 @@ export const auth = betterAuth({
   },
   rateLimit: {
     enabled: true,
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async () => {
+          const userCount = await database.user.count();
+          if (userCount >= MAX_REGISTERED_USERS) {
+            throw new APIError("FORBIDDEN", {
+              code: USER_LIMIT_ERROR_CODE,
+              message: `Registration is closed because the ${MAX_REGISTERED_USERS}-user limit has been reached.`,
+            });
+          }
+        },
+      },
+    },
   },
   socialProviders: {
     github: {
