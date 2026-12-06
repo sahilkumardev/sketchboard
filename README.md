@@ -1,72 +1,169 @@
-# SketchBoard
+<div align="center">
+  <a href="https://sketchboard.axisbuddy.com">
+    <img src="public/icons/icon-192x192.png" alt="SketchBoard Logo" width="88" height="88" />
+  </a>
 
-An infinite-canvas workspace for diagrams, system architecture, wireframes, and rough ideas, built with Next.js 16 and Excalidraw.
+  <h1>SketchBoard</h1>
 
-Live app: [sketchboard.axisbuddy.com](https://sketchboard.axisbuddy.com)
+  <p>
+    An infinite-canvas workspace for diagrams, system architecture, wireframes, and rough ideas.
+    <br />
+    Built with Next.js 16, Excalidraw, Better Auth, Prisma, and Cloudinary.
+  </p>
 
-## Features
+  <p>
+    <a href="https://sketchboard.axisbuddy.com">
+      <img src="https://img.shields.io/badge/Live_App-sketchboard.axisbuddy.com-d43b12?style=flat-square" alt="Live App" />
+    </a>
+    <a href="https://github.com/sahilkumardev/sketchboard/actions/workflows/ci.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/sahilkumardev/sketchboard/ci.yml?branch=main&label=CI&style=flat-square" alt="CI Status" />
+    </a>
+    <a href="LICENSE">
+      <img src="https://img.shields.io/badge/License-MIT-171717?style=flat-square" alt="MIT License" />
+    </a>
+  </p>
 
-- **Instant guest canvas:** Sketch immediately at `/` with local IndexedDB persistence and promote guest work into a cloud board after signing in.
-- **Organization workspaces:** Create and switch between multi-tenant organizations powered by Better Auth.
-- **Cloud boards and templates:** Start from Blank, Architecture, Wireframe, Flowchart, or Mind map presets, with search, sorting, rename, trash, restore, and permanent delete.
-- **Offline-first sync and conflict handling:** Edits save locally right away, sync to PostgreSQL with version checks, and surface a conflict banner when cloud and local versions diverge.
-- **Board media and icon library:** Upload images (up to 5 MB each, 50 per board) to authenticated Cloudinary storage and search/insert Hugeicons directly onto the canvas.
-- **PWA and offline drawing:** Installable Progressive Web App that opens the local wireframe canvas at `/` even without internet, saves work to IndexedDB, and supports Light, Dark, and Chalkboard modes (`Alt+Shift+T` for mode, `Alt+Shift+G` for surface).
+  <p>
+    <a href="https://sketchboard.axisbuddy.com">Live App</a>
+    &nbsp;|&nbsp;
+    <a href="#quick-start">Quick Start</a>
+    &nbsp;|&nbsp;
+    <a href="CONTRIBUTING.md">Contributing</a>
+    &nbsp;|&nbsp;
+    <a href="https://github.com/sahilkumardev/sketchboard/issues/new?template=bug_report.yml">Report Bug</a>
+    &nbsp;|&nbsp;
+    <a href="https://github.com/sahilkumardev/sketchboard/issues/new?template=feature_request.yml">Request Feature</a>
+  </p>
+</div>
+
+---
+
+## Highlights
+
+- **Instant Guest & Offline Canvas:** Start drawing immediately at `/` with zero signup. Work persists locally in IndexedDB, and the PWA service worker keeps the canvas and starter templates available even without internet.
+- **Starter Wireframe & Diagram Templates:** Drop in **Wireframe**, **Architecture**, **Flowchart**, or **Mind map** layouts from the welcome screen, main menu, or workspace board creation dialog.
+- **Organization Workspaces:** Create and switch between multi-tenant team organizations powered by Better Auth.
+- **Versioned Cloud Sync:** Edits save locally right away, sync to PostgreSQL with version checks, and surface a conflict resolution banner if cloud and local changes diverge.
+- **Board Media & Icon Library:** Upload images (up to 5 MB per file, 50 files per board) to authenticated Cloudinary storage and search/insert Hugeicons directly onto the canvas.
+- **Canvas Modes & Surfaces:** Switch between **Light**, **Dark**, and **Chalkboard** modes with **Dot**, **Grid**, or **Plain** backgrounds.
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Alt + Shift + T` | Cycle board mode (Light, Dark, Chalkboard) |
+| `Alt + Shift + G` | Cycle canvas surface (Dot, Grid, Plain) |
+| `Alt + Shift + D` | Toggle appearance theme |
 
 ## Tech Stack
 
-- **Framework:** Next.js 16 (App Router, Turbopack, Cache Components, Partial Prefetching, React Compiler) & React 19
-- **Canvas:** Excalidraw (`@excalidraw/excalidraw`)
-- **Database and ORM:** PostgreSQL & Prisma (`@prisma/adapter-pg`)
-- **Auth:** Better Auth (GitHub & Google OAuth, organization plugin, encrypted OAuth tokens)
-- **Storage and State:** Cloudinary, IndexedDB (`idb-keyval`), Zustand, TanStack Query, TanStack Form
-- **UI and Tooling:** Tailwind CSS v4, Base UI, Hugeicons, Boneyard, Zod, Biome, TypeScript
+| Layer | Technology |
+| --- | --- |
+| **Framework** | Next.js 16 (App Router, Turbopack, Cache Components, Partial Prefetching, React Compiler), React 19 |
+| **Canvas** | Excalidraw (`@excalidraw/excalidraw`) |
+| **Database & ORM** | PostgreSQL, Prisma (`@prisma/adapter-pg`) |
+| **Authentication** | Better Auth (GitHub & Google OAuth, Organization plugin, encrypted OAuth tokens) |
+| **Media & Storage** | Cloudinary (authenticated raw storage), IndexedDB (`idb-keyval`) |
+| **State & Forms** | Zustand, TanStack Query, TanStack Form, Zod |
+| **UI & Styling** | Tailwind CSS v4, Base UI (`@base-ui/react`), Hugeicons, Boneyard |
+| **Code Quality** | TypeScript, Biome |
 
-## Quick Start (Self-Hosting / Local Dev)
+## Quick Start
 
-1. Install dependencies (requires Node.js 20+ and `pnpm`):
+### Prerequisites
+
+- **Node.js** 20 or later (22 LTS recommended)
+- **pnpm** 12.x (`preinstall` enforces `pnpm`)
+- **PostgreSQL** database (local or hosted, such as Supabase)
+- **GitHub** and **Google** OAuth credentials
+- **Cloudinary** account
+
+### Setup Steps
+
+1. **Clone and install dependencies** (automatically runs `prisma generate`):
 
    ```bash
+   git clone https://github.com/sahilkumardev/sketchboard.git
+   cd sketchboard
    pnpm install
    ```
 
-2. Create `.env` from `.env.example`:
+2. **Configure environment variables:**
 
    ```bash
    cp .env.example .env
    ```
 
-   Configure PostgreSQL (`DATABASE_URL`), `BETTER_AUTH_SECRET` (at least 32 characters), `BETTER_AUTH_URL`, GitHub and Google OAuth credentials, and Cloudinary keys. See `.env.example` for every variable and callback URL format.
+   Fill in `.env` (validated by [env.ts](env.ts)):
+   - `DATABASE_URL` (and optional `DIRECT_URL` for pooled PostgreSQL connections)
+   - `BETTER_AUTH_SECRET` (at least 32 characters; generate with `openssl rand -base64 32`)
+   - `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` (`http://localhost:3000` for local dev)
+   - `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` (callback: `<BETTER_AUTH_URL>/api/auth/callback/github`)
+   - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (callback: `<BETTER_AUTH_URL>/api/auth/callback/google`)
+   - `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET`
+   - `MAX_REGISTERED_USERS` (optional; leave unset for unlimited signups)
 
-   By default, self-hosted instances allow unlimited signups. Set `MAX_REGISTERED_USERS` in `.env` if you want to cap total accounts.
-
-3. Run database migrations:
+3. **Run database migrations:**
 
    ```bash
    pnpm db:migrate
    ```
 
-4. Start the development server:
+4. **Start the development server:**
 
    ```bash
    pnpm dev
    ```
 
+   Open `http://localhost:3000` in your browser.
+
+## Project Structure
+
+```text
+prisma/
+  schema.prisma        Database schema and migrations
+public/
+  assets/              Static visual assets
+  icons/               PWA icons and SketchBoard mark
+scripts/
+  clean-modules.mts    Workspace artifact cleanup utility
+  fix-and-clean.mts    Combined Biome + TypeScript runner
+src/
+  app/                 App Router pages and API route handlers
+  components/          Shared UI primitives, skeletons, privacy view, status views
+  features/
+    auth/              Better Auth config, providers, session helpers, sign-in UI
+    boards/            Excalidraw stage, guest/cloud sync engines, board dialogs
+    cloudinary/        Authenticated asset upload/download API and local file cache
+    icons/             Hugeicons search API and canvas insertion menu
+    organization/      Organization creation, switcher, and workspace shell
+    pwa/               Service worker, manifest, install/update/offline UI
+  lib/                 Prisma singleton and font configuration
+  providers/           TanStack Query and theme providers
+  styles/              Tailwind CSS v4 tokens and Excalidraw theme overrides
+env.ts                 Runtime environment schema validation
+```
+
 ## Available Scripts
 
-- `pnpm dev`: Start the local Next.js development server.
-- `pnpm build` / `pnpm start`: Build and run the production server.
-- `pnpm check` / `pnpm check:fix`: Run Biome formatting and lint checks.
-- `pnpm typecheck`: Run TypeScript type checking.
-- `pnpm script:check:all`: Run `check:fix` and `typecheck` in sequence.
-- `pnpm db:migrate` / `pnpm db:generate`: Run Prisma migrations and regenerate Prisma Client.
-- `pnpm script:clean:modules`: Clean build artifacts and `node_modules` (supports `--dry-run` and `--keep-modules`).
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the Next.js development server |
+| `pnpm build` | Build the production bundle |
+| `pnpm start` | Start the production server |
+| `pnpm check` | Run Biome formatting and lint checks |
+| `pnpm check:fix` | Auto-fix Biome formatting, imports, and safe lint issues |
+| `pnpm typecheck` | Run TypeScript (`tsc --noEmit`) |
+| `pnpm script:check:all` | Run `check:fix` and `typecheck` together |
+| `pnpm db:migrate` | Run Prisma development migrations |
+| `pnpm db:generate` | Regenerate Prisma Client |
+| `pnpm script:clean:modules` | Clean build outputs and `node_modules` (`--dry-run`, `--keep-modules`) |
 
-## Contributing and Security
+## Contributing, Security, and Conduct
 
-- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-- Review [SECURITY.md](SECURITY.md) for reporting vulnerabilities privately.
-- Follow our [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
+- **Contributing:** Read [CONTRIBUTING.md](CONTRIBUTING.md) for development workflow and PR guidelines.
+- **Security:** Report vulnerabilities privately following [SECURITY.md](SECURITY.md).
+- **Code of Conduct:** Community interactions follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

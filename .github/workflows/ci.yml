@@ -34,6 +34,11 @@ jobs:
       - name: Check formatting and lint (Biome)
         run: pnpm check
 
+      - name: Generate Next.js route types
+        env:
+          SKIP_ENV_VALIDATION: "true"
+        run: pnpm exec next typegen
+
       - name: Typecheck (TypeScript)
         run: pnpm typecheck
 
